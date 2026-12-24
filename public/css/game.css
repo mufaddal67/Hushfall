@@ -125,3 +125,13 @@ body.touch #compass{top:52px;width:60vw}body.touch #quest{top:96px;font-size:17p
 #lids::before{top:0;transform:translateY(-110%);border-radius:0 0 50% 50%/0 0 14% 14%}#lids::after{bottom:0;transform:translateY(110%);border-radius:50% 50% 0 0/14% 14% 0 0}
 #lids.shut::before,#lids.shut::after{transform:none;transition-duration:.06s}
 #note2{max-width:min(420px,calc(50vw - 270px))}@media(max-width:900px){#note2{top:84px;max-width:40vw}}
+#keys{position:fixed;left:max(24px,3vw);top:50%;transform:translateY(-54%);pointer-events:none;opacity:0;transition:opacity .6s;font-size:16px;text-shadow:0 1px 8px #000}
+body[data-screen=play] #keys.on{opacity:.92}
+#keys p{margin:0 0 7px;display:flex;align-items:center;gap:5px;line-height:1.5}
+#keys kbd{font:inherit;color:#10171a;text-shadow:none;background:var(--ink);border-radius:4px;padding:0 8px;min-width:27px;text-align:center}
+#keys kbd:last-of-type{margin-right:5px}
+#log figure{margin:0 0 22px}#log canvas{display:block;width:min(100%,46vh)}#log figcaption{margin-top:8px;color:#a9bdba;font-size:15px}
+#log::after{content:"";display:block}
+body.touch #keys{top:44%;font-size:14px}
+@media(max-height:620px){#log h2{font-size:21px;margin-bottom:10px}#log .now{font-size:18px}#log .at{margin-bottom:10px}#log figure{margin-bottom:12px}#keys{font-size:14px}#keys p{margin-bottom:3px}}
+body.paused :is(#keys,#subs,#hint,#prompt,#compass,#quest,#hud,#note2,#held){visibility:hidden}

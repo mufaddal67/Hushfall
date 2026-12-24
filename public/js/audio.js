@@ -66,11 +66,12 @@ export function createAudio() {
     return { dur: buf.duration / rate, stop(f = .1) { g.gain.setTargetAtTime(0, ctx.currentTime, f / 3); try { s.stop(ctx.currentTime + f * 2); } catch { } } };
   }
   // --- beds
+  const breathG = ctx.createGain(); breathG.connect(bus.body); const breathe = (v, tc) => breathG.gain.setTargetAtTime(v, ctx.currentTime, tc);
   async function bed(id, level, fade = 4) {
     let b = beds.get(id);
     if (!b) {
       if (level <= 0) return;
-      const g = ctx.createGain(); g.gain.value = 0; g.connect(/^(breath|heart)_/.test(id) ? bus.body : duckG); b = { g, level: 0, src: null }; beds.set(id, b);
+      const g = ctx.createGain(); g.gain.value = 0; g.connect(/^breath_/.test(id) ? breathG : /^heart_/.test(id) ? bus.body : duckG); b = { g, level: 0, src: null }; beds.set(id, b);
     }
     b.level = level;
     if (level > 0 && !b.src) {
@@ -99,5 +100,5 @@ export function createAudio() {
   const level = (n, v, tc = .3) => { now[n] = v; bus[n].gain.setTargetAtTime(v * user[n], ctx.currentTime, tc); };
   const mix = (n, v) => { if (user[n] !== v) { user[n] = v; level(n, now[n], .05); } };
   const volume = v => master.gain.setTargetAtTime(v, ctx.currentTime, .05);
-  return { mix, set output(o) { panning = o === 'speakers' ? 'equalpower' : 'HRTF'; }, ctx, init, load, drop, play, bed, zone, allBeds, listener, level, volume, has, get manifest() { return manifest; } };
+  return { mix, breathe, set output(o) { panning = o === 'speakers' ? 'equalpower' : 'HRTF'; }, ctx, init, load, drop, play, bed, zone, allBeds, listener, level, volume, has, get manifest() { return manifest; } };
 }

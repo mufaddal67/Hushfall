@@ -103,7 +103,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   function goal() { const a = active.find(x => !x.b.optional && ['wait', 'ask'].includes(x.state)); return a?.b.trigger.target ?? null; }
   function stop() { cur?.hs?.forEach(h => h.stop()); cur = null; queue = []; quiet = 0; subs.hide(); }
   return {
-    section, update, stop, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get talking() { return !!cur; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
+    section, update, stop, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
     get section_() { return sec; }, skipLine() { if (cur?.spoken) { cur.hs?.forEach(h => h.stop()); cur.hs = []; cur.left = 0; } else if (cur) cur.wait = 0; }, answered
   };
 }

@@ -1,6 +1,6 @@
 {
  "title": "HUSHFALL",
- "version": 4,
+ "version": 5,
  "fish": {
   "snailfish": {
    "name": "Snailfish",
@@ -457,13 +457,13 @@
    ],
    "lines": [
     {
-     "id": "scare_bolt_say",
+     "id": "scare_bolt_say_r2",
      "who": "nell",
      "speaker": "Nell",
-     "text": "Oh my god. It's a fish. It's just a fish.",
+     "text": "Oh my god, what was that? What was that? Was that a fish?",
      "pause": 1.2,
      "mode": "throat",
-     "delivery": "shaken, laughing at herself"
+     "delivery": "out of breath, terrified, words tumbling"
     }
    ]
   },
@@ -487,13 +487,13 @@
    ],
    "lines": [
     {
-     "id": "scare_lurch_say",
+     "id": "scare_lurch_say_r2",
      "who": "nell",
      "speaker": "Nell",
-     "text": "Something touched me. Something just touched me.",
+     "text": "Get off me, get off! Something grabbed me. Something just grabbed me.",
      "pause": 1.5,
      "mode": "throat",
-     "delivery": "frightened whisper"
+     "delivery": "out of breath, panicking"
     }
    ]
   }
@@ -610,7 +610,7 @@
     {
      "id": "shaken_tender_1",
      "who": "teague",
-     "speaker": "Tender",
+     "speaker": "O.T.I.S.",
      "text": "Your heart rate is very high, Nell. What happened?",
      "pause": 0,
      "mode": "radio",
@@ -728,7 +728,7 @@
  ],
  "names": {
   "nell": "Nell",
-  "teague": "Tender",
+  "teague": "O.T.I.S.",
   "pryce": "Pryce",
   "danny": "Danny"
  },
@@ -751,22 +751,42 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_t01_r2",
+       "id": "sub_pace_o",
        "who": "teague",
-       "text": "Hello, Nell. This is Tender, on the surface. Can you hear me?",
+       "text": "Nell, you are pacing again.",
        "pause": 1.0,
        "mode": "radio",
-       "delivery": "even, polite machine",
+       "delivery": "even, slightly nosy",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
+      },
+      {
+       "id": "sub_pace_n",
+       "who": "nell",
+       "text": "There's nothing else to do in here, Otis.",
+       "pause": 0.3,
+       "mode": "throat",
+       "delivery": "bored, not looking up",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_ask_o",
+       "who": "teague",
+       "text": "Your heart has been beating fast since we left the surface. Are you nervous?",
+       "pause": 0.3,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
      "hud": [
-      "2088. HOLLIN TRENCH, WESTERN PACIFIC."
+      "2088. HOLLIN TRENCH, WESTERN PACIFIC.",
+      "O.T.I.S. OCEAN TRENCH INTELLIGENCE SYSTEM. CONNECTED."
      ],
      "stage": [
-      "Black, then the cabin. Nell is already on her feet and the player can move at once. Marine snow streams up past the window. Amber dials."
+      "The cabin, three hours into the trip down. Nell has been up and down it all morning and is bored and a bit nervous. The player can move at once. Marine snow streams up past the window. They talk like two colleagues who have done this before."
      ]
     },
     {
@@ -775,7 +795,7 @@
       "type": "answer",
       "prompt": "Answer",
       "beat": "sub_read_yes",
-      "timeout": 6.0,
+      "timeout": 7.0,
       "else": "sub_read_no"
      },
      "optional": false,
@@ -790,21 +810,12 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_n01_a_r2",
+       "id": "sub_nervous_n",
        "who": "nell",
-       "text": "Hello, Tender.",
+       "text": "A bit, yeah. Don't tell the others.",
        "pause": 0.1,
        "mode": "throat",
-       "delivery": "relaxed, friendly",
-       "speaker": "Nell"
-      },
-      {
-       "id": "sub_n01_b_r2",
-       "who": "nell",
-       "text": "I can hear you.",
-       "pause": 0.35,
-       "mode": "throat",
-       "delivery": "relaxed, friendly",
+       "delivery": "admitting it",
        "speaker": "Nell"
       }
      ],
@@ -818,40 +829,14 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_n01r",
-       "who": "nell",
-       "text": "Hello, Tender. I can hear you.",
-       "pause": 0.1,
-       "clips": [
-        "sub_n01_a_r2",
-        "sub_n01_b_r2"
-       ],
-       "gap": 0.12,
-       "copy": true,
-       "mode": "memory",
-       "speaker": "Nell"
-      }
-     ],
-     "cues": []
-    },
-    {
-     "id": "sub_move",
-     "trigger": {
-      "type": "after",
-      "beat": "sub_read",
-      "delay": 0.8
-     },
-     "optional": false,
-     "lines": [
-      {
-       "id": "sub_t02_r3",
+       "id": "sub_nervous_o",
        "who": "teague",
-       "text": "You have been sitting for three hours. Please walk around before the dive.",
-       "pause": 0.0,
+       "text": "I will take that as a yes.",
+       "pause": 0.1,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": []
@@ -971,27 +956,27 @@
        "text": "Listen to that.",
        "pause": 3.0,
        "mode": "throat",
-       "delivery": "quietly happy",
+       "delivery": "lights up",
        "speaker": "Nell"
       },
       {
-       "id": "sub_n05_b",
+       "id": "sub_n05_b_r2",
        "who": "nell",
-       "text": "That's a blue whale.",
+       "text": "That's a whale. I never get tired of that.",
        "pause": 0.35,
        "mode": "throat",
-       "delivery": "quietly happy",
+       "delivery": "lights up",
        "speaker": "Nell"
       },
       {
-       "id": "sub_t04",
+       "id": "sub_t04_r2",
        "who": "teague",
-       "text": "Enjoy it while it lasts.",
-       "pause": 0.6,
+       "text": "They do not come down this far, so enjoy it.",
+       "pause": 0.4,
        "mode": "radio",
-       "delivery": "gentle by accident",
+       "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -1014,50 +999,59 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_t06_r2",
-       "who": "teague",
-       "text": "Nineteen days ago, our microphones on the sea floor went silent. They still work. There is just nothing to hear.",
-       "pause": 0.0,
-       "mode": "radio",
-       "delivery": "reading",
-       "bed": "topside_room",
-       "speaker": "Tender"
-      },
-      {
-       "id": "sub_n06",
+       "id": "sub_report_n",
        "who": "nell",
-       "text": "But the sea's never silent.",
-       "pause": 0.4,
+       "text": "So two hundred microphones go quiet, and not one of them's broken?",
+       "pause": 0.0,
        "mode": "throat",
-       "delivery": "puzzled",
+       "delivery": "has been chewing on this",
        "speaker": "Nell"
       },
       {
-       "id": "sub_t07_r2",
+       "id": "sub_report_o",
        "who": "teague",
-       "text": "No. We sent three robots to look, and we lost all of them. So now we are sending you.",
-       "pause": 0.6,
+       "text": "They all work. Nineteen days ago, they simply stopped hearing anything.",
+       "pause": 0.3,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
-       "id": "sub_n07_a",
+       "id": "sub_never_n",
        "who": "nell",
-       "text": "Great. Next time, I'm busy.",
-       "pause": 0.4,
+       "text": "That can't happen, though. The sea's never quiet.",
+       "pause": 0.3,
        "mode": "throat",
-       "delivery": "wry",
+       "delivery": "stubborn",
        "speaker": "Nell"
       },
       {
-       "id": "sub_n07_b",
+       "id": "sub_never_o",
+       "who": "teague",
+       "text": "That is why they asked for you.",
+       "pause": 0.3,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "O.T.I.S."
+      },
+      {
+       "id": "sub_robots_n_a",
+       "who": "nell",
+       "text": "They asked for me because they've already lost three robots. If they ever ask me again, tell them no.",
+       "pause": 0.3,
+       "mode": "throat",
+       "delivery": "teasing, but not really",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_robots_n_c",
        "who": "nell",
        "text": "Send somebody else.",
        "pause": 0.35,
        "mode": "throat",
-       "delivery": "wry",
+       "delivery": "teasing, but not really",
        "speaker": "Nell"
       }
      ],
@@ -1072,34 +1066,81 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_t08_a",
+       "id": "sub_near_o",
        "who": "teague",
-       "text": "My answers will get slower as you go deeper. At the bottom, the signal takes five seconds.",
+       "text": "We are nearly there. From here, my answers will take five seconds to reach you.",
        "pause": 0.0,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
-       "id": "sub_t08_b",
+       "id": "sub_line_n",
+       "who": "nell",
+       "text": "Is it just us on here?",
+       "pause": 0.3,
+       "mode": "throat",
+       "delivery": "quieter in the dark",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_t08_a_r2",
        "who": "teague",
        "text": "It is only you and me on this line.",
-       "pause": 0.35,
+       "pause": 0.4,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
-       "id": "sub_t08_c",
+       "id": "sub_t08_b_r2",
        "who": "teague",
        "text": "Everyone up here is listening.",
        "pause": 0.35,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
+      },
+      {
+       "id": "sub_t08_c_r2",
+       "who": "teague",
+       "text": "They just do not talk much.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "O.T.I.S."
+      },
+      {
+       "id": "sub_hi_n",
+       "who": "nell",
+       "text": "Oh, great. Hi, everyone.",
+       "pause": 0.3,
+       "mode": "throat",
+       "delivery": "dry",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_there_o",
+       "who": "teague",
+       "text": "Nell, are you still there?",
+       "pause": 2.4,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "O.T.I.S."
+      },
+      {
+       "id": "sub_there_n",
+       "who": "nell",
+       "text": "I'm still here.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "calm, ordinary; this clip comes back later",
+       "speaker": "Nell"
       }
      ],
      "cues": [
@@ -1108,6 +1149,9 @@
        "at": 0,
        "params": {}
       }
+     ],
+     "stage": [
+      "The sound of the line drops out for two seconds, then comes back."
      ]
     },
     {
@@ -1119,14 +1163,14 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_t11_r3",
+       "id": "sub_down_o",
        "who": "teague",
-       "text": "You have landed. Put your helmet on when you are ready.",
+       "text": "We are down. Put your helmet on when you are ready.",
        "pause": 1.5,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -1150,14 +1194,14 @@
      "optional": false,
      "lines": [
       {
-       "id": "sub_t13_a_r3",
+       "id": "sub_t13_a_r4",
        "who": "teague",
-       "text": "The suit fills with liquid, and you breathe that. It stops you from being crushed.",
+       "text": "Let the liquid in. It stops the sea from crushing you, so do not fight it.",
        "pause": 0.6,
        "mode": "radio",
-       "delivery": "steady",
+       "delivery": "steady, coaching",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sub_t13_b_r2",
@@ -1165,9 +1209,9 @@
        "text": "Remember to breathe.",
        "pause": 0.35,
        "mode": "radio",
-       "delivery": "steady",
+       "delivery": "steady, coaching",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sub_n08_a_r2",
@@ -1205,7 +1249,7 @@
       },
       {
        "name": "hatch_open",
-       "at": 18.0,
+       "at": 18.4,
        "params": {},
        "after_line": "sub_n09"
       }
@@ -1240,7 +1284,7 @@
        "mode": "radio",
        "delivery": "entirely serious",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
@@ -1265,7 +1309,7 @@
        "mode": "radio",
        "delivery": "instructive",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_t03_b",
@@ -1275,7 +1319,7 @@
        "mode": "radio",
        "delivery": "instructive",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_t03_c_r3",
@@ -1285,7 +1329,7 @@
        "mode": "radio",
        "delivery": "instructive",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_t03_d_r3",
@@ -1295,7 +1339,7 @@
        "mode": "radio",
        "delivery": "instructive",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_n01_r3",
@@ -1314,7 +1358,7 @@
        "mode": "radio",
        "delivery": "certain",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
@@ -1339,7 +1383,7 @@
        "mode": "radio",
        "delivery": "even, then firm",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_t05_b_r2",
@@ -1349,7 +1393,7 @@
        "mode": "radio",
        "delivery": "even, then firm",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_n02_r2",
@@ -1389,7 +1433,7 @@
        "mode": "radio",
        "delivery": "honest",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "sill_t06_b",
@@ -1399,7 +1443,7 @@
        "mode": "radio",
        "delivery": "honest",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -1410,7 +1454,7 @@
       }
      ],
      "stage": [
-      "A waist-high amber lamp on a spike. Friendly, like the sub's own dials. The real Tender has not mentioned any lights."
+      "A waist-high amber lamp on a spike. Friendly, like the sub's own dials. The real Otis has not mentioned any lights."
      ]
     }
    ]
@@ -1418,7 +1462,7 @@
   {
    "id": "garden",
    "title": "The Garden",
-   "depth": 8240,
+   "depth": 7922,
    "ambient": 44.0,
    "lag": 4.2,
    "lag_honest": 4.2,
@@ -1477,7 +1521,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "garden_t01_b_r2",
@@ -1487,7 +1531,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
@@ -1526,6 +1570,11 @@
        "params": {
         "value": 40
        }
+      },
+      {
+       "name": "fish_freeze",
+       "at": 0,
+       "params": {}
       }
      ],
      "stage": [
@@ -1537,10 +1586,9 @@
      "trigger": {
       "type": "look",
       "target": "fish",
-      "seconds": 1.5,
-      "fallback": 25
+      "seconds": 1.5
      },
-     "optional": false,
+     "optional": true,
      "lines": [
       {
        "id": "garden_n04_r3",
@@ -1552,13 +1600,7 @@
        "speaker": "Nell"
       }
      ],
-     "cues": [
-      {
-       "name": "fish_freeze",
-       "at": 0,
-       "params": {}
-      }
-     ],
+     "cues": [],
      "stage": [
       "The small fish hang motionless, all pointed the same way: down."
      ]
@@ -1604,7 +1646,7 @@
        "mode": "radio",
        "delivery": "careful",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "garden_t02_b_r2",
@@ -1614,7 +1656,7 @@
        "mode": "radio",
        "delivery": "careful",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "garden_n06_r3",
@@ -1650,7 +1692,7 @@
   {
    "id": "array",
    "title": "The Choir",
-   "depth": 8700,
+   "depth": 7935,
    "ambient": 27.0,
    "lag": 4.5,
    "lag_honest": 4.5,
@@ -1710,9 +1752,9 @@
      "optional": false,
      "lines": [
       {
-       "id": "array_n04_r3",
+       "id": "array_n04_r4",
        "who": "nell",
-       "text": "Tender, which way should the microphones point?",
+       "text": "Otis, which way should the microphones point?",
        "pause": 0.5,
        "mode": "throat",
        "delivery": "careful",
@@ -1726,7 +1768,7 @@
        "mode": "radio",
        "delivery": "certain",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
@@ -1807,7 +1849,7 @@
        "mode": "radio",
        "delivery": "the same even voice, which makes it worse",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "array_t02_b",
@@ -1817,7 +1859,7 @@
        "mode": "radio",
        "delivery": "the same even voice, which makes it worse",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "array_t02_c_r2",
@@ -1827,12 +1869,12 @@
        "mode": "radio",
        "delivery": "the same even voice, which makes it worse",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
-       "id": "array_n07_r2",
+       "id": "array_n07_r3",
        "who": "nell",
-       "text": "Nobody has what? Tender, are you there?",
+       "text": "Nobody has what? Otis, are you there?",
        "pause": 5.0,
        "mode": "throat",
        "delivery": "waiting, then worried",
@@ -1856,7 +1898,7 @@
       }
      ],
      "stage": [
-      "The signal does not crackle. It stops dead. AMBIENT 27 to 14. The carrier hum is gone. FIVE SECONDS of nothing. This is the last time the real Tender is heard until the ending."
+      "The signal does not crackle. It stops dead. AMBIENT 27 to 14. The carrier hum is gone. FIVE SECONDS of nothing. This is the last time the real Otis is heard until the ending."
      ]
     },
     {
@@ -1879,7 +1921,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "array_n08_r3",
@@ -1902,12 +1944,12 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
      "stage": [
-      "From here every TENDER line is the copy: whole clips it already said, without the faint carrier hum that sits under every real transmission. The first one finishes the cut-off sentence. The copy cannot say anything new."
+      "From here every O.T.I.S. line is the copy: whole clips it already said, without the faint carrier hum that sits under every real transmission. The first one finishes the cut-off sentence. The copy cannot say anything new."
      ]
     },
     {
@@ -1937,7 +1979,7 @@
   {
    "id": "narrows",
    "title": "The Narrows",
-   "depth": 9100,
+   "depth": 7950,
    "ambient": 12.0,
    "lag": 2.4,
    "lag_honest": 4.8,
@@ -1971,7 +2013,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "narrows_n03_r3",
@@ -1993,7 +2035,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -2052,9 +2094,9 @@
        "speaker": "Pryce"
       },
       {
-       "id": "narrows_n05_r2",
+       "id": "narrows_n05_r3",
        "who": "nell",
-       "text": "Tender, who is Joan Pryce?",
+       "text": "Otis, who is Joan Pryce?",
        "pause": 1.0,
        "mode": "throat",
        "delivery": "cold",
@@ -2071,7 +2113,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "narrows_n06_r2",
@@ -2093,7 +2135,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "narrows_n07_r3",
@@ -2116,12 +2158,12 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
-       "id": "narrows_n09",
+       "id": "narrows_n09_r2",
        "who": "nell",
-       "text": "No, I'm at nine thousand one hundred. You never get numbers wrong.",
+       "text": "No, that's wrong. I'm fifty metres below that. You never get numbers wrong.",
        "pause": 1.0,
        "mode": "throat",
        "delivery": "uneasy",
@@ -2182,7 +2224,7 @@
   {
    "id": "fall",
    "title": "The Whale Fall",
-   "depth": 9700,
+   "depth": 7963,
    "ambient": 4.0,
    "lag": 0.9,
    "lag_honest": 5.1,
@@ -2207,15 +2249,15 @@
       {
        "id": "fall_c01",
        "who": "teague",
-       "text": "Everyone up here is listening.",
+       "text": "They just do not talk much.",
        "pause": 0.9,
        "clips": [
-        "sub_t08_c"
+        "sub_t08_c_r2"
        ],
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "fall_n03_r2",
@@ -2229,15 +2271,15 @@
       {
        "id": "fall_c02",
        "who": "teague",
-       "text": "Enjoy it while it lasts.",
+       "text": "You are doing well.",
        "pause": 0.7,
        "clips": [
-        "sub_t04"
+        "sill_t06_b"
        ],
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [],
@@ -2345,16 +2387,16 @@
       {
        "id": "fall_c03",
        "who": "teague",
-       "text": "We have plenty of time. It is only you and me on this line.",
+       "text": "We have plenty of time. Everyone up here is listening.",
        "pause": 0.7,
        "clips": [
         "garden_t02_b_r2",
-        "sub_t08_b"
+        "sub_t08_b_r2"
        ],
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": []
@@ -2372,11 +2414,10 @@
       {
        "id": "fall_e01",
        "who": "nell",
-       "text": "Hello, Tender. I can hear you.",
+       "text": "I'm still here.",
        "pause": 0.0,
        "clips": [
-        "sub_n01_a_r2",
-        "sub_n01_b_r2"
+        "sub_there_n"
        ],
        "gap": 0.12,
        "copy": true,
@@ -2460,9 +2501,9 @@
        "speaker": "Pryce"
       },
       {
-       "id": "fall_n09_r3",
+       "id": "fall_n09_r4",
        "who": "nell",
-       "text": "Tender, whose name was it?",
+       "text": "Otis, whose name was it?",
        "pause": 1.2,
        "mode": "throat",
        "delivery": "afraid of the answer",
@@ -2479,7 +2520,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -2500,7 +2541,7 @@
   {
    "id": "station",
    "title": "The Parking Lot",
-   "depth": 10300,
+   "depth": 7972,
    "ambient": 0.0,
    "lag": 0.0,
    "lag_honest": 5.4,
@@ -2592,10 +2633,9 @@
      "trigger": {
       "type": "look",
       "target": "suit_pryce",
-      "seconds": 1.2,
-      "fallback": 25
+      "seconds": 1.2
      },
-     "optional": false,
+     "optional": true,
      "lines": [
       {
        "id": "station_n03_r2",
@@ -2665,9 +2705,9 @@
      "optional": false,
      "lines": [
       {
-       "id": "station_n05_r2",
+       "id": "station_n05_r3",
        "who": "nell",
-       "text": "Tender, when did you last hear from me?",
+       "text": "Otis, when did you last hear from me?",
        "pause": 0.0,
        "mode": "throat",
        "delivery": "steady, because she has to be",
@@ -2676,15 +2716,15 @@
       {
        "id": "station_c01",
        "who": "teague",
-       "text": "It is only you and me on this line.",
+       "text": "Everyone up here is listening.",
        "pause": 0.0,
        "clips": [
-        "sub_t08_b"
+        "sub_t08_b_r2"
        ],
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "station_n06_r3",
@@ -2790,9 +2830,9 @@
      "optional": false,
      "lines": [
       {
-       "id": "station_n10_r2",
+       "id": "station_n10_r3",
        "who": "nell",
-       "text": "The lights. That's what Tender was trying to tell me. Nobody put them there.",
+       "text": "The lights. That's what Otis was trying to tell me. Nobody put them there.",
        "pause": 2.5,
        "mode": "throat",
        "delivery": "it lands",
@@ -2839,7 +2879,7 @@
        "gap": 0.12,
        "copy": true,
        "mode": "radio",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -2857,7 +2897,7 @@
   {
    "id": "stair",
    "title": "The Stair",
-   "depth": 10900,
+   "depth": 7952,
    "ambient": -9.0,
    "lag": null,
    "lag_honest": 5.7,
@@ -2872,12 +2912,12 @@
      "optional": false,
      "lines": [
       {
-       "id": "stair_n02_r3",
+       "id": "stair_n02_r4",
        "who": "nell",
-       "text": "That's not right. I'm going up, and it says I'm deeper.",
+       "text": "It's working. I'm actually going up. Come on, keep going.",
        "pause": 0.0,
        "mode": "throat",
-       "delivery": "reads it, reads it again",
+       "delivery": "out of breath, daring to hope",
        "speaker": "Nell"
       }
      ],
@@ -2891,7 +2931,7 @@
       }
      ],
      "stage": [
-      "She climbs UP: camera, body and input are all up. The DEPTH reading increases with every flight."
+      "She climbs, and the DEPTH reading honestly falls. For a minute the player should believe she might get out."
      ]
     },
     {
@@ -3050,9 +3090,9 @@
        "speaker": "Nell"
       },
       {
-       "id": "stair_n09_r2",
+       "id": "stair_n09_r3",
        "who": "nell",
-       "text": "All right, you win. I'm coming down.",
+       "text": "All right, you win. I'm listening.",
        "pause": 2.0,
        "mode": "throat",
        "delivery": "exhausted",
@@ -3072,7 +3112,7 @@
       "RECORDER. SORLEY, N."
      ],
      "stage": [
-      "The stair ends at a light, at the bottom of the flight she has just climbed. The recorder on it is hers."
+      "The stair does not lead out. It ends at one more light, with a small dark doorway behind it. The recorder on the light is hers."
      ]
     }
    ]
@@ -3080,7 +3120,7 @@
   {
    "id": "room",
    "title": "The Room",
-   "depth": 11200,
+   "depth": 7952,
    "ambient": -30.0,
    "lag": null,
    "lag_honest": 5.9,
@@ -3221,7 +3261,7 @@
   {
    "id": "floor",
    "title": "The Floor",
-   "depth": 11400,
+   "depth": 7953,
    "ambient": null,
    "lag": null,
    "lag_honest": 6.0,
@@ -3502,6 +3542,15 @@
      "optional": false,
      "lines": [
       {
+       "id": "floor_n11",
+       "who": "nell",
+       "text": "That's his suit. That's my brother.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "stops dead",
+       "speaker": "Nell"
+      },
+      {
        "id": "floor_d07_r2",
        "who": "danny",
        "text": "If anyone's listening to this, tell my sister it's okay. Tell her she stayed longer than anyone else would have.",
@@ -3535,7 +3584,7 @@
      "cues": [
       {
        "name": "danny_breath_stops",
-       "at": 19.5,
+       "at": 23.9,
        "params": {},
        "after_line": "floor_d08_b"
       }
@@ -3550,7 +3599,7 @@
      "trigger": {
       "type": "after",
       "beat": "floor_cold",
-      "delay": 8
+      "delay": 8.0
      },
      "optional": false,
      "lines": [
@@ -3661,7 +3710,7 @@
        "copy": true,
        "mode": "memory",
        "from": "left",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "floor_e05",
@@ -3742,11 +3791,11 @@
      "options": [
       {
        "id": "stay",
-       "label": "Stay on the line"
+       "label": "Stay here and keep talking to it"
       },
       {
        "id": "leave",
-       "label": "Take the headset off"
+       "label": "Take the headset off and go home"
       }
      ]
     }
@@ -3755,7 +3804,7 @@
   {
    "id": "end_stay",
    "title": "Stay on the line",
-   "depth": 11400,
+   "depth": 7953,
    "ambient": 62.0,
    "lag": null,
    "lag_honest": 6.0,
@@ -3832,23 +3881,22 @@
      "optional": false,
      "lines": [
       {
-       "id": "stay_t01_r2",
+       "id": "stay_t01_r3",
        "who": "teague",
-       "text": "Nell, this is Tender. I have had no signal for eleven hours. If you can hear me, please say anything at all.",
+       "text": "Nell, this is Otis. I have had no signal for eleven hours. If you can hear me, please say anything at all.",
        "pause": 3.0,
        "mode": "radio",
        "delivery": "exactly as calm as in the sub",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "stay_e01",
        "who": "nell",
-       "text": "Hello, Tender. I can hear you.",
+       "text": "I'm still here.",
        "pause": 5.0,
        "clips": [
-        "sub_n01_a_r2",
-        "sub_n01_b_r2"
+        "sub_there_n"
        ],
        "gap": 0.12,
        "copy": true,
@@ -3863,7 +3911,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "stay_e02",
@@ -3886,7 +3934,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "stay_e03",
@@ -3909,7 +3957,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "stay_e04",
@@ -3917,7 +3965,7 @@
        "text": "Send somebody else.",
        "pause": 5.0,
        "clips": [
-        "sub_n07_b"
+        "sub_robots_n_c"
        ],
        "gap": 0.12,
        "copy": true,
@@ -3932,7 +3980,7 @@
        "mode": "radio",
        "delivery": "even, satisfied, the last line in the game",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       }
      ],
      "cues": [
@@ -3943,16 +3991,17 @@
       },
       {
        "name": "title_end",
-       "at": 63.0,
+       "at": 61.8,
        "params": {},
        "after_line": "stay_t05"
       }
      ],
      "hud": [
-      "TOPSIDE. 11 HOURS AFTER LOSS OF CONTACT."
+      "TOPSIDE. 11 HOURS AFTER LOSS OF CONTACT.",
+      "NELL SORLEY NEVER CAME BACK UP."
      ],
      "stage": [
-      "Black screen. The real Tender: carrier hum, the same patient voice as in the sub. A machine that can only check whether the voice matches.",
+      "Black screen. The real Otis: carrier hum, the same patient voice as in the sub. A machine that can only check whether the voice matches.",
       "FIVE SECONDS. The ocean is loud and healthy.",
       "Cut to title. The ocean plays on under the credits."
      ]
@@ -4041,19 +4090,19 @@
      "optional": false,
      "lines": [
       {
-       "id": "leave_t01_r2",
+       "id": "leave_t01_r3",
        "who": "teague",
-       "text": "Nell, this is Tender. If you can hear me, please answer.",
+       "text": "Nell, this is Otis. If you can hear me, please answer.",
        "pause": 2.0,
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
-       "id": "leave_n03_r2",
+       "id": "leave_n03_r3",
        "who": "nell",
-       "text": "Tender, say something you've never said to me before.",
+       "text": "Otis, say something you've never said to me before.",
        "pause": 3.0,
        "mode": "throat",
        "delivery": "raw, testing",
@@ -4067,7 +4116,7 @@
        "mode": "radio",
        "delivery": "even, and it is the kindest thing in the game",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "leave_n04_r2",
@@ -4086,7 +4135,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "leave_t03_b",
@@ -4096,7 +4145,7 @@
        "mode": "radio",
        "delivery": "even",
        "bed": "topside_room",
-       "speaker": "Tender"
+       "speaker": "O.T.I.S."
       },
       {
        "id": "leave_n05_r2",
@@ -4162,6 +4211,9 @@
        "params": {},
        "after_line": "leave_e01"
       }
+     ],
+     "hud": [
+      "NELL SORLEY MADE IT HOME. THE TRENCH IS STILL SILENT."
      ],
      "stage": [
       "She switches the radio off. The sub rises, water going from black to blue. Hold long enough to feel safe. Then, from the dead speaker, quietly, trying it out:",

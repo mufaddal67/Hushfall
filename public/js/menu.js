@@ -57,8 +57,9 @@ export function createMenu({ opt, save, onChange, sound, reduced }) {
     });
     at = -1; pick(page.at ?? 0, true); requestAnimationFrame(place);
   }
+  let scan = null, scanT = 0;
   function log(page) { // the diver's log, beside the pause menu
-    const l = $('log'); l.hidden = !page.log; if (!page.log) return; l.textContent = ''; const [now, before] = page.log;
+    const l = $('log'); l.hidden = !page.log; if (!page.log) return; l.textContent = ''; const [now, before] = page.log; scan = null; if (page.map) { const f = el('figure'), c = el('canvas'); c.setAttribute('role', 'img'); c.ariaLabel = page.map.text; f.append(c, el('figcaption', '', page.map.text)); l.append(f); scan = page.map.make(c); scanT = 0; }
     l.append(el('h2', '', 'Dive log'), el('p', 'now', now.text), el('p', 'at', now.where)); if (before) l.append(el('p', 'was', before.text), el('p', 'at', 'Done. ' + before.where));
   }
   function hide() { root.hidden = true; stack = []; api.page = null; waiting = null; }
@@ -124,7 +125,7 @@ export function createMenu({ opt, save, onChange, sound, reduced }) {
   // The live reading beside the lead, and the trace under the title: noise on the left, floor on the right.
   let shown = 0;
   api.tick = (dt, t) => {
-    if (root.hidden) return; shown += (depth - shown) * (reduced ? 1 : 1 - Math.exp(-dt * 3)); read.textContent = Math.round(shown).toLocaleString('en-US') + ' m'; const c = $('trace'); if (c.offsetParent === null) return;
+    if (root.hidden) return; if (scan && !$('log').hidden) scan(scanT += dt); shown += (depth - shown) * (reduced ? 1 : 1 - Math.exp(-dt * 3)); read.textContent = Math.round(shown).toLocaleString('en-US') + ' m'; const c = $('trace'); if (c.offsetParent === null) return;
     const r = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
     const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); g.strokeStyle = '#f2ab45'; g.lineWidth = 1.7; g.beginPath(); const loud = Math.exp(-shown / 900), split = $('w-noise').offsetWidth * ($('w-floor').textContent ? 1 : .55) + 6; if (reduced) t = 1;
     for (let x = 0; x <= W; x += 1.5) { const k = Math.min(1, Math.max(0, (split - x) / 60)) * Math.min(1, x / 24), n = Math.sin(x * .09 + t * 3) * .45 + Math.sin(x * .23 - t * 5) * .3 + Math.sin(x * .61 + t * 9) * .28 + Math.sin(x * 1.7 - t * 13) * .16; g.lineTo(x, H / 2 + n * k * (.06 + .94 * loud) * H * .46); } g.stroke();

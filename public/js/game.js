@@ -131,7 +131,7 @@ function looking(n, tight = .9) {
 }
 function section(i, keep) { // start working towards checkpoint i
   G.idx = i; const id = order[i], sc = scOf(id), prev = order[i - 1];
-  G.arrived = false; G.passed = false; G.stressTo = Math.min(.75, .15 + Math.max(0, i - 3) * .09); S.zone = id === 'sill' ? 'sill' : prev || 'sub';
+  G.arrived = false; G.passed = false; G.swept = false; G.stressTo = Math.min(.75, .15 + Math.max(0, i - 3) * .09); S.zone = id === 'sill' ? 'sill' : prev || 'sub';
   if (sc) dir.section(id, keep); newQuest();
   if (i > 0) { const a = cpOf(prev), b = cpOf(id); G.u0 = a ? a.u : 0; G.u1 = b.u; G.u = keep ? nearestU(pos, G.u0, G.u1) : G.u0; }
   const n = scOf(order[i + 1]); if (n) for (const b of n.beats) for (const l of b.lines || []) for (const c of l.clips || [l.id]) audio.load(c);
@@ -205,6 +205,7 @@ const CUES = {
   headset_off: () => { audio.allBeds(0, .05); audio.play(firstOf('headset_off', 'headset'), { bus: 'voice', gain: 1.6 }); setTimeout(() => hush(true), 700); },
   danny_breath_stops: () => { audio.bed('danny_breath', 0, .3); audio.play('danny_last_breaths'); setTimeout(() => audio.bed('tape_hiss', 0, .05), 6500); }, floor_breathe: () => { G.lift = 0; audio.play('skin_ripple'); },
   sit_down: () => { G.noMove = true; G.sit = true; }, sea_returns: () => { hush(false); G.ambTarget = 62; for (const n of ['sea_alive', 'whales', 'ships_storm']) audio.bed(n, 1, 14); },
+  lamp_fail: p => { if (!G.lampDead && !(G.fail > 0)) { G.fail = p.seconds || 8; G.failT = 0; G.lampOn = true; audio.play(firstOf('torch_stutter_1', 'lamp_off')); } },
   lamp_out: () => { G.lampFade = 9; }, black_screen: () => fade(1, 2.5), title_end: () => credits(),
   ascent_montage: () => { hush(false); $('hud').classList.remove('on'); G.auto = { t: 0, i: -1 }; G.noMove = true; },
   sub_interior: () => { G.auto = null; $('hud').classList.add('on'); G.endSub = true; $('dot').classList.remove('on'); vis.setZone('sub'); S.zone = 'sub'; S.depth = 7900; G.depthTo = null; S.yaw = S.pitch = 0; G.lampOn = false; G.ambTarget = 58; G.lag = scOf('end_leave')?.lag ?? 4; G.linkDead = false; audio.zone('sub', 4); audio.bed('sub_motor', 0, .1); audio.bed('whales', 0, .1); fade(1, 0); fade(0, 4); },
@@ -292,7 +293,7 @@ function step(dt) {
     body(dt); audio.listener(camera.position, fwd, up); compass();
     glimpse(dt); shaken(dt); if (G.mode === 'sub') subRide(dt); else if (G.mode === 'dive') dive(dt);
     endings(dt);
-    S.lamp = G.lampFade ? Math.max(0, S.lamp - dt / G.lampFade) : lerp(S.lamp, G.lampOn && !G.lampDead ? 1 : 0, 1 - Math.exp(-dt * 9));
+    S.lamp = G.lampFade ? Math.max(0, S.lamp - dt / G.lampFade) : lerp(S.lamp, G.lampOn && !G.lampDead && !G.torchCut ? 1 : 0, 1 - Math.exp(-dt * (G.torchCut ? 60 : 9))); torch(dt);
     dir.update(dt, { progress: S.progress, arrived: G.arrived, near, look: looking, force: G.passed, get held() { return G.held; }, get pinged() { return G.pinged; }, get use() { return G.use; }, set use(v) { G.use = v; } });
     const says = dir.speaker === 'nell'; if (says !== G.says) { G.says = says; audio.breathe(says ? 0 : 1, says ? .05 : .17); } // nobody breathes over their own words
     afterDirector(dt); updateChoice(dt); hud(dt); G.pinged = false; G.use = false;
@@ -306,12 +307,15 @@ function subRide(dt) {
   const p = S.progress; S.depth = SILL - 210 * Math.pow(1 - p, 1.15); G.drop = Math.max(0, (G.drop || 0) - dt); G.lag = G.drop > 0 && G.drop < 2.6 ? null : S.depth / SILL * (scOf('sub')?.lag ?? 4); G.ambTarget = scOf('sub')?.ambient ?? 62; // the last couple of hundred metres, at the pace of a real one
   if (p >= 1 && !left && !dir.busy && !G.leaving) { G.leaving = true; fade(1, 3); audio.play('fluid_fill'); setTimeout(() => { G.leaving = false; store.set('save', { i: 1 }); enterDive(1); }, 5200); }
 }
+/** The first drawing in the Room she has not looked at yet. One that is missing from the place does not count. */
+const drawingLeft = () => dir.active.find(a => /^room_drawing_/.test(thing(a.b)) && ['wait', 'ask'].includes(a.state) && vis.anchors[thing(a.b)]);
 /** The headset in the Room. It must work from any side, at any moment, whatever is still being said, and in the end without her. */
 function headset(dt) {
   if (G.idx > ROOM || G.look !== 'room' && near('headset') > 4) { G.roomT = 0; return ''; }
   const beat = dir.active.find(a => a.b.trigger.target === 'headset'), taken = G.idx === ROOM && beat && !['wait', 'ask'].includes(beat.state), close = near('headset') < 6;
   if (taken && dir.talking) { G.roomT = 0; return ''; }
-  G.roomT = dir.talking ? G.roomT || 0 : (G.roomT || 0) + dt; if (taken) { if (G.roomT > 20) { cue('room_collapse', {}); useBeacon(); } return ''; } // should its own scene ever fail, the way still opens
+  G.roomT = dir.talking ? G.roomT || 0 : (G.roomT || 0) + dt; if (taken) { if (G.roomT > 20) { cue('room_collapse', {}); vis.cue('room_open', {}); useBeacon(); } return ''; } // should its own scene ever fail, the way still opens
+  if (drawingLeft() && G.idx === ROOM && G.roomT < 60) return ''; // first the drawings
   if (!(close && G.use) && G.roomT < 30) return close ? beat?.b.trigger.prompt || 'Pick up' : '';
   G.use = false; G.roomT = 0; if (G.idx < ROOM) { dir.stop(); for (let k = G.idx; k < ROOM; k++) vis.cue('beacon_on', { id: order[k], instant: true }); section(ROOM); state(ROOM); G.arrived = true; }
   audio.play(firstOf('switch_big', 'radio_switch')); dir.take('headset'); return '';
@@ -325,12 +329,14 @@ function dive(dt) {
   // A light that was missed or left early must never stop the story. Beyond it, the rest plays while she swims on.
   const by = b.position.z - pos.z, gate = G.idx < order.indexOf('room');
   const last = b.id === 'floor'; G.idle = last && !dir.busy ? (G.idle || 0) + dt : 0;
-  if (last && !G.arrived && G.idle > 9 && dir.nudge()) G.idle = 0; // his voice goes on, even if she stands still
+  if (last && (!G.arrived && G.idle > 9 && dir.nudge() || G.idle > 75 && dir.nudge(true))) G.idle = 0; // his voice goes on, even if she stands still
   if (!G.arrived && (pos.distanceTo(b.position) < (last ? 16 : 8) || (gate || last) && by > 1 || G.idle > 40)) arrive(gate && by > 12); // on the open Floor, seeing him is enough, and so is waiting
   if (gate && by > 12) G.passed = true;
-  if (G.idx === ROOM && (anchorPos('headset')?.z ?? b.position.z) - pos.z > 6) { cue('headset_on', {}); cue('room_collapse', {}); useBeacon(true); state(G.idx); return; } // there is space to swim round the desk: then the headset comes with her, and so does what is said in the Room
+  if (G.idx === ROOM && (anchorPos('headset')?.z ?? b.position.z) - pos.z > 6) { // there is space to swim round the desk: then what she passed by comes to her, and nothing is left waiting
+    if (dir.strict) { if (!G.swept) { G.swept = true; dir.take('headset'); } } else { cue('headset_on', {}); cue('room_collapse', {}); useBeacon(true); state(G.idx); return; }
+  }
   if (G.passed) { const n = cpOf(order[G.idx + 1]); if (pos.distanceTo(n.position) < 9 || n.position.z - pos.z > 4) { vis.cue('beacon_on', { id: b.id, instant: true }); useBeacon(true); state(G.idx); } /* the next light answers as soon as she reaches it; what they were saying goes on */ }
-  scares(dt);
+  scares(dt); reading(dt);
 }
 function afterDirector(dt) {
   const id = order[G.idx]; let text = '';
@@ -396,38 +402,93 @@ function shaken(dt) {
 }
 
 const soon = (lines, at) => Math.max(.05, at - (lines[0].pause ?? .3)); // so that she starts to speak at that moment, her own pause included
-// ---------- the scares: which place and which moment is drawn afresh on every dive
-function planScares(i) { G.scares = (script.scares || []).map(s => ({ s, t: 0, zone: null, left: s.zones.filter(z => order.indexOf(z) >= Math.max(1, i - 1)) })); for (const x of G.scares) drawScare(x); }
-function drawScare(x) { x.zone = x.left.splice(Math.random() * x.left.length | 0, 1)[0] ?? null; x.t = 0; x.at = (x.s.after ?? 20) + Math.random() * 30; }
+// ---------- the scares: something comes every minute or so, but never when it is expected
+const FRIGHTS = () => [...new Set([...(script.scares || []).map(x => x.id), ...(vis.frights || [])])];
+function planScares() { G.dread = { t: 0, next: 18 + Math.random() * 40, gap: 1 + Math.random() * 5, bag: [], last: '', soft: false, calm: 0, pre: 0, said: {}, n: 0 }; }
 function scares(dt) {
-  if (!opt.scares || !G.scares || !vis.glimpse) return; 
-  for (const x of G.scares) {
-    if (!x.zone || x.done) continue; const here = G.look === x.zone; if (here) x.t += dt; else if (order.indexOf(G.look) > order.indexOf(x.zone)) { x.left = x.left.filter(z => order.indexOf(z) >= order.indexOf(G.look)); drawScare(x); continue; }
-    if (!(x.pre > 0) && (!here || x.t < x.at || dir.busy || askNow || G.choice || G.gl || G.sinceScare < 45)) continue;
-    if (!(x.pre > 0)) { x.pre = .6; lull(.04, .16); } if ((x.pre -= dt) > 0) continue; lull(1, 1.4);
-    x.done = true; G.sinceScare = 0; G.shake = 1.6; S.stress = 1; const own = firstOf('sting_' + x.s.id, 'scare_' + x.s.id); if (own) audio.play(own, { gain: 1, wet: .3 }); for (const c of x.s.cues || []) if (!c.at) cue(c.name, c.params || {}); else setTimeout(() => G.mode === 'dive' && cue(c.name, c.params || {}), c.at * 1000);
-    audio.play(Math.random() < .5 ? 'nell_scream' : 'nell_yelp_1', { bus: 'voice', delay: .15 }); frighten(60); if (x.s.lines?.length) dir.say(x.s.lines, 'scare_' + x.s.id, { before: soon(x.s.lines, 2.4), after: 6 }); else { audio.play('nell_shaky_1', { bus: 'voice', delay: 2.2 }); dir.hush(8); }
-  }
+  const D = G.dread; if (!D || !vis.glimpse) return; if (!opt.scares) { dir.wait(false); D.pre = D.dark = 0; G.torchCut = false; return; }
+  if (D.dark > 0) { const was = D.dark; D.dark -= dt; if (was > .6 && D.dark <= .6) audio.play(firstOf('torch_back', 'lamp_on')); if (D.dark < .24) G.torchCut = false; if (D.dark <= 0) { S.lamp = 1; strike(D); } return; }
+  if (D.pre > 0) { if ((D.pre -= dt) <= 0) strike(D); return; }
+  const z = order.indexOf(G.look); if (z < 2 || z > 7 || G.gl || G.choice || G.reading) { dir.wait(false); return; }
+  if ((D.t += dt) < D.next) return;
+  dir.wait(true); if (dir.talking || askNow?.answer || S.holding) { D.calm = 0; return; } // the next thing to be said waits until this has happened
+  if ((D.calm += dt) < D.gap) return;
+  D.t = D.calm = 0; D.next = 28 + Math.random() * 50; D.gap = 1 + Math.random() * 5; dir.wait(false);
+  const x = !D.soft && Math.random() < .35 && G.glimpses?.find(x => x.s.zones.includes(G.look)); D.soft = !!x; if (x) { openGlimpse(x); return; }
+  if (!D.bag.length) D.bag = FRIGHTS().sort(() => Math.random() - .5); if (D.bag[0] === D.last && D.bag[1]) D.bag.push(D.bag.shift());
+  const fits = D.bag.findIndex(id => id !== D.last && (script.scares || []).find(s => s.id === id)?.zones.includes(G.look) !== false); D.last = D.id = D.bag.splice(Math.max(0, fits), 1)[0];
+  if (D.id === 'lampout') { G.lampOn = true; G.torchCut = true; D.dark = 2.4 + Math.random() * 1.6; audio.play(firstOf('torch_stutter_' + (1 + (Math.random() * 3 | 0)), 'lamp_off')); lull(.2, .3); } else { D.pre = .6; lull(.04, .16); }
+}
+function strike(D) {
+  const id = D.id, s = (script.scares || []).find(x => x.id === id), cues = s?.cues || [{ name: 'scare', params: { id } }]; lull(1, 1.4); D.n++;
+  G.sinceScare = 0; G.shake = 1.6; S.stress = 1; const own = firstOf('sting_' + id, 'scare_' + id, 'sting_bolt'); if (own) audio.play(own, { gain: 1, wet: .3 });
+  for (const c of cues) if (!c.at) cue(c.name, c.params || {}); else setTimeout(() => G.mode === 'dive' && cue(c.name, c.params || {}), c.at * 1000);
+  audio.play(['nell_scream', 'nell_yelp_1', 'nell_yelp_2'].filter(audio.has)[Math.random() * 3 | 0] || 'nell_scream', { bus: 'voice', delay: .15 }); frighten(60);
+  const l = !D.said[id] && s?.lines?.every(l => audio.has(l.id)) && s.lines; D.said[id] = 1; if (l?.length) dir.say(l, 'scare_' + id, { before: soon(l, 2.4), after: 6 }); else { audio.play('nell_shaky_1', { bus: 'voice', delay: 2.2 }); dir.hush(8); }
 }
 
 // Something waits just past the edge of the view. Look at it and it is there; blink and it is not.
 const gAt = new THREE.Vector3(), gDir = new THREE.Vector3();
 function planGlimpses(i) { // about four of the six, so no two dives are the same
-  const all = (script.glimpses || []).filter(g => g.zones.some(z => order.indexOf(z) >= Math.max(0, i - 1))).sort(() => Math.random() - .5); G.glimpses = all.slice(0, Math.max(1, Math.ceil(all.length * .67))).map(s => ({ s, t: 0, at: (s.after ?? 18) + Math.random() * 25 })); G.gl = null;
+  const all = (script.glimpses || []).filter(g => g.zones.some(z => order.indexOf(z) >= Math.max(0, i - 1))).sort(() => Math.random() - .5); G.glimpses = all.map(s => ({ s, t: 0, at: (s.after ?? 18) + Math.random() * 25 })); G.gl = null;
 }
 function blink(then) { audio.play('blink', { gain: .6 }); $('lids').classList.add('shut'); G.blinkT = { t: .1, then }; }
 const showIt = g => { if (vis.glimpse) vis.glimpse.show(g.s.id, gAt, g.k); };
 function goneIt(g, secs) { if (vis.glimpse) vis.glimpse.hide(); lull(1, 1.4); G.gl = null; if (secs) G.sinceScare = 0; }
+/** Her torch gives out: it stutters, catches, and then does not. Trying it again only gets a spark. */
+function torch(dt) {
+  if (G.fail > 0) {
+    G.failT += dt; const k = G.failT / G.fail, n = Math.sin(G.failT * 15) + Math.sin(G.failT * 8.7) + Math.sin(G.failT * 5.1); S.lamp *= n < k * 4.4 - 2.2 ? .06 : 1 - k * .5;
+    if (n < k * 4.4 - 2.2 !== !!G.failOff) { G.failOff = !G.failOff; const id = 'torch_stutter_' + (1 + (Math.random() * 3 | 0)); if (G.failOff && !G.failEnd && Math.random() < .35 && audio.has(id)) audio.play(id, { gain: .7 }); }
+    const end = G.fail - G.failT; if (end < 3.65 && !G.failEnd) { G.failEnd = true; audio.play(firstOf('torch_die', 'lamp_off')); }
+    if (end < 3.65) { const e = 3.65 - end; S.lamp = e < .7 || e > 1.25 && e < 1.7 ? (Math.sin(e * 18) > 0 ? .5 : .08) : .5 * clamp(end / 1.95, 0, 1); }
+    if (end <= 0) { G.fail = 0; G.failEnd = false; G.lampDead = true; S.lamp = 0; }
+  } else if (G.spark > 0) { G.spark -= dt; S.lamp = Math.random() * .3; }
+}
+// ---------- drawings held up to the glass, and Joan's recorder
+function examine(id) {
+  const c = id === 'console' ? terminal() : vis.drawingCanvas?.(id); G.reading = { id, t: 0, open: !!c }; if (id !== 'console') audio.play('paper'); if (!c) return; document.body.classList.add('reading'); $('plate').classList.toggle('screen', id === 'console');
+  const e = $('plate'); if (c.toDataURL && id !== 'console') { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); e.replaceChildren(k); } else e.replaceChildren(c); e.classList.add('on');
+}
+function reading(dt) { // the picture stays while she speaks, and goes when the player swims on
+  const r = G.reading; if (!r) return; if ((r.t += dt) > 45) r.said = true; const moved = r.t > 2.5 && (on('forward') || on('back') || on('left') || on('right') || G.use || G.inspect);
+  if (r.open && (moved || r.said && r.t > (r.id === 'console' ? 8 : 4.5))) { r.open = false; $('plate').classList.remove('on'); document.body.classList.remove('reading'); G.use = G.inspect = false; }
+  if (r.id === 'console' && r.open) terminal(r.t); if (r.said && !r.open) { if (/drawing/.test(r.id)) vis.cue('room_drawing_seen', { id: +r.id.slice(-1) }); G.reading = null; }
+}
+/** The screen at the microphones. Everything on it works, and nothing on it moves. */
+let termCv = null;
+function terminal(t = 0) {
+  const c = termCv ||= Object.assign(document.createElement('canvas'), { width: 1100, height: 660 }), x = c.getContext('2d'), rows = 6; const say = (s, a, b, col = '#9fe8c6', size = 25, al = 'left') => { x.font = size + 'px "B612 Mono",monospace'; x.fillStyle = col; x.textAlign = al; x.fillText(s, a, b); };
+  x.fillStyle = '#04100d'; x.fillRect(0, 0, 1100, 660); say('DEEP MICROPHONES', 48, 66, '#c8fff0', 32); say('200 of 200 connected', 1052, 66, '#c8fff0', 25, 'right'); x.fillStyle = '#9fe8c640'; x.fillRect(48, 88, 1004, 2);
+  for (let i = 0; i < rows; i++) {
+    const y = 140 + i * 62, live = t > .25 + i * .18; say('MIC ' + String(i * 34 + 1).padStart(3, '0'), 48, y + 9); if (!live) continue; say('WORKING', 196, y + 9, '#7dffb2');
+    x.strokeStyle = '#9fe8c6'; x.lineWidth = 2; x.beginPath(); x.moveTo(350, y); x.lineTo(880, y); x.stroke(); x.fillStyle = '#c8fff0'; x.fillRect(350 + (t * 120 + i * 90) % 530, y - 5, 3, 10); say('0.0 dB', 1052, y + 9, '#ffb35c', 25, 'right');
+  }
+  if (t > 1.5) { say('FAULTS: NONE', 48, 566, '#7dffb2', 30); say('SOUND: NONE', 48, 616, '#ffb35c', 30); if (t % 1.2 < .7) { x.fillStyle = '#ffb35c'; x.fillRect(268, 592, 15, 27); } } say('last sound: 19 days ago', 1052, 616, '#9fe8c6', 25, 'right');
+  return c;
+}
+const thing = b => b?.trigger?.target || '';
+function pickedUp(b) {
+  const t = thing(b); if (/^room_drawing_|^console$/.test(t)) examine(t);
+  if (/^recorder_/.test(t)) { vis.cue('recorder_take', { id: t }); audio.play('recorder_pickup'); audio.play('recorder_click_on', { delay: .7 }); if (audio.has('recorder_hiss')) audio.bed('recorder_hiss', 1, .4); }
+}
+function putDown(b) {
+  const t = thing(b); if (G.reading?.id === t) G.reading.said = true;
+  if (/^recorder_/.test(t)) { vis.cue('recorder_done', { id: t }); audio.play('recorder_click_off'); if (audio.has('recorder_hiss')) audio.bed('recorder_hiss', 0, .3); }
+}
+function openGlimpse(x) {
+  G.glimpses.splice(G.glimpses.indexOf(x), 1); const s = x.s, half = camera.fov / 2 * Math.PI / 180, side = { left: 1, right: -1 }[s.where] || 0;
+  G.gl = { s, t: 0, k: 0, seen: 0, side: s.where !== 'above', yaw: S.yaw + (s.where === 'behind' ? 2.6 : side ? side * (Math.atan(Math.tan(half) * camera.aspect) + .3) : (Math.random() - .5) * .5), pitch: s.where === 'above' ? Math.min(1.25, Math.max(.2, S.pitch) + half + .3) : 0 };
+  lull(.4, 1.2); aim(G.gl); const lure = s.near && audio.has(s.near) ? s.near : 'glimpse_near'; audio.play(lure, { pos: gAt.clone(), gain: .45, wet: 1 });
+}
 function glimpse(dt) {
   G.sinceScare += dt; if (G.blinkT && (G.blinkT.t -= dt) <= 0) { const f = G.blinkT.then; G.blinkT = null; f?.(); $('lids').classList.remove('shut'); }
   const g = G.gl, zone = G.mode === 'sub' ? 'sub' : G.look;
   if (!g) {
-    if (!opt.scares || !G.glimpses || !vis.glimpse) return; const x = G.glimpses.find(x => x.s.zones.includes(zone)); if (!x) return; x.t += dt;
+    if (!opt.scares || !G.glimpses || !vis.glimpse || G.mode !== 'sub') return; const x = G.glimpses.find(x => x.s.zones.includes(zone)); if (!x) return; x.t += dt;
     if (x.t < x.at || dir.busy || askNow || G.choice || G.sinceScare < 45) return;
     const own = x.s.id === 'window' && vis.glimpse.at?.('window'); if (own && tmp.copy(own).sub(camera.position).normalize().dot(fwd) > Math.cos(Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + .1)) return; // not while the window is in view
-    G.glimpses.splice(G.glimpses.indexOf(x), 1); const s = x.s, half = camera.fov / 2 * Math.PI / 180, side = { left: 1, right: -1 }[s.where] || 0;
-    G.gl = { s, t: 0, k: 0, seen: 0, side: s.where !== 'above', yaw: S.yaw + (s.where === 'behind' ? 2.6 : side ? side * (Math.atan(Math.tan(half) * camera.aspect) + .3) : (Math.random() - .5) * .5), pitch: s.where === 'above' ? Math.min(1.25, Math.max(.2, S.pitch) + half + .3) : 0 };
-    lull(.4, 1.2); aim(G.gl); const lure = s.near && audio.has(s.near) ? s.near : 'glimpse_near'; audio.play(lure, { pos: gAt.clone(), gain: .45, wet: 1 }); return;
+    openGlimpse(x); return;
   }
   g.t += dt; aim(g); const ang = Math.acos(clamp(gDir.dot(fwd), -1, 1));
   if (!g.k) {
@@ -459,12 +520,12 @@ function newQuest() {
 }
 function diveLog() { const id = questNow(), before = G.mode === 'end' ? 'floor' : order[G.idx - 1]; return [questOf(id), before ? questOf(before) : null]; }
 const goalAt = new THREE.Vector3(), ROOM = order.indexOf('room'); let goalName = '';
-const NAMED = { console: 'console', suit_pryce: 'diver', headset: 'headset', room: 'doorway', floor: 'voice' }; // everything else the marker leads to is a light
+const NAMED = { room_drawing_1: 'drawing', room_drawing_2: 'drawing', room_drawing_3: 'drawing', recorder_narrows: 'recorder', recorder_fall: 'recorder', recorder_station: 'recorder', recorder_danny: 'recorder', console: 'microphone screen', suit_pryce: 'diver', headset: 'headset', room: 'doorway', floor: 'voice' }; // everything else the marker leads to is a light
 function goal() { // where the marker points, and how far there is to go
   if (G.mode !== 'dive' || G.choice) return null; const L = vis.path.curve.getLength();
   const id = order[G.idx], own = dir.active.find(a => a.b.trigger.target === 'beacon_' + id); // a light she has touched is behind her, even while they still talk about it
   if (G.idx < ROOM && (G.passed || G.arrived && own && !['wait', 'ask'].includes(own.state))) { const n = cpOf(order[G.idx + 1]), u = nearestU(pos, G.u1, n.u); vis.path.curve.getPointAt(Math.min(n.u, u + 13 / L), goalAt); goalName = NAMED[n.id] || 'light'; return (n.u - u) * L + 3.6; }
-  if (G.arrived) { const t = G.idx === ROOM ? 'headset' : dir.goal(), it = NAMED[t], p = (it && anchorPos(t, goalAt)) || anchorPos('beacon_' + order[G.idx], goalAt) || anchorPos('floor_danny', goalAt); goalName = it || NAMED[id] || 'light'; return p ? p.distanceTo(pos) : null; }
+  if (G.arrived) { const t = G.idx === ROOM ? drawingLeft()?.b.trigger.target || 'headset' : dir.goal(), it = NAMED[t], p = (it && anchorPos(t, goalAt)) || anchorPos('beacon_' + order[G.idx], goalAt) || anchorPos('floor_danny', goalAt); goalName = it || NAMED[id] || 'light'; return p ? p.distanceTo(pos) : null; }
   vis.path.curve.getPointAt(Math.min(G.u1, G.u + 13 / L), goalAt); goalName = NAMED[id] || 'light'; return (G.u1 - G.u) * L + 3.6;
 }
 const NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -492,7 +553,7 @@ function endings(dt) {
   if (i !== a.i) { a.i = i; const id = stops[i]; S.zone = id; S.snow = 1; G.depthTo = SILL - cpOf(id).position.y; G.lampOn = true; G.ambTarget = Math.min(58, 10 + i * 9); }
   S.depth = lerp(S.depth, G.depthTo, 1 - Math.exp(-dt * .9));
 }
-const RESET = () => ({ lampDead: false, noBreath: false, noSteps: false, noHeart: false, ending: null, stressTo: .15, leaving: false, noMove: false, sit: false, sitT: 0, lampFade: 0, endSub: false, rise: null, auto: null, lift: null, linkDead: false, unhush: 0, hushed: false, hand: '', shaken: 0, rattle: 0, rattled: {}, fishSaid: {}, findSay: null, touchT: 0, questText: '', crouch: 0, sinceScare: 99 });
+const RESET = () => ({ lampDead: false, noBreath: false, noSteps: false, noHeart: false, ending: null, stressTo: .15, leaving: false, noMove: false, sit: false, sitT: 0, lampFade: 0, fail: 0, failT: 0, failEnd: false, spark: 0, torchCut: false, reading: null, endSub: false, rise: null, auto: null, lift: null, linkDead: false, unhush: 0, hushed: false, hand: '', shaken: 0, rattle: 0, rattled: {}, fishSaid: {}, findSay: null, touchT: 0, questText: '', crouch: 0, sinceScare: 99 });
 const menuP = { t: 0, mx: 0, my: 0, d: 12, was: -1 };
 addEventListener('pointermove', e => { menuP.mx = e.clientX / innerWidth - .5; menuP.my = e.clientY / innerHeight - .5; });
 function menuCam(dt) { // sitting in the Plover, looking past the menu at the window
@@ -535,7 +596,7 @@ function press(c) {
   const is = a => opt.keys[a] === c; for (const a in opt.keys) if (is(a)) learn(a); if (ARROWS[c]) learn(ARROWS[c]);
   if (is('use') || c === 'Enter') G.use = true; if (is('ping')) sonar(); if (is('pause')) pause(true); if (is('hold') && opt.holdToggle) G.holdOn = !G.holdOn;
   if (is('fish')) G.inspect = true; if (is('skip')) dir.skipLine();
-  if (is('lamp') && G.mode === 'dive') { if (!G.lampDead) G.lampOn = !G.lampOn; audio.play(G.lampOn ? 'lamp_on' : 'lamp_off'); }
+  if (is('lamp') && G.mode === 'dive') { if (G.lampDead) { G.spark = .16; audio.play('lamp_off'); } else { G.lampOn = !G.lampOn; audio.play(G.lampOn ? 'lamp_on' : 'lamp_off'); } }
 }
 const view = $('view');
 function lock() { if (touch) return; try { const p = view.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } }
@@ -557,7 +618,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ['s
 // ---------- menus
 function toMenu() {
   hum(true);
-  dir?.stop(); G.mode = 'menu'; G.paused = false; document.body.classList.remove('paused'); G.choice = null; $('choice').classList.remove('on'); document.body.dataset.screen = 'menu'; if (audio.ctx.state === 'suspended' && G.woken) audio.ctx.resume(); audio.allBeds(0, 1); hush(false); prompt('');
+  dir?.stop(); G.mode = 'menu'; G.paused = false; document.body.classList.remove('paused'); G.choice = null; $('plate').classList.remove('on'); document.body.classList.remove('reading'); $('choice').classList.remove('on'); document.body.dataset.screen = 'menu'; if (audio.ctx.state === 'suspended' && G.woken) audio.ctx.resume(); audio.allBeds(0, 1); hush(false); prompt('');
   Object.assign(G, RESET()); vis.cue('reset'); vis.setZone('sub'); S.zone = 'sub'; S.snow = 1; S.ping = null; S.holding = false; menuP.was = -1; menuP.d = 12; vel.set(0, 0, 0); S.yaw = .36; S.pitch = 0;
   fade(1, 0); fade(0, 2.5); $('hud').classList.remove('on'); for (const x of ['held', 'lungs', 'compass', 'quest', 'keys']) $(x).classList.remove('on'); $('dot').classList.remove('on'); $('hint').classList.remove('on'); menu.show(MAIN()); document.exitPointerLock?.();
 }
@@ -583,7 +644,7 @@ const PAUSE = () => ({ title: 'Paused', log: diveLog(), map: scan(), small: true
   { id: 'm-quit', label: 'Leave the dive', note: 'You can go on from your last light.', depth: 12, run: toMenu }] });
 function begin(i) {
   if (i <= 0) { learned.clear(); store.set('learned', []); }
-  dir.stop(); ui.choice(null); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(i); planGlimpses(i); for (const l of [...[...Object.values(script.fish || {}), ...Object.values(script.finds || {})].flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
+  dir.stop(); ui.choice(null); $('plate').classList.remove('on'); document.body.classList.remove('reading'); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(); planGlimpses(i); for (const l of [...[...Object.values(script.fish || {}), ...Object.values(script.finds || {})].flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
   for (const n of ['sea_alive', 'ships_storm', 'whales', 'sub_motor']) audio.bed(n, 0, 2); if (i <= 0) enterSub(); else enterDive(i);
 }
 function apply(k, tell) {
@@ -615,6 +676,7 @@ if (what === 'there') { G.stare = audio.play('stare_there', { pos: at?.clone?.()
     dir = createDirector({ script, audio, subs, onCue: (n, p) => { if (n !== 'sub_use') cue(n, p); }, // the cabin works its own controls
       anchors: () => vis.anchors, ui }); dir.on('choice', id => ending(id));
     dir.on('begin', b => { if (/^drawing/.test(b.trigger?.target || '')) audio.play('paper', { gain: .6 }); const words = (b.hud || []).filter(h => !h.startsWith('[')); if (/^end_/.test(b.cp) && b.cues?.some(c => c.name === 'title_end')) G.fate = words.pop(); words.forEach((h, i) => setTimeout(() => note(h), i * 7600)); });
+    dir.on('begin', pickedUp); dir.on('beat', putDown);
     dir.on('use', (b, talking) => { if (talking && /^beacon_/.test(b.trigger.target)) cue('beacon_on', {}); }); // the light answers her hand at once
     dir.on('line', (l, b) => {
       if (l.id === 'sub_hi_n') { G.drop = dir.left + 2.6; audio.bed('topside_room', 0, .1); } // the line drops out for a moment

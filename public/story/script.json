@@ -1805,7 +1805,7 @@
      "trigger": {
       "type": "interact",
       "target": "console",
-      "prompt": "Listen to the microphones"
+      "prompt": "Examine the terminal"
      },
      "optional": false,
      "lines": [
@@ -3306,6 +3306,11 @@
       {
        "name": "ripples_on",
        "at": 0,
+       "params": {}
+      },
+      {
+       "name": "lamp_fail",
+       "at": 3,
        "params": {}
       }
      ],

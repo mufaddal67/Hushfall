@@ -1,7 +1,7 @@
 // Runs script.json: decides which beat plays when, speaks its lines, fires its cues.
 export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   const byId = new Map(); for (const c of script.checkpoints) for (const b of c.beats) { b.cp = c.id; byId.set(b.id, b); }
-  const listen = {};
+  const listen = {}, strict = script.version >= 7; let held = false; // strict: what belongs to a place is said there or not at all
   let quiet = 0; // seconds in which nobody starts to speak
   let sec = null, active = [], queue = [], cur = null, clock = 0, answered = {};
   const targets = new Set(); // beats that only run when another beat's answer calls for them
@@ -9,7 +9,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
 
   /** With keep, what the last stretch still had to say comes along and is said on the way through this one. */
   function section(id, keep) {
-    const old = sec?.id, late = keep ? active.filter(a => (a.late || 0) < 2 && !a.b.optional && ['wait', 'ask', 'queued'].includes(a.state) && !['answer', 'choice'].includes(a.b.trigger.type)) : []; queue = [];
+    const old = sec?.id, late = keep && !strict ? active.filter(a => (a.late || 0) < 2 && !a.b.optional && ['wait', 'ask', 'queued'].includes(a.state) && !['answer', 'choice'].includes(a.b.trigger.type)) : []; queue = [];
     sec = script.checkpoints.find(c => c.id === id); clock = 0;
     active = (sec?.beats || []).map((b, i) => ({ b, i, state: b.trigger.type === 'called' || targets.has(b.id) ? 'called' : 'wait', t: 0, seen: 0, extra: Math.random() * (b.trigger.jitter || 0) }));
     if (late.length) {
@@ -31,7 +31,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   function update(dt, s) {
     clock += dt;
     if (cur) run(dt); else if (quiet > 0) quiet -= dt;
-    else if (queue.length) begin(queue.shift());
+    else if (queue.length && !held) begin(queue.shift());
     let ask = null; const asks = [];
     for (const a of active) {
       if (a.state !== 'wait' && a.state !== 'ask') continue;
@@ -39,16 +39,17 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
       const free = prev.every(x => x.state === 'done');
       let go = false; if (a.b.optional && t.target && !anchors()[t.target]) continue; // nothing there to look at
       // The diver has already moved on: what must be said here is said on the way, and nothing is left to wait for.
-      if (s.force && a.state === 'wait' && !a.b.optional && !['answer', 'choice'].includes(t.type)) { if (free && !blocked()) fire(a); continue; }
+      if (s.force && !strict && a.state === 'wait' && !a.b.optional && !['answer', 'choice'].includes(t.type)) { if (free && !blocked()) fire(a); continue; }
       switch (t.type) {
         case 'enter': go = s.arrived; break;
         case 'progress': go = s.progress >= t.at; break;
+        case 'near': go = s.near(t.target) < (t.range || 6) && free; break;
         case 'after': if (done(t.beat)) { a.t += dt; go = a.t >= (t.delay || 0) + a.extra; } break;
         case 'look': if (a.b.optional && /^drawing_/.test(t.target)) { if (!blocked() && s.near(t.target) < 9 && s.look(t.target)) a.seen += dt; go = a.seen >= (t.seconds || 1); if (!go) continue; break; } // a drawing nobody looked at says nothing
           if (s.arrived && active.every(x => x.b.trigger.type !== 'enter' || x.state === 'done') && !blocked() && s.look(t.target)) a.seen += dt; go = a.seen >= (t.seconds || .6); break;
         case 'interact': if (/^sub_/.test(t.target)) break; // the cabin's own controls work at any time, see touch()
           // Offered as soon as it is in reach, whoever is talking. A light waits its turn here; the game lets it be touched early.
-          if ((free || a.b.optional || s.arrived && !/^beacon_/.test(t.target)) && s.near(t.target) < (t.range || 4.5) && (!blocked() || !a.b.optional)) asks.push({ a, text: t.prompt || 'Use', target: t.target, seen: s.look(t.target, .75), far: s.near(t.target) }); break;
+          if ((free || a.b.optional || s.arrived && !/^beacon_/.test(t.target)) && s.near(t.target) < (t.range || 4.5) && (!blocked() || !a.b.optional) && (free || !prev.some(x => x.b.trigger.type === 'interact' && ['wait', 'ask'].includes(x.state)))) asks.push({ a, text: t.prompt || 'Use', target: t.target, seen: s.look(t.target, .75), far: s.near(t.target) }); break;
         case 'hold': if (free && !blocked()) { ui.hint('hold'); go = s.held >= (t.seconds || 3); } break;
         case 'ping': if (free && !blocked()) { ui.hint('ping'); go = s.pinged; } break;
         case 'answer': if (free && !blocked()) {
@@ -80,7 +81,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
     cur.line = l; cur.wait = rest(l); cur.spoken = false;
   }
   /** The breath before a line. The copy's answers that come too soon stay too soon. */
-  const rest = l => (l.pause ?? .3) === 0 && l.copy ? 0 : (l.pause ?? .3) * 1.15 + .4;
+  const rest = l => strict ? Math.max(.1, l.pause ?? .3) : (l.pause ?? .3) === 0 && l.copy ? 0 : (l.pause ?? .3) * 1.15 + .4;
   async function speak(me, l) {
     if (l.silent) { me.left = Math.max(2.8, l.text.length * .07); subs.show(l); listen.line?.(l, me.a.b); return; }
     const clips = (l.clips || [l.id]).map(c => ui.voice(l, c)), a = anchors(), rel = ui.rel(l.from), pos = rel ? () => rel : l.from && a[l.from] ? () => { const o = a[l.from]; return o.getWorldPosition ? o.getWorldPosition(new (o.position.constructor)()) : o.position; } : null;
@@ -108,18 +109,20 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   }
   /** Lines that belong to no beat, such as what Nell says about a fish. */
   function say(lines, id = 'aside', { before = 0, after = 0 } = {}) { const a = { i: before ? -1 : 1e3, state: 'queued', after, b: { id, lines, cues: [], optional: true } }; if (before) { quiet = before; queue.unshift(a); } else queue.push(a); }
+  /** Hold back whatever comes next, without cutting anybody off. */
+  function wait(on) { held = on; }
   function hush(secs) { quiet = Math.max(quiet, secs); }
   /** The player worked something: its beat plays once, if the script gave it one. */
   function touch(target) { const a = active.find(x => x.b.trigger.type === 'interact' && x.b.trigger.target === target && x.state === 'wait'); if (a) fire(a); }
   /** What the player is waiting on here: the target of the first required beat that has one. */
   function goal() { const a = active.find(x => !x.b.optional && ['wait', 'ask'].includes(x.state)); return a?.b.trigger.target ?? null; }
   /** Say the next thing that waits only for her to move on. True if there was one. */
-  function nudge() { const a = active.find(x => x.state === 'wait' && x.b.trigger.type === 'progress' && !x.b.optional); if (a) fire(a); return !!a; }
+  function nudge(long) { const a = active.find(x => !x.b.optional && ['wait', 'ask'].includes(x.state)); if (a && !(long ? ['progress', 'near', 'interact', 'hold'] : ['progress']).includes(a.b.trigger.type)) return false; if (a) fire(a); return !!a; }
   /** Take what is offered here, and first say whatever should have been said before it. */
   function take(target) { const a = active.find(x => x.b.trigger.target === target); if (!a) return; queue = queue.filter(x => !x.late); for (const x of active) if (x.late && x !== cur?.a) x.state = 'done'; for (const x of active) if (x.i <= a.i && !x.b.optional && !['answer', 'choice'].includes(x.b.trigger.type)) fire(x); }
-  function stop() { cur?.hs?.forEach(h => h.stop()); cur = null; queue = []; quiet = 0; subs.hide(); }
+  function stop() { cur?.hs?.forEach(h => h.stop()); cur = null; queue = []; quiet = 0; held = false; subs.hide(); }
   return {
-    section, update, stop, nudge, take, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get telling() { return !!cur && !cur.a.b.optional || queue.some(a => !a.b.optional); }, get behind() { return active.some(a => a.late && a.state !== 'done'); }, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
+    section, update, stop, wait, nudge, take, get strict() { return strict; }, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get telling() { return !!cur && !cur.a.b.optional || queue.some(a => !a.b.optional); }, get behind() { return active.some(a => a.late && a.state !== 'done'); }, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
     get section_() { return sec; }, skipLine() { if (cur?.spoken) { cur.hs?.forEach(h => h.stop()); cur.hs = []; cur.left = 0; } else if (cur) cur.wait = 0; }, answered
   };
 }

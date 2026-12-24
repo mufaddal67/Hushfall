@@ -81,6 +81,30 @@ For holding your breath:
 - "Creaking Door #8" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/creaking-door-8-s3211.html>: door/creak
 - "22_Lobo_aullando.wav" by JoseAgudelo (CC0 1.0), <https://freesound.org/people/JoseAgudelo/sounds/472402/>: wolf/howl
 
+For the later scares, the torch and the recorder:
+
+- "Industrial switch #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/industrial-switch-1-s3061.html>: switch/industrial
+- "Industrial switch #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/industrial-switch-2-s3062.html>: switch/industrial
+- "Industrial Switch #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/industrial-switch-3-s3063.html>: switch/industrial
+- "Switch desk lamp" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/switch-desk-lamp-s0036.html>: switch/lamp
+- VCSL by Versilian Studios (CC0 1.0), <https://github.com/sgossner/VCSL>: thump/soft
+- Big Rusty Drums by Karoryfer Samples (CC0 1.0), <https://github.com/sfzinstruments/karoryfer.big-rusty-drums>: thump/soft
+- "Lighter" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/lighter-s0049.html>: lighter/flick
+- "Bulb bursting #5" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/bulb-bursting-5-s2043.html>: bulb/burst
+- "Bulb bursting #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/bulb-bursting-4-s2042.html>: bulb/burst
+- "Bulb bursting #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/bulb-bursting-1-s2039.html>: bulb/burst
+- "Adhesive tape #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/adhesive-tape-2-s0298.html>: tape/roll
+- "Adhesive tape #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/adhesive-tape-3-s0299.html>: tape/roll
+- "chimpanzee.wav" by Radio_fragola_gorizia (CC0 1.0), <https://freesound.org/people/Radio_fragola_gorizia/sounds/400085/>: monkey/screech
+- "chimpanzee2.wav" by Radio_fragola_gorizia (CC0 1.0), <https://freesound.org/people/Radio_fragola_gorizia/sounds/400084/>: monkey/screech
+- "Dumbbell, carried #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/dumbbell-carried-1-s3292.html>: dumbbell/grab
+- "Pig Grunt" by qubodup (CC0 1.0), <https://freesound.org/people/qubodup/sounds/442907/>: pig/oink
+- "Pig Sound" by qubodup (CC0 1.0), <https://freesound.org/people/qubodup/sounds/442905/>: pig/oink
+- "Neighing of a Horse #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/neighing-of-a-horse-1-s0284.html>: horse/neigh
+- "Horse Neighing #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/horse-neighing-3-s0863.html>: horse/neigh
+- "Fly and Glass" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/fly-and-glass-s0759.html>: fly/buzz
+- "Fridge" by Joseph Sardin (BigSoundBank.com) (CC0 1.0), <https://bigsoundbank.com/fridge-s1157.html>: fridge/hum
+
 ## earshot licence
 
 MIT License

@@ -1,0 +1,82 @@
+# Sound credits
+
+The jump scares and Nell's scream, gasps and shaken breathing are built from sounds in [earshot](https://github.com/Leonxlnx/earshot) by Leon Lin (MIT, licence below). Every other ambience and effect was synthesised for this game.
+
+The game should show or ship this line: "Some sounds from earshot by Leon Lin (MIT)", with this file.
+
+## Public-domain recordings behind them (CC0 or dedicated, no credit required)
+
+- "Apartment door, closing #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/apartment-door-closing-3-s2423.html>: impact/car, impact/slam
+- "Apartment door, closing #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/apartment-door-closing-4-s2424.html>: impact/car, impact/slam
+- "Car door #1" by Joseph Sardin (CC0 1.0), <https://bigsoundbank.com/car-door-1-s0971.html>: impact/car
+- "Car door #3" by Joseph Sardin (CC0 1.0), <https://bigsoundbank.com/car-door-3-s1524.html>: impact/car
+- "Car Door #4" by Joseph Sardin (CC0 1.0), <https://bigsoundbank.com/car-door-4-s1526.html>: impact/car
+- "rpg-audio/dropLeather" by Kenney (kenney.nl) (CC0 1.0), <https://kenney.nl/assets/rpg-audio>: impact/car, impact/slam
+- "Bag Drop Soft Surface 2" by BenjaminNelan (CC0 1.0), <https://freesound.org/people/BenjaminNelan/sounds/584441>: impact/car, impact/slam
+- "Canvas bag on floor" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/canvas-bag-on-floor-s0576.html>: impact/car, impact/slam
+- "whip03.wav (by snowflakes)" by snowflakes (CC0 1.0), <https://freesound.org/people/snowflakes/sounds/72191>: suck/in
+- "Whoosh_Simple_ER_SFX_3.wav (by Alex_hears_things)" by Alex_hears_things (CC0 1.0), <https://freesound.org/people/Alex_hears_things/sounds/521042>: suck/in
+- "whip02.wav (by snowflakes)" by snowflakes (CC0 1.0), <https://freesound.org/people/snowflakes/sounds/72190>: suck/in
+- "Swing 1_5 (by Joao_Janz)" by Joao_Janz (CC0 1.0), <https://freesound.org/people/Joao_Janz/sounds/485250>: suck/in
+- "Freezer closure" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/freezer-closure-s0446.html>: impact/slam
+- "Door closures" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/door-closures-s0545.html>: impact/slam
+- "Wooden chair falling on carpet" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/wooden-chair-falling-on-carpet-s0516.html>: heavy_drop/floor
+- "Plant a wooden picket" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/plant-a-wooden-picket-s1389.html>: heavy_drop/floor
+- "Fall 2 sheet steel bars #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/fall-2-sheet-steel-bars-1-s1776.html>: heavy_drop/floor
+- "Fall 2 sheet steel bars #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/fall-2-sheet-steel-bars-3-s1778.html>: heavy_drop/floor
+- "Squeaking parquet #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/squeaking-parquet-1-s3051.html>: floor/creak
+- "Squeaking parquet #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/squeaking-parquet-2-s3052.html>: floor/creak
+- "Squeaking parquet #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/squeaking-parquet-3-s3053.html>: floor/creak
+- "Tiny Splash (by dslrguide)" by dslrguide (CC0 1.0), <https://freesound.org/people/dslrguide/sounds/321490>: splash/plunge
+- "Splash-eau-goudron1.wav (by rombart)" by rombart (CC0 1.0), <https://freesound.org/people/rombart/sounds/186748>: splash/plunge
+- "Metal barrier: Closure #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/grinding-metal-barrier-closure-1-s2358.html>: gate/metal
+- "Metal barrier: Opening #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/grinding-metal-barrier-opening-3-s2357.html>: gate/metal
+- "Broken twigs #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/broken-twigs-1-s1299.html>: twigs/snap
+- "Broken twigs #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/broken-twigs-2-s1300.html>: twigs/snap
+- "Knuckle Cracking.wav" by suspensiondigital (CC0 1.0), <https://freesound.org/people/suspensiondigital/sounds/389709/>: knuckles/crack
+- "knuckles cracking.wav" by Reitanna (CC0 1.0), <https://freesound.org/people/Reitanna/sounds/217656/>: knuckles/crack
+- "Breathless Man" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/breathless-man-s1103.html>: breath/pant
+- "Breathless Woman" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/breathless-woman-s1345.html>: breath/pant
+- "Rubbing hands" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/rubbing-hands-s0663.html>: hands/rub
+- "Bear Angry Growl" by celldroid (CC0 1.0), <https://freesound.org/people/celldroid/sounds/763026/>: bear/growl
+- "LION ROAR" by Podcapocalipsis (CC0 1.0), <https://freesound.org/people/Podcapocalipsis/sounds/559600/>: lion/roar
+- "Big Lion Roar" by _justMonke_ (CC0 1.0), <https://freesound.org/people/_justMonke_/sounds/611721/>: lion/roar
+- "Elephant scream.wav" by Jasher70 (CC0 1.0), <https://freesound.org/people/Jasher70/sounds/139052/>: elephant/trumpet
+- "Elephant Trumpets Growls.flac" by D.jones (CC0 1.0), <https://freesound.org/people/D.jones/sounds/527845/>: elephant/trumpet
+- "Sigh by the Mouth" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/sigh-by-the-mouth-s1405.html>: sigh/person
+- "Male Gasp 1.wav" by jawbutch (CC0 1.0), <https://freesound.org/people/jawbutch/sounds/344407/>: gasp/breath
+- "Male Gasp 4.wav" by jawbutch (CC0 1.0), <https://freesound.org/people/jawbutch/sounds/344415/>: gasp/breath
+- "Gasp 4.wav" by jayfrosting (CC0 1.0), <https://freesound.org/people/jayfrosting/sounds/333396/>: gasp/breath
+- "Woman scream.wav" by Vidrik (CC0 1.0), <https://freesound.org/people/Vidrik/sounds/384213/>: scream/person
+- "Body fall #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/body-fall-4-s2455.html>: person/fall
+- "Body fall #5" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/body-fall-5-s2456.html>: person/fall
+- "Punch #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/punches-s0444.html>: punch/body
+- "Punch #5" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/punch-5-s2460.html>: punch/body
+- "Punch #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/punch-4-s2459.html>: punch/body
+- "Punch #6" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/punch-6-s2461.html>: punch/body
+- "Fist Punch or kick" by rcroller (CC0 1.0), <https://freesound.org/people/rcroller/sounds/424144/>: punch/body
+- "Face Punch, Body Impact, 4x" by Kinoton (CC0 1.0), <https://freesound.org/people/Kinoton/sounds/503277/>: punch/body
+
+## earshot licence
+
+MIT License
+
+Copyright (c) 2026 Leon Lin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

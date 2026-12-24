@@ -1,0 +1,551 @@
+import * as THREE from 'three';
+import { createAudio } from './audio.js';
+import { createDirector } from './director.js';
+import { createMenu, NAME, DEFAULTS, DEFAULT_KEYS, keyName } from './menu.js';
+
+const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('noisefloor.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('noisefloor.' + k, JSON.stringify(v)); } catch { } } };
+const opt = Object.assign({}, DEFAULTS, store.get('opt', {})); opt.keys = { ...DEFAULT_KEYS, ...opt.keys };
+const touch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+if (touch) document.body.classList.add('touch');
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false, powerPreference: 'high-performance' }); } catch (e) {
+  $('load').textContent = 'The game could not use your graphics card. Turn on hardware acceleration in your browser settings, restart the browser, then open this page again.'; throw e;
+}
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, .05, 600);
+camera.rotation.order = 'YXZ';
+// A first guess from the name of the graphics chip; the frame rate corrects it later.
+const LEVELS = ['minimum', 'low', 'medium', 'high', 'ultra'];
+function guess() {
+  try {
+    const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), n = gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+    if (/swiftshader|llvmpipe|basic render|intel.*(hd|uhd|gma)|mali|powervr/i.test(n)) return 'minimum';
+    if (touch || /intel|iris|adreno|vega|radeon\(tm\) graphics|geforce (gt|mx|[4-9]\d\dm?\b)|gtx? [4-9]\d\d\b/i.test(n)) return 'low';
+    if (/rtx (30[89]0|40[789]0|50[789]0)(?!.*laptop)|rx (6[89]\d0|7[89]\d0|90[789]0)(?!m)|apple m\d+ (max|ultra)/i.test(n)) return 'ultra';
+    if (/rtx|rx [67]\d{3}|apple m\d+ (pro|max|ultra)/i.test(n)) return 'high';
+  } catch { } return touch ? 'low' : 'medium';
+}
+let quality = opt.q === 'auto' ? store.get('auto') || guess() : opt.q, vis, script, audio, dir;
+
+const S = { // everything the pictures and the HUD read
+  t: 0, zone: 'sill', progress: 0, depth: 0, velocity: new THREE.Vector3(), yaw: 0, pitch: 0, breath: 0, holding: false, stress: .1,
+  lamp: 0, ambient: 62, snow: 1, ping: null
+};
+const G = { mode: 'menu', paused: false, idx: 0, next: 0, u: 0, lampOn: false, lag: 0, ambTarget: 62, held: 0, breathT: 0, pingCd: 0, locked: false, fade: 1, fadeTo: 1, fadeRate: 1, ending: null, subT: 0 };
+const pos = new THREE.Vector3(), vel = new THREE.Vector3(), keys = {}, look = { x: 0, y: 0 }, stick = { x: 0, y: 0 };
+
+// ---------- words on screen
+const names = { nell: 'Nell', teague: 'Tender', pryce: 'Pryce', danny: 'Danny', suit: 'Suit', quiet: '' };
+const subs = {
+  show(l) {
+    if (!opt.sub || !l.text) return; const d = $('subs'); d.textContent = '';
+    if (l.who && l.mode !== 'thought') { const s = document.createElement('small'); s.textContent = l.speaker ?? names[l.who] ?? l.who; d.append(s); }
+    const p = document.createElement('span'); p.textContent = l.text; p.className = l.mode || ''; d.append(p);
+  }, hide() { $('subs').textContent = ''; }
+};
+let hintT = 0; const shown = new Set();
+const HINTS = {
+  move: [['forward left back right', 'swim'], ['up', 'rise'], ['down', 'sink']], lamp: [['lamp', 'lamp']],
+  lost: [['ping', 'sonar. The echo comes from the way on.']],
+  walk: [['forward left back right', 'walk'], ['down', 'crouch']], hands: [['use', 'work the controls'], ['hold', 'hold your breath']], skip: [['skip', 'skip a line']],
+  hold: [['hold', 'hold your breath and listen']], ping: [['ping', 'sonar. It is loud.']], answer: [['use', 'answer, or say nothing']]
+};
+const TOUCHKEY = { lamp: 'Lamp', hold: 'Hold breath', ping: 'Sonar', use: 'Use', fish: 'Tap', 'forward left back right': 'Left pad', up: 'Rise', down: 'Sink' };
+const label = a => touch ? TOUCHKEY[a] || a : a.split(' ').map(x => opt.keys[x] ? keyName(opt.keys[x]) : x).join(' ');
+function keyed(el, a, text) { const b = document.createElement('kbd'); b.textContent = label(a); el.append(b, text); }
+function hint(id, again) {
+  if (shown.has(id) && !again) return; shown.add(id); const h = $('hint'); h.textContent = '';
+  HINTS[id].forEach(([k, t], i) => { if (i) h.append('\u2003'); keyed(h, k, t); }); h.classList.add('on'); hintT = 8;
+}
+function card(title, text, secs = 4.5) {
+  const c = $('card'); c.textContent = ''; const h = document.createElement('h2'); h.textContent = title; c.append(h);
+  if (text) { const p = document.createElement('p'); p.textContent = text; c.append(p); }
+  c.classList.add('on'); clearTimeout(card.t); if (secs) card.t = setTimeout(() => c.classList.remove('on'), secs * 1000);
+}
+function note(t) { const n = $('note2'); n.textContent = t.replace(/^\[|\]$/g, ''); n.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove('on'), 7000); }
+let promptText = '';
+function prompt(text, act = 'use') {
+  if (text + act === promptText) return; promptText = text + act; const p = $('prompt'); p.classList.toggle('on', !!text);
+  if (text) { p.textContent = ''; keyed(p, act, text); }
+}
+let askNow = null, choiceCb = null;
+const REL = { ahead: [0, -.5, -16], behind: [.6, .1, -2.2], left: [-6, .5, 0], right: [6, .5, 0], speaker: [.3, .2, -.8] };
+const ui = {
+  hold: () => !!G.auto,
+  voice: (l, c) => l.who === 'nell' && !l.copy && G.shaken > .35 && audio.has(c + '__shaken') ? c + '__shaken' : c,
+  tremble: (l, c) => l.who === 'nell' && !l.copy && l.mode !== 'thought' && !/__shaken$/.test(c) ? Math.max(0, (G.shaken || 0) - .15) : 0,
+  rel(f) { const r = REL[f]; if (!r) return null; const v = new THREE.Vector3(...r); if (f === 'behind') v.z = 2.2; return v.applyEuler(camera.rotation).add(camera.position); },
+  hint: id => hint(id), ask(a) { askNow = a; if (a?.answer) hint('answer'); },
+  choice(list, cb) {
+    const c = $('choice'); c.textContent = ''; c.classList.toggle('on', !!list); G.choice = list ? list.map((o, i) => ({ ...o, i, p: 0 })) : null; choiceCb = cb; if (!list) return;
+    for (const o of G.choice) {
+      const b = document.createElement('button'); { const k = document.createElement('kbd'); k.textContent = touch ? 'Hold' : 'Hold ' + (o.i + 1); b.append(k, o.label); } o.el = b; c.append(b);
+      b.addEventListener('pointerdown', () => o.down = true); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, () => o.down = false);
+    }
+  }
+};
+function updateChoice(dt) { // held, not tapped: a decision, not a click
+  if (!G.choice) return;
+  for (const o of G.choice) {
+    const on = o.down || keys['Digit' + (o.i + 1)]; o.p = clamp(o.p + (on ? dt / 2.2 : -dt), 0, 1); o.el.style.setProperty('--p', o.p);
+    if (o.p >= 1) { const cb = choiceCb; cb(o.id); return; }
+  }
+}
+
+// ---------- the way down
+const cps = () => vis.path.checkpoints, secs = () => script.checkpoints;
+const cpOf = id => cps().find(c => c.id === id), scOf = id => secs().find(c => c.id === id);
+const order = ['sub', 'sill', 'garden', 'array', 'narrows', 'fall', 'station', 'stair', 'room', 'floor'];
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3();
+function nearestU(p, from, to) {
+  let best = 1e9, bu = from; const n = 48;
+  for (let i = 0; i <= n; i++) { const u = lerp(from, to, i / n), d = vis.path.curve.getPointAt(u, tmp).distanceToSquared(p); if (d < best) { best = d; bu = u; } }
+  return bu;
+}
+function anchorPos(n, out = tmp2) { const a = vis.anchors[n]; if (!a) return null; return a.getWorldPosition ? a.getWorldPosition(out) : out.copy(a.position); }
+const near = n => { if (G.mode === 'sub' && !/^(sub|drawing)_/.test(n)) return 0; const p = anchorPos(n); return p ? p.distanceTo(pos) : 0; };
+function looking(n, tight = .9) {
+  if (G.mode === 'sub' && !/^(sub|drawing)_/.test(n)) return true;
+  const p = anchorPos(n); if (!p) return true; p.sub(camera.position); const d = p.length();
+  return d < 1.2 || (d < 34 && p.normalize().dot(fwd) > (d < 5 ? Math.min(tight, .8) : tight));
+}
+function section(i) { // start working towards checkpoint i
+  G.idx = i; const id = order[i], sc = scOf(id), prev = order[i - 1];
+  G.arrived = false; G.stressTo = Math.min(.75, .15 + Math.max(0, i - 3) * .09); S.zone = id === 'sill' ? 'sill' : prev || 'sub';
+  if (sc) dir.section(id); newQuest();
+  if (i > 0) { const a = cpOf(prev), b = cpOf(id); G.u0 = a ? a.u : 0; G.u1 = b.u; G.u = G.u0; }
+  const n = scOf(order[i + 1]); if (n) for (const b of n.beats) for (const l of b.lines || []) for (const c of l.clips || [l.id]) audio.load(c);
+  if (i > 1) for (const b of scOf(order[i - 2])?.beats || []) audio.drop((b.lines || []).map(l => l.id).filter(id => !usedLater.has(id)));
+}
+const usedLater = new Set();
+function enterSub() {
+  G.mode = 'sub'; vis.cue('reset'); G.subT = 0; S.depth = 0; S.lamp = 0; vis.setZone('sub'); audio.zone('sub', 2); section(0); G.arrived = true;
+  G.subLen = Math.max(75, lineTime('sub') + 14); S.yaw = S.pitch = 0; vel.set(0, 0, 0); pos.copy(vis.sub.start ?? vis.sub.seat); G.crouch = 0; G.stepD = 0; cabin(0);
+  setTimeout(() => G.mode === 'sub' && hint('walk'), 5000); setTimeout(() => G.mode === 'sub' && hint('hands'), 15000); setTimeout(() => G.mode === 'sub' && hint('skip'), 25000);
+  fade(1, 0); fade(0, 4); $('hud').classList.add('on'); $('dot').classList.add('on');
+}
+const lineTime = id => (scOf(id)?.beats || []).filter(b => !b.optional && b.id !== 'sub_read_no' && !['sub_land', 'sub_hatch'].includes(b.id)).reduce((s, b) => s + (b.lines || []).reduce((q, l) => q + (l.pause ?? .3) + (l.clips || [l.id]).reduce((r, c) => r + (audio.manifest[c]?.duration ?? Math.max(1.4, (l.text || '').length * .062)), 0) + .2, .3), 0);
+function placeInSub() {
+  const s = vis.sub?.seat; if (!s) return; const p = s.isVector3 ? s : s.getWorldPosition(tmp); pos.copy(p); camera.position.copy(p);
+}
+function enterDive(i) { // stand at the start of the stretch that leads to checkpoint i
+  G.mode = 'dive'; G.look = null; G.bestU = 0; G.lostT = 0; const from = cpOf(order[Math.max(1, i - 1)]);
+  pos.copy(from.position); if (i === 1) vis.path.curve.getPointAt(Math.max(0, from.u - 0.0), pos);
+  pos.y += 1.5; pos.copy(vis.collide(pos, .6)); S.yaw = from.yaw ?? 0; S.pitch = -.08; vel.set(0, 0, 0);
+  const c = scOf(order[i === 1 ? 1 : i - 1]); G.ambTarget = c?.ambient ?? 40; S.ambient = G.ambTarget; G.lag = c?.lag ?? null; G.linkDead = i >= 4; Object.assign(G, { noBreath: i >= 7, noSteps: i >= 5, noHeart: i >= 8 }); S.snow = i >= 9 ? -1 : i >= 7 ? 0 : 1;
+  const z = order[Math.max(1, i - 1)]; vis.setZone(z); audio.zone(z, 3); G.lampOn = i > 1; S.lamp = G.lampOn ? 1 : 0;
+  section(i); vis.cue('reset'); vis.cue('restore', { id: order[i] }); vis.setZone(z); if (i > 1) for (let k = 1; k < i; k++) vis.cue('beacon_on', { id: order[k], instant: true });
+  $('hud').classList.add('on'); $('dot').classList.add('on'); fade(1, 0); fade(0, 3.5);
+  if (i === 1) setTimeout(() => hint('move'), 5000);
+}
+function arrive() {
+  G.arrived = true; const id = order[G.idx], sc = scOf(id); S.zone = id; vis.setZone(id); audio.zone(id, 7);
+  if (sc?.ambient != null && !G.ambCued) G.ambTarget = sc.ambient; G.ambCued = false; if (sc?.lag !== undefined && !(G.linkDead && sc.lag)) G.lag = sc.lag;
+  store.set('save', { i: G.idx }); store.set('best', Math.max(store.get('best', 0), G.idx));
+}
+function useBeacon() {
+  
+  store.set('save', { i: G.idx + 1 }); if (G.idx < order.length - 1) section(G.idx + 1);
+}
+function ending(id) {
+  G.ending = id; G.mode = 'end'; const sc = scOf('end_' + id) ? 'end_' + id : id; dir.section(sc); G.arrived = true; newQuest();
+  const c = scOf(sc); if (c?.ambient != null) G.ambTarget = c.ambient; G.lag = c?.lag ?? null; if (id === 'stay') audio.zone(sc, 6); store.set('done', true);
+}
+function credits() {
+  if (G.mode === 'credits') return; G.mode = 'credits'; fade(1, 5); audio.allBeds(0, 6); $('hud').classList.remove('on'); $('dot').classList.remove('on'); prompt('');
+  setTimeout(() => card(NAME, (G.ending === 'stay' ? 'You stayed on the line.' : 'You took the headset off.') + ' Some sounds from earshot by Leon Lin (MIT).', 0), 6000);
+  setTimeout(() => { $('card').classList.remove('on'); store.set('save', null); toMenu(); }, 15000);
+}
+
+// ---------- stage cues that belong to the game; everything is also offered to the visuals
+const fade = (to, secs) => { G.fadeTo = to; G.fadeRate = secs > 0 ? 1 / secs : 1e9; if (!secs) G.fade = to; };
+const OWN = { breath: 'noBreath', footsteps: 'noSteps', heartbeat: 'noHeart' };
+const hush = (on, tc = .01) => { for (const n of ['amb', 'sfx', 'body']) audio.level(n, on ? 0 : 1, on ? tc : 1.2); G.hushed = on; };
+const world = p => p?.from ? anchorPos(p.from, new THREE.Vector3()) : null;
+const firstOf = (...ids) => ids.find(i => audio.has(i));
+const CUES = {
+  arms_stir: () => { audio.bed('arms_stir', .8, 2); clearTimeout(G.armT); G.armT = setTimeout(() => audio.bed('arms_stir', 0, 4), 7000); }, arms_close: () => { audio.play('arm_drag_1'); audio.play('arm_drag_2', { delay: 1.4 }); },
+  ambient_set: p => { G.ambTarget = p.value; G.ambCued = true; }, snow_set: p => { S.snow = p.value; },
+  layer_off: p => { if (OWN[p.name]) { G[OWN[p.name]] = true; const re = p.name === 'breath' ? /^breath_/ : p.name === 'heartbeat' ? /^heart_/ : null; if (re) for (const k in audio.manifest) if (re.test(k) && audio.manifest[k].loop) audio.bed(k, 0, 1.5); }
+    else if (p.name === 'rain_home') { audio.bed('rain_home', 0, .3); audio.bed('kitchen_radio', 0, .3); } else audio.bed(p.name, 0, p.secs ?? .6); },
+  layer_on: p => { if (G.hushed) hush(false); if (OWN[p.name]) G[OWN[p.name]] = false; else audio.bed(p.name, 1, p.secs ?? 8); if (p.name === 'rain_home') { audio.bed('kitchen_radio', 1, 10); audio.play('kettle', { delay: 6 }); } },
+  whale_call_full: () => audio.play(firstOf('whale_call_full', 'whale_1'), { pos: far(), gain: 1.1, wet: 1 }),
+  whale_call_cut: () => { const id = 'whale_cut'; audio.play(id, { pos: far(), wet: 0 }); audio.bed('whales', 0, .05); },
+  whale_call_finish: () => audio.play('whale_finish', { pos: far(), gain: 1.2, wet: 1 }),
+  total_silence: p => { hush(true); if (p.seconds) G.unhush = S.t + p.seconds; },
+  link_dies: () => { G.lag = null; G.linkDead = true; audio.bed('topside_room', 0, .05); },
+  helmet_fill: () => { audio.play('fluid_fill'); audio.play('choke', { delay: 5.5 }); }, hatch_open: () => audio.play(firstOf('hatch_open', 'hatch')),
+  sub_touchdown: () => { audio.play('sub_land'); audio.bed('sub_motor', 0, 2.5); G.shake = 1; }, cabin_dim: () => { },
+  breath_other: () => audio.play('breath_other', { pos: ui.rel('behind'), gain: 1.2 }),
+  ping_return_double: () => { audio.play('ping_return_double', { pos: ui.rel('ahead'), delay: .8, wet: 1, gain: 1.3 }); },
+  headset_on: () => { hush(false); audio.play('headset'); audio.play('desk_slump', { delay: 1.2 }); G.stressTo = .45; },
+  headset_off: () => { audio.allBeds(0, .05); audio.play(firstOf('headset_off', 'headset'), { bus: 'voice', gain: 1.6 }); setTimeout(() => hush(true), 700); },
+  danny_breath_stops: () => { audio.bed('danny_breath', 0, .3); audio.play('danny_last_breaths'); setTimeout(() => audio.bed('tape_hiss', 0, .05), 24900); }, floor_breathe: () => { G.lift = 0; audio.play('skin_ripple'); },
+  sit_down: () => { G.noMove = true; G.sit = true; }, sea_returns: () => { hush(false); G.ambTarget = 62; for (const n of ['sea_alive', 'whales', 'ships_storm']) audio.bed(n, 1, 14); },
+  lamp_out: () => { G.lampFade = 9; }, black_screen: () => fade(1, 2.5), title_end: () => credits(),
+  ascent_montage: () => { hush(false); G.auto = { t: 0, i: -1 }; G.noMove = true; },
+  sub_interior: () => { G.auto = null; G.endSub = true; $('dot').classList.remove('on'); vis.setZone('sub'); S.zone = 'sub'; S.depth = 7900; G.depthTo = null; S.yaw = S.pitch = 0; G.lampOn = false; G.ambTarget = 58; G.lag = 10.5; G.linkDead = false; audio.zone('sub', 4); audio.bed('sub_motor', 0, .1); audio.bed('whales', 0, .1); fade(1, 0); fade(0, 4); },
+  radio_off: () => { audio.play('radio_switch'); G.lag = null; audio.bed('topside_room', 0, .05); }, ascent_blue: () => { G.rise = 0; audio.bed('sub_motor', .7, 6); },
+  beacon_on: p => { const id = order[G.idx]; if (!p.silent) audio.play('beacon_chirp', { pos: anchorPos('beacon_' + id, new THREE.Vector3()) }); },
+  fade_out: p => fade(1, p.secs ?? 3), fade_in: p => fade(0, p.secs ?? 3), sound: p => audio.play(p.id, { gain: p.gain ?? 1, pos: world(p) }), credits
+};
+const far = () => new THREE.Vector3(38, 22, -46).applyAxisAngle(new THREE.Vector3(0, 1, 0), S.yaw + 1).add(camera.position);
+function cue(name, p) { const at = CUES[name]; if (at) at(p); else if (audio.has(name)) CUES.sound({ id: name, ...p }); if (name === 'beacon_on') p = { id: order[G.idx], ...p }; try { vis.cue(name, p); } catch (e) { console.warn('cue', name, e); } }
+
+// ---------- each frame
+const on = a => !!keys[opt.keys[a]];
+const move = () => [(on('right') || keys.ArrowRight ? 1 : 0) - (on('left') || keys.ArrowLeft ? 1 : 0) + stick.x, (on('forward') || keys.ArrowUp ? 1 : 0) - (on('back') || keys.ArrowDown ? 1 : 0) - stick.y];
+function cabin(dt) { // on foot inside the Plover
+  const s = vis.sub, [mx, mz] = move(), sy = Math.sin(S.yaw), cy = Math.cos(S.yaw); G.crouch = lerp(G.crouch, on('down') ? 1 : 0, 1 - Math.exp(-dt * 8)); if (on('down') !== !!G.low) { G.low = on('down'); if (dt) audio.play('cloth_crouch', { gain: .5 }); }
+  tmp.set(mx * cy - mz * sy, 0, -mx * sy - mz * cy); if (tmp.lengthSq() > 1) tmp.normalize(); tmp.multiplyScalar(1.25 * (1 - .45 * G.crouch)); vel.lerp(tmp, 1 - Math.exp(-dt * 9)); vel.y = 0;
+  const x = pos.x, z = pos.z; pos.addScaledVector(vel, dt);
+  if (s.walk) s.walk(pos, .22, G.crouch); else { const c = s.seat, d = Math.hypot(pos.x - c.x, pos.z - c.z), m = .3; if (d > m) { pos.x = c.x + (pos.x - c.x) / d * m; pos.z = c.z + (pos.z - c.z) / d * m; } pos.y = c.y + .06 - .34 * G.crouch; }
+  const went = Math.hypot(pos.x - x, pos.z - z); if (dt && went < 1.5) { G.stepD += went; if (G.stepD > .62) { G.stepD = 0; audio.play('step_metal_' + (1 + (Math.random() * 4 | 0)), { bus: 'body', gain: .45 }); } }
+  camera.position.copy(pos); if (opt.mot) camera.position.y += Math.sin(G.stepD / .62 * Math.PI) * .018 * Math.min(1, vel.length());
+}
+function movement(dt) {
+  const k = opt.sen * .0021; S.yaw -= look.x * k; S.pitch = clamp(S.pitch - look.y * k * (opt.inv ? -1 : 1), -1.45, 1.45); look.x = look.y = 0;
+  camera.rotation.set(S.pitch, S.yaw, 0);
+  if (G.mode === 'sub') { S.pitch = clamp(S.pitch, -1.2, 1.2); camera.rotation.set(S.pitch, S.yaw, 0); cabin(dt); return; }
+  if (G.endSub) { S.yaw = clamp(S.yaw, -1.3, 1.3); S.pitch = clamp(S.pitch, -.8, .7); placeInSub(); return; }
+  const f = tmp.set(0, 0, -1).applyEuler(camera.rotation), r = tmp2.set(1, 0, 0).applyEuler(camera.rotation), a = new THREE.Vector3();
+  const [mx, mz] = move();
+  a.addScaledVector(f, mz).addScaledVector(r, mx); a.y += (on('up') ? 1 : 0) - (on('down') ? 1 : 0); if (a.lengthSq() > 1) a.normalize();
+  if (G.noMove) a.set(0, 0, 0);
+  // Water: slow to start, slow to stop, with a stroke you can feel.
+  const stroke = 1 + .22 * Math.sin(S.t * 2.6); vel.addScaledVector(a, dt * 3.6 * stroke); vel.y -= dt * .06; vel.multiplyScalar(Math.exp(-dt * 1.35));
+  pos.addScaledVector(vel, dt); const c = vis.collide(pos, .6); tmp.copy(c).sub(pos); if (tmp.lengthSq() > 1e-8) { const n = tmp.normalize(), d = vel.dot(n); if (d < 0) vel.addScaledVector(n, -d); } pos.copy(c);
+  camera.position.copy(pos);
+  if (opt.mot) { const s = S.t; camera.position.y += Math.sin(s * .9) * .05; camera.rotation.z = Math.sin(s * .55) * .012 - clamp(vel.dot(r), -2, 2) * .012; camera.rotation.x += Math.sin(s * .7) * .006; }
+}
+function body(dt) { // breath, heart, held breath, sonar
+  const speed = vel.length(); G.stressTo ??= .15; const want = clamp(G.stressTo + speed * .06, 0, 1); S.stress = lerp(S.stress, want, 1 - Math.exp(-dt * .3));
+  const want2 = opt.holdToggle ? G.holdOn : on('hold'), hold = want2 && (G.mode === 'dive' || G.mode === 'sub') && G.held < 14; if (!hold && G.held >= 14) { G.holdOn = false; if (!on('hold') || opt.holdToggle) G.held = 0; }
+  if (hold !== S.holding) {
+    S.holding = hold; $('held').classList.toggle('on', hold); $('lungs').classList.toggle('on', hold); document.body.classList.toggle('held', hold); if (audio.has('breath_strain')) audio.bed('breath_strain', hold ? 1 : 0, .5); if (hold && !G.noBreath) audio.play('breath_hold'); if (!G.hushed) { audio.level('body', hold ? 0 : 1, hold ? .08 : .4); audio.level('amb', hold ? 1.5 : 1, .8); }
+    // From the whale fall on, somebody goes on breathing for a moment after you stop.
+    if (hold && G.idx >= 5 && G.idx < 8) audio.play('breath_other', { pos: camera.position.clone().addScaledVector(fwd, -3).add(new THREE.Vector3(.6, -.4, 0)), delay: .9, gain: .7 });
+    if (!hold) { G.held = 0; if (!G.noBreath) audio.play(G.heldFor > 5 ? 'breath_gasp' : 'breath_out', { bus: 'sfx' }); G.breathT = .5; }
+  }
+  if (hold) { G.held += dt; G.heldFor = G.held; $('air').style.strokeDashoffset = 100 * G.held / 14; $('held').classList.toggle('low', G.held > 9.5); }
+  const period = lerp(5.4, 2.5, S.stress);
+  if (!hold && G.mode === 'dive' && G.idx > 0) {
+    const b = G.breathT; G.breathT = (b + dt / period) % 1; S.breath = .5 - .5 * Math.cos(G.breathT * Math.PI * 2);
+      }
+  G.strokeT = (G.strokeT || 0) - dt; if (G.mode === 'dive' && !G.noSteps && speed > .7 && G.strokeT <= 0) { G.strokeT = 2.42; audio.play('swim_' + (1 + (Math.random() * 4 | 0)), { bus: 'body', gain: .5 }); }
+  G.pingCd -= dt; if (S.ping) { S.ping.radius += dt * 15; S.ping.strength = clamp(1.15 - S.ping.radius / 75, 0, 1); if (S.ping.radius > 86) S.ping = null; }
+}
+function sonar() {
+  if (G.mode !== 'dive' || G.pingCd > 0 || G.noPing) return; G.pingCd = 6.5; S.ping = { origin: pos.clone(), radius: .5, strength: 1 }; G.pinged = true; audio.play('ping');
+  // Deeper down the echo comes back from the wrong place, and a little too soon.
+  // It always answers from the way on, so the ear can follow it.
+  const late = G.idx >= 4, p = vis.path.curve.getPointAt(Math.min(1, G.u + 20 / vis.path.curve.getLength()), new THREE.Vector3()); audio.play(late ? 'ping_return_wrong' : 'ping_return', { pos: p, delay: late ? Math.max(.25, 2.4 - G.idx * .28) : 2.4, gain: late ? 1.2 : .7, wet: 1 });
+}
+let hudT = 0;
+function hud(dt) {
+  S.ambient = lerp(S.ambient, G.ambTarget, 1 - Math.exp(-dt * .55)); hudT -= dt; if (hudT > 0) return; hudT = .12;
+  $('h-depth').textContent = Math.round(S.depth).toLocaleString('en-US'); const a = Math.round(S.ambient + (S.ambient > 5 ? Math.random() * 1.6 - .8 : 0)); $('h-amb').textContent = String(a).replace('-', '\u2212');
+  $('h-lag').textContent = G.lag == null ? '--' : G.lag.toFixed(1); trace($('h-wave'), S.ambient / 62, S.t, '#8fd6c9', 1.5);
+}
+function trace(cv, amp, t, col, w, y = .5) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); c.strokeStyle = col; c.lineWidth = w; c.beginPath(); amp = Math.max(0, amp);
+  for (let x = 0; x <= W; x += 2) { const q = x * .045; const n = Math.sin(q * 1.7 + t * 3) * .4 + Math.sin(q * 4.3 - t * 5.1) * .3 + Math.sin(q * 9.7 + t * 8.3) * .22 + (Math.random() - .5) * .35; c.lineTo(x, H * y + n * amp * H * .42); }
+  c.stroke();
+}
+let last = 0, slow = 0, frames = 0;
+function step(dt) {
+  S.t += dt;
+  G.fade += clamp(G.fadeTo - G.fade, -dt * G.fadeRate, dt * G.fadeRate); $('shade').style.opacity = G.fade;
+  if (G.unhush && S.t > G.unhush) { G.unhush = 0; hush(false); }
+  if (hintT > 0 && (hintT -= dt) <= 0) $('hint').classList.remove('on');
+  if (G.mode === 'menu') menuCam(dt);
+  else {
+    movement(dt); camera.updateMatrixWorld(); fwd.set(0, 0, -1).applyQuaternion(camera.quaternion); up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    body(dt); audio.listener(camera.position, fwd, up); compass();
+    glimpse(dt); shaken(dt); if (G.mode === 'sub') subRide(dt); else if (G.mode === 'dive') dive(dt);
+    endings(dt);
+    S.lamp = G.lampFade ? Math.max(0, S.lamp - dt / G.lampFade) : lerp(S.lamp, G.lampOn && !G.lampDead ? 1 : 0, 1 - Math.exp(-dt * 9));
+    dir.update(dt, { progress: S.progress, arrived: G.arrived, near, look: looking, get held() { return G.held; }, get pinged() { return G.pinged; }, get use() { return G.use; }, set use(v) { G.use = v; } });
+    afterDirector(); updateChoice(dt); hud(dt); G.pinged = false; G.use = false;
+  }
+  S.velocity.copy(vel); vis.update(dt, S);
+}
+function subRide(dt) {
+  // The dive waits for the talking, so nobody misses a line, and never stands still for long.
+  const left = dir.reqLeft().length; G.subT += dt * (dir.busy && G.subT / G.subLen > .93 ? 0 : 1); S.progress = clamp(G.subT / G.subLen, 0, 1);
+  const p = S.progress; S.depth = 7900 * (p < .12 ? p * p * 2.2 : lerp(.0317, 1, Math.pow((p - .12) / .88, 1.25))); G.lag = S.depth / 7900 * (scOf('sub')?.lag ?? 4); G.ambTarget = scOf('sub')?.ambient ?? 62;
+  if (p >= 1 && !left && !dir.busy && !G.leaving) { G.leaving = true; fade(1, 3); audio.play('fluid_fill'); setTimeout(() => { G.leaving = false; store.set('save', { i: 1 }); enterDive(1); }, 5200); }
+}
+function dive(dt) {
+  const u = nearestU(pos, Math.max(0, G.u0 - .03), G.u1); G.u = u; const span = G.u1 - G.u0; const b = cpOf(order[G.idx]);
+  // Being lost is annoying, not frightening: offer help after half a minute without progress.
+  if (u > (G.bestU ?? 0) + .002 || G.arrived || dir.busy) { G.bestU = Math.max(G.bestU ?? 0, u); G.lostT = 0; } else if ((G.lostT = (G.lostT || 0) + dt) > 30) { G.lostT = -30; hint('lost', true); }
+  S.progress = span > 1e-4 ? clamp((u - G.u0) / span, 0, 1) : 1; const a = G.idx > 1 ? cpOf(order[G.idx - 1]) : b; S.depth = vis.depthAt ? vis.depthAt(pos.z) : lerp(a.depth, b.depth, S.progress);
+  if (vis.zoneAt) { const z = vis.zoneAt(pos.z); if (z !== G.look) { G.look = z; vis.setZone(z); } }
+  if (!G.arrived && pos.distanceTo(b.position) < (b.radius || 7)) arrive();
+  scares(dt);
+}
+function afterDirector() {
+  const id = order[G.idx]; let text = '';
+  if (G.mode === 'sub' && !askNow?.answer) hands();
+  if (G.mode === 'dive' && G.arrived && !dir.busy && !askNow && G.idx < order.length - 1) {
+    const left = dir.reqLeft().filter(a => a.b.trigger.type !== 'progress'), ok = !left.length, d = near('beacon_' + id);
+    const own = scOf(id)?.beats.some(b => b.trigger.type === 'interact' && b.trigger.target === 'beacon_' + id); // the script gave this beacon its own scene
+    if (ok && (own || id === 'room')) useBeacon(); else if (ok && d < 5) { text = scOf(id)?.beaconPrompt || 'Touch the beacon'; if (G.use) { useBeacon(); text = ''; } }
+  }
+  if (askNow) text = askNow.text; if (G.choice) text = ''; const f = !text && fishNear(); if (f) prompt(`look at the ${f.name.toLowerCase()}`, 'fish'); else if (!text && G.hand) prompt(G.hand); else prompt(text);
+  G.inspect = false;
+  if (G.mode === 'end' && !dir.reqLeft().length && !dir.busy) credits();
+}
+// ---------- things to touch
+const HAND = { sub_lights: 'Cabin lights', sub_radio: 'Radio', sub_valve: 'Turn the valve', sub_locker: 'Locker', sub_wheel: 'Turn the wheel', sub_tape: 'Tape machine' };
+function hands() { // the cabin's controls work whenever you reach them, even while somebody is talking
+  let best = null, bd = .92; G.hand = ''; // the one nearest the middle of the view
+  for (const n in vis.anchors) if (/^sub_/.test(n)) { const b = scOf('sub').beats.find(b => b.trigger.target === n); if (!HAND[n] && !(b && !dir.done(b.id))) continue; if (near(n) > 1.7) continue; const d = anchorPos(n).sub(camera.position).normalize().dot(fwd); if (d > bd) { best = n; bd = d; } }
+  if (!best) return; const b = scOf('sub').beats.find(b => b.trigger.target === best); G.hand = b?.trigger.prompt || HAND[best] || 'Use';
+  if (G.use) { G.use = false; vis.cue('sub_use', { id: best }); if (best === 'sub_radio') { G.radio = !G.radio; audio.bed('whales', G.radio ? 1.4 : 0, 1.2); } audio.play(firstOf('switch_big', 'radio_switch')); dir.touch(best); }
+}
+function fishNear() {
+  G.hand = G.mode === 'sub' ? G.hand : ''; if (G.mode !== 'dive' || dir.busy || G.choice || !vis.fish || !script.fish) return null; let best = null, bd = 4.2, bi = 0;
+  vis.fish.forEach((f, i) => { if (!f.visible) return; tmp.copy(f.position).sub(camera.position); const d = tmp.length(), k = script.fish[f.kind]; if (d < bd && k && (G.fishSaid[f.kind] || 0) < k.lines.length && tmp.normalize().dot(fwd) > .86) { best = f; bd = d; bi = i; } });
+  if (!best) return null; const k = script.fish[best.kind];
+  if (G.inspect) { const n = G.fishSaid[best.kind] || 0; G.fishSaid[best.kind] = n + 1; vis.cue('fish_touch', { index: bi }); audio.play('fish_flick_' + (1 + (Math.random() * 3 | 0)), { pos: best.position.clone(), gain: .8 }); dir.say(k.lines[n], 'fish_' + best.kind); return null; }
+  return k;
+}
+
+// The sea and her own body drop away just before a fright, and creep back after it.
+const lull = (v, tc) => { if (!G.hushed) for (const n of ['amb', 'body']) audio.level(n, v, tc); };
+// ---------- after a fright: her voice, breath and heart take a while to come back
+function frighten(secs) {
+  G.shaken = 1; G.calm = secs; G.rattle = 10; const say = b => (b?.lines || []).filter(l => l.who === 'nell' && !l.copy).forEach(l => (l.clips || [l.id]).forEach(c => audio.has(c + '__shaken') && audio.load(c + '__shaken')));
+  scOf(order[G.idx])?.beats.forEach(say); scOf(order[G.idx + 1])?.beats.forEach(say);
+}
+const breathOf = z => Object.keys(audio.manifest).filter(k => /^(breath|heart)_/.test(k) && audio.manifest[k].loop && audio.manifest[k].zones?.includes(z));
+function shaken(dt) {
+  if (!(G.shaken > 0)) return; G.shaken = Math.max(0, G.shaken - dt / G.calm); const k = G.shaken, zone = G.mode === 'sub' ? 'sub' : G.look; S.stress = Math.max(S.stress, k);
+  if (opt.mot) { camera.position.x += Math.sin(S.t * 23) * .006 * k; camera.position.y += Math.sin(S.t * 29 + 1) * .006 * k; }
+  if (G.rattle > 0 && (G.rattle -= dt) <= 0) { // one more thing she can't help saying
+    const x = !dir.talking && !askNow && !G.choice && (script.shaken || []).find(x => !G.rattled[x.id] && x.zones.includes(zone) && x.lines.every(l => audio.has(l.id))); if (x) { G.rattled[x.id] = 1; dir.say(x.lines, 'shaken_' + x.id, { before: .1, after: 2 }); } else if (dir.talking && G.shaken > .5) G.rattle = 1;
+  }
+  if ((G.shT = (G.shT || 0) - dt) > 0 && k > 0) return; G.shT = .5; const ease = Math.min(1, k * 1.6);
+  if (audio.has('breath_shaken') || audio.has('breath_fast')) audio.bed(firstOf('breath_shaken', 'breath_fast'), G.noBreath || G.mode === 'end' ? 0 : ease, .8); audio.bed('heart_fast', G.noHeart || G.mode === 'end' ? 0 : ease, .8);
+  for (const b of breathOf(zone)) audio.bed(b, (/^breath/.test(b) ? G.noBreath : G.noHeart) || G.mode === 'end' ? 0 : 1 - ease, 1.2);
+}
+
+// ---------- the scares: which place and which moment is drawn afresh on every dive
+function planScares(i) { G.scares = (script.scares || []).map(s => ({ s, t: 0, zone: null, left: s.zones.filter(z => order.indexOf(z) >= Math.max(1, i - 1)) })); for (const x of G.scares) drawScare(x); }
+function drawScare(x) { x.zone = x.left.splice(Math.random() * x.left.length | 0, 1)[0] ?? null; x.t = 0; x.at = (x.s.after ?? 20) + Math.random() * 30; }
+function scares(dt) {
+  if (!opt.scares || !G.scares || !vis.glimpse) return; 
+  for (const x of G.scares) {
+    if (!x.zone || x.done) continue; const here = G.look === x.zone; if (here) x.t += dt; else if (order.indexOf(G.look) > order.indexOf(x.zone)) { x.left = x.left.filter(z => order.indexOf(z) >= order.indexOf(G.look)); drawScare(x); continue; }
+    if (!(x.pre > 0) && (!here || x.t < x.at || dir.busy || askNow || G.choice || G.gl || G.sinceScare < 45)) continue;
+    if (!(x.pre > 0)) { x.pre = .6; lull(.04, .16); } if ((x.pre -= dt) > 0) continue; lull(1, 1.4);
+    x.done = true; G.sinceScare = 0; G.shake = 1.6; S.stress = 1; const own = firstOf('sting_' + x.s.id, 'scare_' + x.s.id); if (own) audio.play(own, { gain: 1, wet: .3 }); for (const c of x.s.cues || []) if (!c.at) cue(c.name, c.params || {}); else setTimeout(() => G.mode === 'dive' && cue(c.name, c.params || {}), c.at * 1000);
+    audio.play(Math.random() < .5 ? 'nell_scream' : 'nell_yelp_1', { bus: 'voice', delay: .15 }); audio.play('nell_shaky_1', { bus: 'voice', delay: 2.2 }); frighten(60); if (x.s.lines?.length) dir.say(x.s.lines, 'scare_' + x.s.id, { before: 3.6, after: 6 }); else dir.hush(8);
+  }
+}
+
+// Something waits just past the edge of the view. Look at it and it is there; blink and it is not.
+const gAt = new THREE.Vector3(), gDir = new THREE.Vector3();
+function planGlimpses(i) { // about four of the six, so no two dives are the same
+  const all = (script.glimpses || []).filter(g => g.zones.some(z => order.indexOf(z) >= Math.max(0, i - 1))).sort(() => Math.random() - .5); G.glimpses = all.slice(0, Math.max(1, Math.ceil(all.length * .67))).map(s => ({ s, t: 0, at: (s.after ?? 18) + Math.random() * 25 })); G.gl = null;
+}
+function blink(then) { audio.play('blink', { gain: .6 }); $('lids').classList.add('shut'); G.blinkT = { t: .1, then }; }
+const showIt = g => { if (vis.glimpse) vis.glimpse.show(g.s.id, gAt, g.k); };
+function goneIt(g, secs) { if (vis.glimpse) vis.glimpse.hide(); lull(1, 1.4); G.gl = null; if (secs) G.sinceScare = 0; }
+function glimpse(dt) {
+  G.sinceScare += dt; if (G.blinkT && (G.blinkT.t -= dt) <= 0) { const f = G.blinkT.then; G.blinkT = null; f?.(); $('lids').classList.remove('shut'); }
+  const g = G.gl, zone = G.mode === 'sub' ? 'sub' : G.look;
+  if (!g) {
+    if (!opt.scares || !G.glimpses || !vis.glimpse) return; const x = G.glimpses.find(x => x.s.zones.includes(zone)); if (!x) return; x.t += dt;
+    if (x.t < x.at || dir.busy || askNow || G.choice || G.sinceScare < 45) return;
+    const own = x.s.id === 'window' && vis.glimpse.at?.('window'); if (own && tmp.copy(own).sub(camera.position).normalize().dot(fwd) > Math.cos(Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + .1)) return; // not while the window is in view
+    G.glimpses.splice(G.glimpses.indexOf(x), 1); const s = x.s, half = camera.fov / 2 * Math.PI / 180, side = { left: 1, right: -1 }[s.where] || 0;
+    G.gl = { s, t: 0, k: 0, seen: 0, side: s.where !== 'above', yaw: S.yaw + (s.where === 'behind' ? 2.6 : side ? side * (Math.atan(Math.tan(half) * camera.aspect) + .3) : (Math.random() - .5) * .5), pitch: s.where === 'above' ? Math.min(1.25, Math.max(.2, S.pitch) + half + .3) : 0 };
+    lull(.4, 1.2); aim(G.gl); const lure = s.near && audio.has(s.near) ? s.near : 'glimpse_near'; audio.play(lure, { pos: gAt.clone(), gain: .8, wet: 1 }); return;
+  }
+  g.t += dt; aim(g); const ang = Math.acos(clamp(gDir.dot(fwd), -1, 1));
+  if (!g.k) {
+    // It settles a little lower, until its edge hangs in the corner of the eye.
+    if (!g.side && g.t < 9) g.pitch -= dt * .022; showIt(g);
+    if (ang < camera.fov * .5 * .72 * Math.PI / 180 && g.t > .9) g.seen += dt; else g.seen = 0;
+    if (g.seen > Math.max(.05, (g.s.seen ?? .4) - .3)) { g.k = .001; lull(.04, .05); G.shake = 1.4; S.stress = 1; const own = firstOf('sting_' + g.s.id, 'scare_' + g.s.id); if (own) audio.play(own, { pos: gAt.clone(), wet: .4 }); }
+    else if (g.t > 25 && ang > .5 || g.t > 45 || G.choice) goneIt(g);
+    return;
+  }
+  g.k = Math.min(1, g.k + dt / .42); if (!g.gone) showIt(g);
+  if (g.k >= 1 && !g.gone) {
+    g.gone = true; const after = () => { goneIt(g, true); if (!g.s.quiet) { frighten(30); audio.play('nell_shaky_1', { bus: 'voice', delay: 1.1 }); } if (g.s.lines?.length) dir.say(g.s.lines, 'glimpse_' + g.s.id, { before: 3.2, after: 5 }); else dir.hush(4); };
+    const n = 'nell_gasp_' + (1 + (Math.random() * 3 | 0)); if (!g.s.quiet && audio.has(n)) audio.play(n, { bus: 'voice' }); blink(after);
+  }
+}
+function aim(g) { // the nearest open water in its direction, or its own fixed place
+  const own = vis.glimpse?.at?.(g.s.id); if (own) { gAt.copy(own); gDir.copy(gAt).sub(camera.position).normalize(); return gAt; }
+  gDir.set(-Math.sin(g.yaw) * Math.cos(g.pitch), Math.sin(g.pitch), -Math.cos(g.yaw) * Math.cos(g.pitch)); let d = 2.5; const c = camera.position;
+  while (d < 6 && (!vis.field || vis.field(c.x + gDir.x * d, c.y + gDir.y * d, c.z + gDir.z * d) > .8)) d += .5; return gAt.copy(gDir).multiplyScalar(d - .3).add(c);
+}
+
+// ---------- the goal: quest log and compass
+const QUEST = { sub: 'Get used to the sub', sill: 'Find the first light', garden: 'Follow the lights into the garden', array: 'Reach the listening posts', narrows: 'Get through the narrows', fall: 'Follow the slope down', station: 'Find who left the lights', stair: 'Climb the stair', room: 'Go into the room', floor: 'Find out what is listening', end_stay: 'Stay on the line', end_leave: 'Go home' };
+const questOf = id => ({ text: scOf(id)?.quest || QUEST[id] || scOf(id)?.title || '', where: scOf(id)?.title || '' });
+const questNow = () => G.mode === 'end' ? 'end_' + G.ending : order[G.idx];
+function newQuest() {
+  const q = $('quest'), t = questOf(questNow()).text; if (!t || G.questText === t) return; G.questText = t; q.textContent = t; clearTimeout(G.questT); G.questT = setTimeout(() => { q.classList.add('on'); audio.play('quest_new', { gain: .5 }); G.questT = setTimeout(() => q.classList.remove('on'), 7000); }, 2500);
+}
+function diveLog() { const id = questNow(), before = G.mode === 'end' ? 'floor' : order[G.idx - 1]; return [questOf(id), before ? questOf(before) : null]; }
+const goalAt = new THREE.Vector3();
+function goal() { // where the marker points, and how far there is to go
+  if (G.mode !== 'dive' || G.choice) return null; const L = vis.path.curve.getLength();
+  if (G.arrived) { const t = dir.goal(), p = (t && anchorPos(t, goalAt)) || anchorPos('beacon_' + order[G.idx], goalAt) || anchorPos('floor_danny', goalAt); return p ? p.distanceTo(pos) : null; }
+  vis.path.curve.getPointAt(Math.min(G.u1, G.u + 13 / L), goalAt); return (G.u1 - G.u) * L;
+}
+const NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+function compass() {
+  const el = $('compass'); el.classList.toggle('on', opt.compass && (G.mode === 'sub' || G.mode === 'dive')); if (!opt.compass || G.mode === 'end') return;
+  const cv = el.firstElementChild, c = cv.getContext('2d'), W = cv.width, px = W / (2 * Math.PI / 180 * 68), head = -S.yaw; c.clearRect(0, 0, W, cv.height); c.textAlign = 'center'; c.lineWidth = 2;
+  for (let d = 0; d < 360; d += 15) {
+    const a = wrap(d * Math.PI / 180 - head), x = W / 2 + a * px; if (x < 0 || x > W) continue; const big = d % 90 === 0, named = d % 45 === 0;
+    if (named) { c.font = `${big ? 32 : 24}px "B612 Mono",monospace`; c.fillStyle = big ? '#fff' : '#a9d6cf'; c.fillText(NAMES[d / 45], x, 32); } else { c.strokeStyle = '#a9d6cf99'; c.beginPath(); c.moveTo(x, 14); c.lineTo(x, 30); c.stroke(); }
+  }
+  c.fillStyle = '#fff'; c.fillRect(W / 2 - 1, 40, 2, 10);
+  const dist = goal(); if (dist == null) return; const dx = goalAt.x - pos.x, dz = goalAt.z - pos.z, a = Math.hypot(dx, dz) < .4 ? 0 : wrap(Math.atan2(dx, -dz) - head), edge = W / 2 - 105, x = W / 2 + clamp(a * px, -edge, edge), off = Math.abs(a * px) > edge;
+  c.fillStyle = '#f2ab45'; c.beginPath(); if (off) { const s = Math.sign(a); c.moveTo(x + s * 22, 62); c.lineTo(x, 48); c.lineTo(x, 76); } else { c.moveTo(x, 44); c.lineTo(x + 13, 60); c.lineTo(x, 76); c.lineTo(x - 13, 60); } c.fill();
+  c.font = '24px "B612 Mono",monospace'; const dy = goalAt.y - pos.y; c.fillText(`${Math.round(dist)} m${dy > 3 ? ' \u2191' : dy < -3 ? ' \u2193' : ''}`, x, 100);
+}
+function endings(dt) {
+  if (G.lift != null) { G.lift += dt; camera.position.y += .32 * Math.sin(Math.min(1, G.lift / 7) * Math.PI); if (G.lift > 7) G.lift = null; }
+  if (G.sit) { G.sitT = Math.min(1, (G.sitT || 0) + dt / 4); camera.position.y -= .7 * G.sitT * G.sitT * (3 - 2 * G.sitT); }
+  if (G.shake) { G.shake = Math.max(0, G.shake - dt * .7); camera.position.y += Math.sin(S.t * 31) * .02 * G.shake; }
+  if (G.rise != null) { G.rise = Math.min(1, G.rise + dt / 26); S.depth = lerp(7900, 60, Math.pow(G.rise, .55)); G.ambTarget = 62; }
+  const a = G.auto; if (!a) return;
+  // Going home: each place once more, from the other side, in silence.
+  const stops = ['stair', 'station', 'fall', 'narrows', 'array', 'garden', 'sill'], each = 4.5; a.t += dt; const i = Math.floor(a.t / each);
+  if (i >= stops.length) { fade(1, .3); G.auto = null; return; }
+  if (i !== a.i) { a.i = i; const id = stops[i]; S.zone = id; S.snow = 1; G.depthTo = cpOf(id).depth; G.lampOn = true; G.ambTarget = Math.min(58, 10 + i * 9); }
+  S.depth = lerp(S.depth, G.depthTo, 1 - Math.exp(-dt * .9));
+}
+const RESET = () => ({ lampDead: false, noBreath: false, noSteps: false, noHeart: false, ending: null, stressTo: .15, leaving: false, noMove: false, sit: false, sitT: 0, lampFade: 0, endSub: false, rise: null, auto: null, lift: null, linkDead: false, unhush: 0, hushed: false, hand: '', shaken: 0, rattle: 0, rattled: {}, fishSaid: {}, questText: '', crouch: 0, sinceScare: 99 });
+const menuP = { t: 0, mx: 0, my: 0, d: 12, was: -1 };
+addEventListener('pointermove', e => { menuP.mx = e.clientX / innerWidth - .5; menuP.my = e.clientY / innerHeight - .5; });
+function menuCam(dt) { // sitting in the Plover, looking past the menu at the window
+  menuP.t += dt; const t = menuP.t, wide = innerWidth > innerHeight * 1.1, sway = opt.mot ? 1 : 0, s = vis.sub?.seat; if (s) camera.position.copy(s.isVector3 ? s : s.position);
+  S.yaw = lerp(S.yaw, (wide ? .36 : 0) + sway * (Math.sin(t * .13) * .02 - menuP.mx * .07), 1 - Math.exp(-dt * 2)); S.pitch = lerp(S.pitch, .01 + sway * (Math.sin(t * .17) * .012 - menuP.my * .04), 1 - Math.exp(-dt * 2)); camera.rotation.set(S.pitch, S.yaw, 0);
+  menuP.d = lerp(menuP.d, menu.depth, 1 - Math.exp(-dt * 1.6)); S.depth = menuP.d; S.lamp = 0; S.stress = .1; S.breath = .5 - .5 * Math.cos(t * 1.1); S.ambient = 62 * Math.exp(-menuP.d / 5200);
+  if (audio.ctx.state === 'running' && Math.abs(menu.depth - menuP.was) > 1) { menuP.was = menu.depth; const q = Math.exp(-menu.depth / 2600); audio.bed('sea_alive', .9 * q, 2); audio.bed('ships_storm', .5 * q, 2); audio.bed('whales', .8 * q, 2); audio.bed('sub_motor', .35, 3); }
+}
+let fpsN = 0, fpsT = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const cap = +opt.fps; if (cap && now - last < 1000 / cap - 2) return; const dt = Math.min(.05, (now - last) / 1000 || 0), raw = now - last; last = now; if (!vis) return; menu.tick(dt, now / 1000);
+  if (opt.showFps) { fpsN++; if (now - fpsT > 500) { const st = vis.stats?.(); $('fps').textContent = `${Math.round(fpsN * 1000 / (now - fpsT))} fps, ${quality}, ${renderer.domElement.width} × ${renderer.domElement.height}`; void st; fpsN = 0; fpsT = now; } }
+  if (G.paused) return;
+  step(dt); vis.render();
+  if (vis.fine && vis.fine !== fineSeen) { fineSeen = vis.fine; settling = true; const f = () => { settling = false; frames = slow = 0; }; fineSeen.then(f, f); } // finer rock is still being made: hitches now say nothing about the card
+  if (opt.q === 'auto' && !building && !settling && document.visibilityState === 'visible' && !(cap && cap <= 30)) { // three slow seconds: step down one level
+    frames++; slow += raw > (quality === 'ultra' ? 21 : 29) ? 1 : 0; if (frames >= 150) { const i = LEVELS.indexOf(quality); if (slow > 100 && i > 0) { setLevel(LEVELS[i - 1]); size(); store.set('auto', quality); } frames = slow = 0; }
+  }
+}
+let building = 0, settling = false, fineSeen = null;
+function setLevel(q) { // the new trench is built while the old one still shows
+  quality = q; const mine = ++building, done = () => { if (building !== mine) return; building = 0; frames = slow = 0; $('busy').hidden = true; if (G.paused) vis.render(); };
+  $('busy').hidden = false; Promise.resolve(vis.setQuality(q)).then(done, done);
+}
+function size() {
+  const w = innerWidth, h = innerHeight, fixed = opt.res !== 'auto', d = fixed ? Math.min(3, +opt.res / Math.min(w, h)) : Math.min(devicePixelRatio || 1, { ultra: 2, high: 1.5, medium: 1, low: .8, minimum: .6 }[quality]);
+  if ('adaptive' in vis) vis.adaptive = !fixed; camera.aspect = w / h; camera.fov = w < h ? Math.min(100, opt.fov + 14) : opt.fov; camera.updateProjectionMatrix();
+  renderer.setPixelRatio(d); renderer.setSize(w, h, false); vis?.resize(w, h, d);
+}
+
+// ---------- hands on the controls
+const playing = () => ['sub', 'dive', 'end'].includes(G.mode) && !G.paused;
+addEventListener('keydown', e => {
+  if (e.code === 'Escape' && ['sub', 'dive', 'end'].includes(G.mode)) { pause(!G.paused); return; }
+  if (!playing()) return; if (!e.metaKey && e.code !== 'F11' && e.code !== 'F12' && e.code !== 'F5') e.preventDefault(); if (e.repeat) return; keys[e.code] = true; press(e.code);
+});
+addEventListener('keyup', e => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('mousedown', e => { if (playing() && e.target === view) { keys['Mouse' + e.button] = true; press('Mouse' + e.button); } }); addEventListener('mouseup', e => { keys['Mouse' + e.button] = false; });
+function press(c) {
+  const is = a => opt.keys[a] === c;
+  if (is('use') || c === 'Enter') G.use = true; if (is('ping')) sonar(); if (is('pause')) pause(true); if (is('hold') && opt.holdToggle) G.holdOn = !G.holdOn;
+  if (is('fish')) G.inspect = true; if (is('skip')) dir.skipLine();
+  if (is('lamp') && G.mode === 'dive') { if (!G.lampDead) G.lampOn = !G.lampOn; audio.play(G.lampOn ? 'lamp_on' : 'lamp_off'); }
+}
+const view = $('view');
+function lock() { if (touch) return; try { const p = view.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } }
+document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === view; if (G.locked && !on && ['sub', 'dive', 'end'].includes(G.mode) && !G.choice) pause(true); G.locked = on; });
+let drag = null;
+view.addEventListener('pointerdown', e => { if (G.mode === 'menu') return; if (e.pointerType === 'mouse' && !G.locked) lock(); if (!drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; } });
+addEventListener('pointermove', e => { if (G.paused) return; if (G.locked) { look.x += e.movementX; look.y += e.movementY; } else if (drag?.id === e.pointerId) { const k = e.pointerType === 'touch' ? 2.4 : 1.6; look.x += (e.clientX - drag.x) * k; look.y += (e.clientY - drag.y) * k; drag.x = e.clientX; drag.y = e.clientY; } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag?.id === e.pointerId) drag = null; });
+{
+  const s = $('stick'), nub = s.firstElementChild; let id = null;
+  const mv = e => { const r = s.getBoundingClientRect(); let x = (e.clientX - r.left - 64) / 50, y = (e.clientY - r.top - 64) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = y; nub.style.transform = `translate(${x * 38}px,${y * 38}px)`; };
+  s.addEventListener('pointerdown', e => { id = e.pointerId; s.setPointerCapture(id); mv(e); }); s.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+  for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => { id = null; stick.x = stick.y = 0; nub.style.transform = ''; });
+  for (const b of $('tbtns').children) { const act = b.dataset.k, k = opt.keys[act]; b.addEventListener('pointerdown', () => { keys[k] = true; press(k); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => keys[k] = false); }
+  $('tpause').onclick = () => pause(true);
+}
+function pause(on) { if (G.mode === 'menu' || G.mode === 'credits' || G.paused === on) return; G.paused = on; if (on) menu.show(PAUSE()); else menu.hide(); for (const k in keys) keys[k] = false; if (on) { document.exitPointerLock?.(); audio.allBeds && audio.ctx.suspend(); $('m-resume')?.focus(); } else { audio.ctx.resume(); lock(); last = performance.now(); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden && ['sub', 'dive', 'end'].includes(G.mode)) pause(true); });
+// ---------- menus
+function toMenu() {
+  dir?.stop(); G.mode = 'menu'; G.paused = false; G.choice = null; $('choice').classList.remove('on'); document.body.dataset.screen = 'menu'; if (audio.ctx.state === 'suspended' && G.woken) audio.ctx.resume(); audio.allBeds(0, 1); hush(false); prompt('');
+  Object.assign(G, RESET()); vis.cue('reset'); vis.setZone('sub'); S.zone = 'sub'; S.snow = 1; S.ping = null; S.holding = false; menuP.was = -1; menuP.d = 12; vel.set(0, 0, 0); S.yaw = .36; S.pitch = 0;
+  fade(1, 0); fade(0, 2.5); $('hud').classList.remove('on'); for (const x of ['held', 'lungs', 'compass', 'quest']) $(x).classList.remove('on'); $('dot').classList.remove('on'); $('hint').classList.remove('on'); menu.show(MAIN()); document.exitPointerLock?.();
+}
+const last_ = order.length - 1, title = i => scOf(order[i])?.title || order[i];
+const SETTINGS = () => ({ title: 'Settings', settings: true, depth: 520, small: true, over: G.mode !== 'menu' });
+const MAIN = () => {
+  const s = store.get('save'), i = s ? Math.min(s.i, last_) : 0, best = store.get('done') ? last_ : store.get('best', 0), going = i > 0;
+  return { tag: 'Nineteen days ago the deepest place on Earth stopped making sound. You were selected to find out why.', foot: true, items: [
+    going && { id: 'm-continue', label: 'Continue the dive', note: `${title(i)}, ${scOf(order[i])?.depth.toLocaleString('en-US')} m`, main: true, depth: 12, run: () => begin(i) },
+    { id: 'b-start', label: going ? 'Start again' : 'Begin the dive', main: !going, depth: going ? 90 : 12, run: () => begin(0) },
+    best > 0 && { id: 'm-places', label: 'Places you have reached', depth: 260, run: () => menu.show({ title: 'Places you have reached', small: true, items: [...order.slice(0, best + 1).map((id, n) => ({ label: title(n), depth: n ? scOf(id).depth : 12, run: () => begin(n) })), { label: 'Back', depth: 12, run: () => menu.back() }] }, true) },
+    { id: 'm-settings', label: 'Settings', depth: 700, run: () => menu.show(SETTINGS(), true) }
+  ] };
+};
+const PAUSE = () => ({ title: 'Paused', log: diveLog(), small: true, over: true, items: [
+  { id: 'm-resume', label: 'Go on', depth: S.depth, run: () => pause(false) }, { id: 'm-settings', label: 'Settings', depth: S.depth, run: () => menu.show(SETTINGS(), true) },
+  { id: 'm-quit', label: 'Leave the dive', note: 'You can go on from your last light.', depth: 12, run: toMenu }] });
+function begin(i) {
+  dir.stop(); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(i); planGlimpses(i); for (const l of [...Object.values(script.fish || {}).flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
+  for (const n of ['sea_alive', 'ships_storm', 'whales', 'sub_motor']) audio.bed(n, 0, 2); if (i <= 0) enterSub(); else enterDive(i);
+}
+function apply(k, tell) {
+  if (k === 'full') { const d = document; try { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); p?.catch(() => tell('Full screen is blocked here. Press F11, or open the game in its own tab.')); } catch { tell('Full screen is blocked here. Press F11, or open the game in its own tab.'); } return; }
+  audio.volume(opt.vol); audio.mix('voice', opt.voice); audio.mix('amb', opt.sea); audio.mix('sfx', opt.fx); audio.mix('body', opt.breath); audio.output = opt.out;
+  if (vis.setBrightness) vis.setBrightness(opt.bri); document.body.dataset.subs = opt.subSize; $('fps').hidden = !opt.showFps; if (!opt.sub) subs.hide();
+  if (k === 'q' || !k) { const q = opt.q === 'auto' ? (k ? guess() : store.get('auto') || quality) : opt.q; if (k) store.set('auto', null); if (q !== quality) setLevel(q); frames = slow = 0; }
+  if (!k || ['q', 'res', 'fov'].includes(k)) { size(); if (G.paused) { vis.update(0, S); } } if (G.paused && ['q', 'res', 'fov', 'bri'].includes(k)) vis.render();
+}
+let menu;
+function wake() { if (G.woken || G.mode !== 'menu') return; G.woken = true; audio.ctx.resume(); menuP.was = -1; }
+addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+
+// ---------- start
+(async () => {
+  const say = t => $('load').textContent = t;
+  try {
+    audio = createAudio(); say('Listening for the sea');
+    const [sc] = await Promise.all([fetch('story/script.json').then(r => r.json()), audio.init()]); script = sc;
+    for (const c of script.checkpoints) for (const b of c.beats) for (const l of b.lines || []) for (const x of l.clips || []) usedLater.add(x);
+    for (const l of script.checkpoints.find(c => c.id === 'end_stay')?.beats.flatMap(b => b.lines || []) || []) if (l.who === 'nell' && l.mode === 'radio') l.clips = (l.clips || [l.id]).map(x => audio.manifest[x + '__radio'] ? x + '__radio' : x);
+    say('Building the trench'); await new Promise(r => setTimeout(r, 30));
+    const { createVisuals } = await import('../visuals/visuals.js'); vis = await createVisuals({ renderer, scene, camera, quality });
+    vis.onProgress = p => say(`Building the trench: ${Math.round(p * 100)}%`); await vis.ready;
+    dir = createDirector({ script, audio, subs, onCue: (n, p) => { if (n !== 'sub_use') cue(n, p); }, // the cabin works its own controls
+      anchors: () => vis.anchors, ui }); dir.on('choice', id => ending(id));
+    dir.on('begin', b => { if (/^drawing/.test(b.trigger?.target || '')) audio.play('paper', { gain: .6 }); for (const h of b.hud || []) if (!h.startsWith('[')) note(h); else ['lamp', 'ping', 'hold'].forEach((x, i) => setTimeout(() => hint(x, true), i * 7000)); });
+    dir.on('line', (l, b) => {
+      // The gauge only reports what it measures: how long the last reply took.
+      if (l.copy && l.mode === 'radio' && G.linkDead && ['station', 'fall', 'narrows', 'array'].includes(b.cp)) G.lag = l.pause || (b.cp === 'array' ? 5 : 0);
+      const real = l.bed && !l.copy; if (real) { audio.bed(l.bed, 1, .2); clearTimeout(G.bedT); G.bedT = setTimeout(() => audio.bed(l.bed, 0, .8), (l.bed === 'danny_breath' ? 5200 : 1200) + 1000 * (l.clips || [l.id]).reduce((s, c) => s + (audio.manifest[c]?.duration || 2), 0)); }
+    });
+    menu = createMenu({ opt, save: () => store.set('opt', opt), onChange: apply, reduced: !opt.mot, sound: n => { if (audio.ctx.state === 'running') audio.play(n === 'move' ? 'visor_tick' : 'radio_switch', { gain: n === 'move' ? .35 : .7 }); } });
+    apply(); addEventListener('resize', size); vis.setZone('sub'); S.zone = 'sub'; S.yaw = .36;
+    say('Warming up the lamp'); await new Promise(r => setTimeout(r, 30)); G.mode = 'menu'; step(.016); vis.render();
+    $('load').hidden = true; toMenu(); window.game = { script, pos, menu, opt, apply, toMenu, S, G, pos, vel, vis, audio, dir, step, begin, ending, section, enterDive, keys, camera, order, press, renderer };
+    if (!window.TEST) requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  } catch (e) { console.error(e); $('load').hidden = false; say('The dive could not start: ' + (e?.message || e) + '. This game needs WebGL2. Try a current version of Chrome, Edge, Firefox or Safari.'); }
+})();

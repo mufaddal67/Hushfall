@@ -1,0 +1,3908 @@
+{
+ "title": "NOISE FLOOR",
+ "version": 4,
+ "fish": {
+  "snailfish": {
+   "name": "Snailfish",
+   "lines": [
+    [
+     {
+      "id": "fish_snailfish_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "That's a snailfish. They only got a name in twenty seventeen.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "pleased"
+     }
+    ],
+    [
+     {
+      "id": "fish_snailfish_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "They're about the deepest fish there is. And they look like wet tissue.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "fond"
+     }
+    ]
+   ]
+  },
+  "cuskeel": {
+   "name": "Cusk eel",
+   "lines": [
+    [
+     {
+      "id": "fish_cuskeel_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "A cusk eel. It's basically blind. Look how tiny its eyes are.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "interested"
+     }
+    ],
+    [
+     {
+      "id": "fish_cuskeel_2_r2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "Somebody caught one at over eight thousand metres, back in nineteen seventy. Some people still don't believe it.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "thoughtful"
+     }
+    ]
+   ]
+  },
+  "dumbo": {
+   "name": "Dumbo octopus",
+   "lines": [
+    [
+     {
+      "id": "fish_dumbo_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "Hello! It's a dumbo octopus. Those are fins, not ears.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "delighted"
+     }
+    ],
+    [
+     {
+      "id": "fish_dumbo_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "The deepest one ever filmed was about seven thousand metres. You're a long way down, little guy.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "surprised"
+     }
+    ]
+   ]
+  },
+  "anglerfish": {
+   "name": "Black seadevil",
+   "lines": [
+    [
+     {
+      "id": "fish_anglerfish_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "An anglerfish? You shouldn't be here. You live six kilometres above this.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "surprised"
+     }
+    ],
+    [
+     {
+      "id": "fish_anglerfish_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "Something must have brought you down here. Or called you.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "uneasy"
+     }
+    ]
+   ]
+  },
+  "jelly": {
+   "name": "Comb jelly",
+   "lines": [
+    [
+     {
+      "id": "fish_jelly_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "A comb jelly. The rainbow isn't its own light. That's just my lamp, bouncing off it.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "quietly amazed"
+     }
+    ]
+   ]
+  },
+  "amphipod": {
+   "name": "Giant amphipod",
+   "lines": [
+    [
+     {
+      "id": "fish_amphipod_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "That's an amphipod. Think of a shrimp, but as long as my forearm.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "grossed out, amused"
+     }
+    ],
+    [
+     {
+      "id": "fish_amphipod_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "They eat whatever sinks. So why aren't you eating anything?",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "uneasy"
+     }
+    ]
+   ]
+  },
+  "boneworm": {
+   "name": "Bone worms",
+   "lines": [
+    [
+     {
+      "id": "fish_boneworm_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "Bone worms. No mouth, no stomach. They just melt their way into the bone.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "interested, grim"
+     }
+    ]
+   ]
+  }
+ },
+ "scares": [
+  {
+   "id": "bolt",
+   "zones": [
+    "garden",
+    "array",
+    "narrows"
+   ],
+   "chance": 1,
+   "after": 15,
+   "cues": [
+    {
+     "at": 0,
+     "name": "scare",
+     "params": {
+      "id": "bolt"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "id": "scare_bolt_say",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Oh my god. It's a fish. It's just a fish.",
+     "pause": 1.2,
+     "mode": "throat",
+     "delivery": "shaken, laughing at herself"
+    }
+   ]
+  },
+  {
+   "id": "lurch",
+   "zones": [
+    "fall",
+    "station",
+    "stair"
+   ],
+   "chance": 1,
+   "after": 15,
+   "cues": [
+    {
+     "at": 0,
+     "name": "scare",
+     "params": {
+      "id": "lurch"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "id": "scare_lurch_say",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Something touched me. Something just touched me.",
+     "pause": 1.5,
+     "mode": "throat",
+     "delivery": "frightened whisper"
+    }
+   ]
+  }
+ ],
+ "glimpses": [
+  {
+   "id": "window",
+   "zones": [
+    "sub"
+   ],
+   "where": "above",
+   "near": null,
+   "quiet": true,
+   "lines": []
+  },
+  {
+   "id": "watcher",
+   "zones": [
+    "garden"
+   ],
+   "where": "above",
+   "near": "lure_tap",
+   "quiet": false,
+   "lines": [
+    {
+     "id": "glimpse_watcher",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Is somebody up there? No. No, that's just the dark.",
+     "pause": 1.0,
+     "mode": "throat",
+     "delivery": "unsure"
+    }
+   ]
+  },
+  {
+   "id": "mast",
+   "zones": [
+    "array"
+   ],
+   "where": "left",
+   "near": "lure_creak",
+   "quiet": false,
+   "lines": [
+    {
+     "id": "glimpse_mast",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Did that just move? One of those just moved.",
+     "pause": 1.0,
+     "mode": "throat",
+     "delivery": "startled, breathless"
+    }
+   ]
+  },
+  {
+   "id": "face",
+   "zones": [
+    "narrows"
+   ],
+   "where": "above",
+   "near": "lure_scrape",
+   "quiet": false,
+   "lines": [
+    {
+     "id": "glimpse_face",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Was that a face? I thought I saw a face.",
+     "pause": 1.0,
+     "mode": "throat",
+     "delivery": "frightened"
+    }
+   ]
+  },
+  {
+   "id": "ribs",
+   "zones": [
+    "fall"
+   ],
+   "where": "above",
+   "near": "lure_creak",
+   "quiet": true,
+   "lines": []
+  },
+  {
+   "id": "double",
+   "zones": [
+    "stair"
+   ],
+   "where": "above",
+   "near": "lure_step",
+   "quiet": false,
+   "lines": [
+    {
+     "id": "glimpse_double",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "That looked like me. That looked like my suit.",
+     "pause": 1.0,
+     "mode": "throat",
+     "delivery": "shaking"
+    }
+   ]
+  }
+ ],
+ "shaken": [
+  {
+   "id": "tender",
+   "zones": [
+    "garden"
+   ],
+   "lines": [
+    {
+     "id": "shaken_tender_1",
+     "who": "teague",
+     "speaker": "Tender",
+     "text": "Your heart rate is very high, Nell. What happened?",
+     "pause": 0,
+     "mode": "radio",
+     "delivery": "even",
+     "bed": "topside_room"
+    },
+    {
+     "id": "shaken_tender_2",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "I don't know. I thought I saw something.",
+     "pause": 0.8,
+     "mode": "throat",
+     "delivery": "shaky, not sure herself"
+    }
+   ]
+  },
+  {
+   "id": "breathe",
+   "zones": [
+    "garden",
+    "array",
+    "narrows"
+   ],
+   "lines": [
+    {
+     "id": "shaken_breathe",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Okay, okay. Just breathe. It's gone, whatever it was.",
+     "pause": 0,
+     "mode": "throat",
+     "delivery": "shaky, talking herself down"
+    }
+   ]
+  },
+  {
+   "id": "hands",
+   "zones": [
+    "garden",
+    "array",
+    "narrows",
+    "fall"
+   ],
+   "lines": [
+    {
+     "id": "shaken_hands",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "Look at my hands. I can't stop shaking.",
+     "pause": 0,
+     "mode": "throat",
+     "delivery": "trembling, annoyed at herself"
+    }
+   ]
+  },
+  {
+   "id": "alone",
+   "zones": [
+    "narrows",
+    "fall",
+    "station",
+    "stair"
+   ],
+   "lines": [
+    {
+     "id": "shaken_alone",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "I don't want to be down here any more.",
+     "pause": 0,
+     "mode": "throat",
+     "delivery": "barely holding on"
+    }
+   ]
+  },
+  {
+   "id": "notlook",
+   "zones": [
+    "fall",
+    "station",
+    "stair"
+   ],
+   "lines": [
+    {
+     "id": "shaken_notlook",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "I'm not looking up again. I'm just not going to look.",
+     "pause": 0,
+     "mode": "throat",
+     "delivery": "whisper, close to tears"
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "zones": [
+    "fall",
+    "station",
+    "stair"
+   ],
+   "lines": [
+    {
+     "id": "shaken_home",
+     "who": "nell",
+     "speaker": "Nell",
+     "text": "I want to go home. Please, I just want to go home.",
+     "pause": 0,
+     "mode": "throat",
+     "delivery": "voice cracking"
+    }
+   ]
+  }
+ ],
+ "names": {
+  "nell": "Nell",
+  "teague": "Tender",
+  "pryce": "Pryce",
+  "danny": "Danny"
+ },
+ "checkpoints": [
+  {
+   "id": "sub",
+   "title": "The sub Plover",
+   "depth": 7900,
+   "ambient": 62.0,
+   "lag": 4.0,
+   "lag_honest": 4.0,
+   "quest": "Get used to the sub",
+   "beats": [
+    {
+     "id": "sub_open",
+     "trigger": {
+      "type": "progress",
+      "at": 0.02
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_t01_r2",
+       "who": "teague",
+       "text": "Hello, Nell. This is Tender, on the surface. Can you hear me?",
+       "pause": 1.0,
+       "mode": "radio",
+       "delivery": "even, polite machine",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "hud": [
+      "2088. HOLLIN TRENCH, WESTERN PACIFIC."
+     ],
+     "stage": [
+      "Black, then the cabin. Nell is already on her feet and the player can move at once. Marine snow streams up past the window. Amber dials."
+     ]
+    },
+    {
+     "id": "sub_read",
+     "trigger": {
+      "type": "answer",
+      "prompt": "Answer",
+      "beat": "sub_read_yes",
+      "timeout": 6.0,
+      "else": "sub_read_no"
+     },
+     "optional": false,
+     "lines": [],
+     "cues": []
+    },
+    {
+     "id": "sub_read_yes",
+     "trigger": {
+      "type": "called"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_n01_a_r2",
+       "who": "nell",
+       "text": "Hello, Tender.",
+       "pause": 0.1,
+       "mode": "throat",
+       "delivery": "relaxed, friendly",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_n01_b_r2",
+       "who": "nell",
+       "text": "I can hear you.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "relaxed, friendly",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_read_no",
+     "trigger": {
+      "type": "called"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_n01r",
+       "who": "nell",
+       "text": "Hello, Tender. I can hear you.",
+       "pause": 0.1,
+       "clips": [
+        "sub_n01_a_r2",
+        "sub_n01_b_r2"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_move",
+     "trigger": {
+      "type": "after",
+      "beat": "sub_read",
+      "delay": 0.8
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_t02_r3",
+       "who": "teague",
+       "text": "You have been sitting for three hours. Please walk around before the dive.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_valve",
+     "trigger": {
+      "type": "interact",
+      "target": "sub_valve",
+      "prompt": "Check the valve"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "sub_n02_r3",
+       "who": "nell",
+       "text": "Valve's shut. My knees are not happy about it.",
+       "pause": 0.2,
+       "mode": "throat",
+       "delivery": "straining a little",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_photo",
+     "trigger": {
+      "type": "interact",
+      "target": "sub_photo",
+      "prompt": "Look at the photo"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "sub_n03",
+       "who": "nell",
+       "text": "Me and Danny. He'd just painted the cat.",
+       "pause": 0.2,
+       "mode": "throat",
+       "delivery": "fond",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_chart",
+     "trigger": {
+      "type": "interact",
+      "target": "sub_chart",
+      "prompt": "Look at the chart"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "sub_n04_r3",
+       "who": "nell",
+       "text": "They left the bottom blank. Nobody's ever actually seen it.",
+       "pause": 0.2,
+       "mode": "throat",
+       "delivery": "curious",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_lights",
+     "trigger": {
+      "type": "interact",
+      "target": "sub_lights",
+      "prompt": "Lights"
+     },
+     "optional": true,
+     "lines": [],
+     "cues": [
+      {
+       "name": "sub_use",
+       "at": 0,
+       "params": {
+        "id": "sub_lights"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sub_radio",
+     "trigger": {
+      "type": "interact",
+      "target": "sub_radio",
+      "prompt": "Radio"
+     },
+     "optional": true,
+     "lines": [],
+     "cues": [
+      {
+       "name": "sub_use",
+       "at": 0,
+       "params": {
+        "id": "sub_radio"
+       }
+      }
+     ]
+    },
+    {
+     "id": "sub_whale",
+     "trigger": {
+      "type": "progress",
+      "at": 0.3
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_n05_a",
+       "who": "nell",
+       "text": "Listen to that.",
+       "pause": 3.0,
+       "mode": "throat",
+       "delivery": "quietly happy",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_n05_b",
+       "who": "nell",
+       "text": "That's a blue whale.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "quietly happy",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_t04",
+       "who": "teague",
+       "text": "Enjoy it while it lasts.",
+       "pause": 0.6,
+       "mode": "radio",
+       "delivery": "gentle by accident",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "whale_call_full",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "The whale calls: a long rising note that FINISHES. The only complete call until the ending."
+     ]
+    },
+    {
+     "id": "sub_brief",
+     "trigger": {
+      "type": "progress",
+      "at": 0.5
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_t06_r2",
+       "who": "teague",
+       "text": "Nineteen days ago, our microphones on the sea floor went silent. They still work. There is just nothing to hear.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "reading",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sub_n06",
+       "who": "nell",
+       "text": "But the sea's never silent.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "puzzled",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_t07_r2",
+       "who": "teague",
+       "text": "No. We sent three robots to look, and we lost all of them. So now we are sending you.",
+       "pause": 0.6,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sub_n07_a",
+       "who": "nell",
+       "text": "Great. Next time, I'm busy.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "wry",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_n07_b",
+       "who": "nell",
+       "text": "Send somebody else.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "wry",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sub_dark",
+     "trigger": {
+      "type": "progress",
+      "at": 0.8
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_t08_a",
+       "who": "teague",
+       "text": "My answers will get slower as you go deeper. At the bottom, the signal takes five seconds.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sub_t08_b",
+       "who": "teague",
+       "text": "It is only you and me on this line.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sub_t08_c",
+       "who": "teague",
+       "text": "Everyone up here is listening.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "cabin_dim",
+       "at": 0,
+       "params": {}
+      }
+     ]
+    },
+    {
+     "id": "sub_land",
+     "trigger": {
+      "type": "progress",
+      "at": 1.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_t11_r3",
+       "who": "teague",
+       "text": "You have landed. Put your helmet on when you are ready.",
+       "pause": 1.5,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "sub_touchdown",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "A soft bump. Silt blooms past the window. The motors wind down."
+     ]
+    },
+    {
+     "id": "sub_hatch",
+     "trigger": {
+      "type": "interact",
+      "target": "hatch",
+      "prompt": "Seal helmet"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sub_t13_a_r3",
+       "who": "teague",
+       "text": "The suit fills with liquid, and you breathe that. It stops you from being crushed.",
+       "pause": 0.6,
+       "mode": "radio",
+       "delivery": "steady",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sub_t13_b_r2",
+       "who": "teague",
+       "text": "Remember to breathe.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "steady",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sub_n08_a_r2",
+       "who": "nell",
+       "text": "I really hate that part.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "recovering, a bit shaken",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_n08_b",
+       "who": "nell",
+       "text": "I'm okay.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "recovering, a bit shaken",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sub_n09",
+       "who": "nell",
+       "text": "How do I look?",
+       "pause": 0.6,
+       "mode": "throat",
+       "delivery": "trying to joke",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "helmet_fill",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "hatch_open",
+       "at": 18.0,
+       "params": {},
+       "after_line": "sub_n09"
+      }
+     ],
+     "stage": [
+      "Clear liquid rises over the visor. A held breath, one choke, then the slow heavy breathing that stays with the player."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sill",
+   "title": "The Sill",
+   "depth": 7900,
+   "ambient": 58.0,
+   "lag": 4.0,
+   "lag_honest": 4.0,
+   "quest": "Follow the rope down",
+   "beats": [
+    {
+     "id": "sill_out",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sill_t01_r2",
+       "who": "teague",
+       "text": "You look a little like a goldfish.",
+       "pause": 2.0,
+       "mode": "radio",
+       "delivery": "entirely serious",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "A rock ledge. The sub's amber lamps glow behind. Ahead, nothing."
+     ]
+    },
+    {
+     "id": "sill_light",
+     "trigger": {
+      "type": "after",
+      "beat": "sill_out",
+      "delay": 1.5
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sill_t03_a_r3",
+       "who": "teague",
+       "text": "There is a rope fixed to the rock. It goes down to the microphones.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "instructive",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_t03_b",
+       "who": "teague",
+       "text": "Follow the rope.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "instructive",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_t03_c_r3",
+       "who": "teague",
+       "text": "Do not turn around.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "instructive",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_t03_d_r3",
+       "who": "teague",
+       "text": "The lights on the sub will ruin your night vision.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "instructive",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_n01_r3",
+       "who": "nell",
+       "text": "And nobody's done this before?",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "casual, checking",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sill_t04",
+       "who": "teague",
+       "text": "Nobody has been down there before you.",
+       "pause": 4.0,
+       "mode": "radio",
+       "delivery": "certain",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "hud": [
+      "[F] LAMP   [Q] SONAR PING   [SHIFT] HOLD BREATH"
+     ]
+    },
+    {
+     "id": "sill_ambient",
+     "trigger": {
+      "type": "after",
+      "beat": "sill_light",
+      "delay": 2.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sill_t05_a",
+       "who": "teague",
+       "text": "Your depth is seven thousand nine hundred metres.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "even, then firm",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_t05_b_r2",
+       "who": "teague",
+       "text": "If you ever lose me, turn around and come back up.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "even, then firm",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_n02_r2",
+       "who": "nell",
+       "text": "If I lose you, I turn around. Got it.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "serious",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "sill_beacon",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_sill",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "sill_n03_r2",
+       "who": "nell",
+       "text": "There's a light down here. Did you leave this out for me?",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "pleasantly surprised",
+       "speaker": "Nell"
+      },
+      {
+       "id": "sill_t06_a_r2",
+       "who": "teague",
+       "text": "I do not have a light on my map. I will check.",
+       "pause": 4.0,
+       "mode": "radio",
+       "delivery": "honest",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "sill_t06_b",
+       "who": "teague",
+       "text": "You are doing well.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "honest",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "A waist-high amber lamp on a spike. Friendly, like the sub's own dials. The real Tender has not mentioned any lights."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "garden",
+   "title": "The Garden",
+   "depth": 8240,
+   "ambient": 44.0,
+   "lag": 4.2,
+   "lag_honest": 4.2,
+   "quest": "Look around the Garden",
+   "beats": [
+    {
+     "id": "garden_path",
+     "trigger": {
+      "type": "progress",
+      "at": 0.5
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "garden_n00_r3",
+       "who": "nell",
+       "text": "You'd have hated this, Danny.",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "to herself, fond",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "garden_enter",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "garden_n01_a_r3",
+       "who": "nell",
+       "text": "Wow. Look at this place.",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "amazed",
+       "speaker": "Nell"
+      },
+      {
+       "id": "garden_n01_b",
+       "who": "nell",
+       "text": "It's beautiful down here.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "amazed",
+       "speaker": "Nell"
+      },
+      {
+       "id": "garden_t01_a_r3",
+       "who": "teague",
+       "text": "Hold your breath for a moment. It will be easier to listen.",
+       "pause": 1.0,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "garden_t01_b_r2",
+       "who": "teague",
+       "text": "What can you hear?",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "Glass sponges like frozen chandeliers, pale fans, fish to talk about. The most beautiful place in the game."
+     ]
+    },
+    {
+     "id": "garden_listen",
+     "trigger": {
+      "type": "hold",
+      "seconds": 2.5,
+      "fallback": 25
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "garden_n02_r3",
+       "who": "nell",
+       "text": "That's weird. The whale just stopped, right in the middle.",
+       "pause": 5.0,
+       "mode": "throat",
+       "delivery": "confused",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "whale_call_cut",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "ambient_set",
+       "at": 0,
+       "params": {
+        "value": 40
+       }
+      }
+     ],
+     "stage": [
+      "Player holds breath. The suit goes quiet and the sea opens up: ship, quake rumble, the whale starting its long rising note. Halfway up it is CUT. Not faded. Cut, like a tape. AMBIENT ticks 44 to 40."
+     ]
+    },
+    {
+     "id": "garden_fish",
+     "trigger": {
+      "type": "look",
+      "target": "fish",
+      "seconds": 1.5,
+      "fallback": 25
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "garden_n04_r3",
+       "who": "nell",
+       "text": "What are you all looking at?",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "playful, then unsure",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "fish_freeze",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "The small fish hang motionless, all pointed the same way: down."
+     ]
+    },
+    {
+     "id": "garden_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing_garden_1",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "garden_n05_r3",
+       "who": "nell",
+       "text": "Somebody scratched a whale into the rock. How? We're eight kilometres down.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "puzzled",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "Old scratches in the rock: a whale, with thin lines reaching up from below to touch it."
+     ]
+    },
+    {
+     "id": "garden_brother",
+     "trigger": {
+      "type": "after",
+      "beat": "garden_enter",
+      "delay": 14.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "garden_t02_a_r3",
+       "who": "teague",
+       "text": "Your brother helped to build the next stop. We can talk about him, if you would like.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "careful",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "garden_t02_b_r2",
+       "who": "teague",
+       "text": "We have plenty of time.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "careful",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "garden_n06_r3",
+       "who": "nell",
+       "text": "There was an accident, and I was the one on the radio. It was quick. The line went dead, and that was it.",
+       "pause": 0.8,
+       "mode": "throat",
+       "delivery": "closing the subject",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "garden_beacon",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_garden",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "array",
+   "title": "The Choir",
+   "depth": 8700,
+   "ambient": 27.0,
+   "lag": 4.5,
+   "lag_honest": 4.5,
+   "quest": "Find out why the microphones stopped",
+   "beats": [
+    {
+     "id": "array_path",
+     "trigger": {
+      "type": "progress",
+      "at": 0.5
+     },
+     "optional": false,
+     "lines": [],
+     "cues": [
+      {
+       "name": "layer_off",
+       "at": 0,
+       "params": {
+        "name": "ships_storm"
+       }
+      }
+     ],
+     "stage": [
+      "The ship's rumble disappears here with NO comment, cue or meter tick."
+     ]
+    },
+    {
+     "id": "array_enter",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "array_n02_r2",
+       "who": "nell",
+       "text": "Wait. When did that ship stop? I didn't notice it stop.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "realising",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "Microphone masts in a ring, each with a small amber lamp. The silt between them is combed into geometric ripples. Every microphone has swivelled to face down."
+     ]
+    },
+    {
+     "id": "array_masts",
+     "trigger": {
+      "type": "look",
+      "target": "masts",
+      "seconds": 1.5,
+      "fallback": 25
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "array_n04_r3",
+       "who": "nell",
+       "text": "Tender, which way should the microphones point?",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "careful",
+       "speaker": "Nell"
+      },
+      {
+       "id": "array_t01_r3",
+       "who": "teague",
+       "text": "They all point up.",
+       "pause": 4.5,
+       "mode": "radio",
+       "delivery": "certain",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "She does not reply. Every one of them points down."
+     ]
+    },
+    {
+     "id": "array_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing_array_1",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "array_n05_r3",
+       "who": "nell",
+       "text": "That's Danny's handwriting. He's drawn the sea floor like it's skin.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "recognising it",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "An engineer's diagram on a mast plate: the trench from the side. The bottom is drawn as a curved skin, with a question mark."
+     ]
+    },
+    {
+     "id": "array_plug",
+     "trigger": {
+      "type": "interact",
+      "target": "console",
+      "prompt": "Listen to the microphones"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "array_n06_r3",
+       "who": "nell",
+       "text": "That's not silence. There's always a bit of hiss. That sounds like someone holding their breath.",
+       "pause": 6.5,
+       "mode": "throat",
+       "delivery": "unsettled",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "total_silence",
+       "at": 0,
+       "params": {
+        "seconds": 6
+       }
+      }
+     ],
+     "stage": [
+      "Everything is replaced by the feed from two hundred microphones: absolute digital zero. Her breath vanishes too. Hold six seconds."
+     ]
+    },
+    {
+     "id": "array_last",
+     "trigger": {
+      "type": "after",
+      "beat": "array_plug",
+      "delay": 3.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "array_t02_a_r2",
+       "who": "teague",
+       "text": "Nell, please stop where you are.",
+       "pause": 0.0,
+       "mode": "radio",
+       "delivery": "the same even voice, which makes it worse",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "array_t02_b",
+       "who": "teague",
+       "text": "Stay on the line.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "the same even voice, which makes it worse",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "array_t02_c_r2",
+       "who": "teague",
+       "text": "I have checked on those lights for you. I asked everyone up here. Nobody has...",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "the same even voice, which makes it worse",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "array_n07_r2",
+       "who": "nell",
+       "text": "Nobody has what? Tender, are you there?",
+       "pause": 5.0,
+       "mode": "throat",
+       "delivery": "waiting, then worried",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "link_dies",
+       "at": 12.3,
+       "params": {},
+       "after_line": "array_t02_c_r2"
+      },
+      {
+       "name": "ambient_set",
+       "at": 12.3,
+       "params": {
+        "value": 14
+       },
+       "after_line": "array_t02_c_r2"
+      }
+     ],
+     "stage": [
+      "The signal does not crackle. It stops dead. AMBIENT 27 to 14. The carrier hum is gone. FIVE SECONDS of nothing. This is the last time the real Tender is heard until the ending."
+     ]
+    },
+    {
+     "id": "array_copy",
+     "trigger": {
+      "type": "after",
+      "beat": "array_last",
+      "delay": 3.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "array_c01",
+       "who": "teague",
+       "text": "Nobody has been down there before you.",
+       "pause": 0.0,
+       "clips": [
+        "sill_t04"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "array_n08_r3",
+       "who": "nell",
+       "text": "Okay, you're back. And yes, you told me that already.",
+       "pause": 0.6,
+       "mode": "throat",
+       "delivery": "relieved",
+       "speaker": "Nell"
+      },
+      {
+       "id": "array_c02",
+       "who": "teague",
+       "text": "You are doing well. Follow the rope.",
+       "pause": 3.6,
+       "clips": [
+        "sill_t06_b",
+        "sill_t03_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "From here every TENDER line is the copy: whole clips it already said, without the faint carrier hum that sits under every real transmission. The first one finishes the cut-off sentence. The copy cannot say anything new."
+     ]
+    },
+    {
+     "id": "array_beacon",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_array",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {
+        "silent": true
+       }
+      }
+     ],
+     "stage": [
+      "It does not chirp. It only brightens. The rope ends here. Only the lights go on."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "narrows",
+   "title": "The Narrows",
+   "depth": 9100,
+   "ambient": 12.0,
+   "lag": 2.4,
+   "lag_honest": 4.8,
+   "quest": "Get through the Narrows",
+   "beats": [
+    {
+     "id": "narrows_path",
+     "trigger": {
+      "type": "progress",
+      "at": 0.6
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "narrows_n01_r3",
+       "who": "nell",
+       "text": "If I get stuck in here, I'm going to be so annoyed.",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "effort, joking",
+       "speaker": "Nell"
+      },
+      {
+       "id": "narrows_c01",
+       "who": "teague",
+       "text": "Remember to breathe.",
+       "pause": 2.4,
+       "clips": [
+        "sub_t13_b_r2"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "narrows_n03_r3",
+       "who": "nell",
+       "text": "That's odd. I just hit the wall, and I didn't hear it.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "puzzled",
+       "speaker": "Nell"
+      },
+      {
+       "id": "narrows_c02",
+       "who": "teague",
+       "text": "What can you hear?",
+       "pause": 2.0,
+       "clips": [
+        "garden_t01_b_r2"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "layer_off",
+       "at": 0,
+       "params": {
+        "name": "footsteps"
+       }
+      }
+     ],
+     "stage": [
+      "A vertical crack in the rock, barely wider than the suit. A few metres in, her touch on the rock stops making a sound."
+     ]
+    },
+    {
+     "id": "narrows_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing_narrows_1",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "narrows_n04_r3",
+       "who": "nell",
+       "text": "It's a diver, talking. And something's following the sound.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "uneasy",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "White grease pencil: a diver, lines of sound leaving the mouth, long arms following the lines up."
+     ]
+    },
+    {
+     "id": "narrows_pryce",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_narrows",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "narrows_p01",
+       "who": "pryce",
+       "text": "This is Joan Pryce, at the fourth light. I'm fine, and so is the suit. It's very quiet down here. I feel as if I'm interrupting.",
+       "pause": 0.8,
+       "mode": "log",
+       "delivery": "brisk, sensible",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "narrows_n05_r2",
+       "who": "nell",
+       "text": "Tender, who is Joan Pryce?",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "cold",
+       "speaker": "Nell"
+      },
+      {
+       "id": "narrows_c03",
+       "who": "teague",
+       "text": "Nobody has been down there before you.",
+       "pause": 2.0,
+       "clips": [
+        "sill_t04"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "narrows_n06_r2",
+       "who": "nell",
+       "text": "Well, somebody has. I'm holding her recorder.",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "annoyed",
+       "speaker": "Nell"
+      },
+      {
+       "id": "narrows_c04",
+       "who": "teague",
+       "text": "Nobody has been down there before you.",
+       "pause": 1.6,
+       "clips": [
+        "sill_t04"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "narrows_n07_r3",
+       "who": "nell",
+       "text": "You said that exactly the same way.",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "slower, uneasy",
+       "speaker": "Nell"
+      },
+      {
+       "id": "narrows_c05",
+       "who": "teague",
+       "text": "Your depth is seven thousand nine hundred metres. You are doing well.",
+       "pause": 1.6,
+       "clips": [
+        "sill_t05_a",
+        "sill_t06_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "narrows_n09",
+       "who": "nell",
+       "text": "No, I'm at nine thousand one hundred. You never get numbers wrong.",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "uneasy",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {
+        "silent": true
+       }
+      }
+     ],
+     "hud": [
+      "RECORDER. PRYCE, J."
+     ],
+     "stage": [
+      "Tied to the spike: a suit recorder, initials J.P. in grease pencil. The log has breath and room noise in it."
+     ]
+    },
+    {
+     "id": "narrows_exit",
+     "trigger": {
+      "type": "after",
+      "beat": "narrows_pryce",
+      "delay": 4.0,
+      "jitter": 2
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "narrows_n08_r3",
+       "who": "nell",
+       "text": "Great. My robot's broken.",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "muttering",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "beacon_off",
+       "at": 0,
+       "params": {
+        "target": "beacon_narrows"
+       }
+      }
+     ],
+     "stage": [
+      "Behind her the light goes out. No sound. Only a player who looks back will see it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fall",
+   "title": "The Whale Fall",
+   "depth": 9700,
+   "ambient": 4.0,
+   "lag": 0.9,
+   "lag_honest": 5.1,
+   "quest": "Find out what happened to Joan",
+   "beats": [
+    {
+     "id": "fall_enter",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "fall_n02_r3",
+       "who": "nell",
+       "text": "Those are whales. But whales can't dive this deep. And somebody's put them in rows.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "awe, then dread",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_c01",
+       "who": "teague",
+       "text": "Everyone up here is listening.",
+       "pause": 0.9,
+       "clips": [
+        "sub_t08_c"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "fall_n03_r2",
+       "who": "nell",
+       "text": "What did you just say?",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "very still",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_c02",
+       "who": "teague",
+       "text": "Enjoy it while it lasts.",
+       "pause": 0.7,
+       "clips": [
+        "sub_t04"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "The lamp finds one rib, then forty. Whale skeletons laid out in rows, ribs arching overhead. Every skull points down."
+     ]
+    },
+    {
+     "id": "fall_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing_fall_1",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "fall_n01_r3",
+       "who": "nell",
+       "text": "It's pulling the whale apart. Whatever that is, it's bigger than the whale.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "shaken",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "The largest drawing. Long arms wrapped round a whale, pulling it apart into bones."
+     ]
+    },
+    {
+     "id": "fall_breath",
+     "trigger": {
+      "type": "hold",
+      "seconds": 3.0
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "fall_n04_r2",
+       "who": "nell",
+       "text": "That wasn't me. That breath wasn't me.",
+       "pause": 3.0,
+       "mode": "throat",
+       "delivery": "whisper",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "breath_other",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "She holds her breath. One breath keeps going, close behind."
+     ]
+    },
+    {
+     "id": "fall_ping",
+     "trigger": {
+      "type": "ping"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "fall_n05_r3",
+       "who": "nell",
+       "text": "The sonar came back twice.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "baffled",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "ping_return_double",
+       "at": 0,
+       "params": {}
+      }
+     ]
+    },
+    {
+     "id": "fall_brother",
+     "trigger": {
+      "type": "after",
+      "beat": "fall_enter",
+      "delay": 10.0,
+      "jitter": 2
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "fall_n06_r2",
+       "who": "nell",
+       "text": "I told you it was quick, what happened to Danny. It wasn't. He talked to me for thirty-five minutes. And then the line went dead.",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "nervous talking",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_c03",
+       "who": "teague",
+       "text": "We have plenty of time. It is only you and me on this line.",
+       "pause": 0.7,
+       "clips": [
+        "garden_t02_b_r2",
+        "sub_t08_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "fall_echo",
+     "trigger": {
+      "type": "after",
+      "beat": "fall_brother",
+      "delay": 6.0,
+      "jitter": 2
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "fall_e01",
+       "who": "nell",
+       "text": "Hello, Tender. I can hear you.",
+       "pause": 0.0,
+       "clips": [
+        "sub_n01_a_r2",
+        "sub_n01_b_r2"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "ahead",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_n07_r2",
+       "who": "nell",
+       "text": "That's my voice. I said that this morning.",
+       "pause": 1.2,
+       "mode": "throat",
+       "delivery": "whisper",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_e02",
+       "who": "nell",
+       "text": "It didn't go dead.",
+       "pause": 2.5,
+       "clips": [
+        "stair_n07_a"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "ahead",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_n08_r3",
+       "who": "nell",
+       "text": "I never said that.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "barely",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "From far ahead in the dark, in the world and not in the helmet: Nell's own voice.",
+      "True. She has not said it yet. She says it at the Stair."
+     ]
+    },
+    {
+     "id": "fall_pryce",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_fall",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "fall_p01",
+       "who": "pryce",
+       "text": "Fifth light. My husband is talking to me. Martin died four years ago, and I can hear him in my left ear. I've been deaf in that ear since I was nine.",
+       "pause": 0.8,
+       "mode": "log",
+       "delivery": "controlled, frightened",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "fall_p02_a_r3",
+       "who": "pryce",
+       "text": "They played me the last recording, from before it all went quiet. It's a young man, and he's calling someone's name.",
+       "pause": 0.8,
+       "mode": "log",
+       "delivery": "quieter",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "fall_p02_c",
+       "who": "pryce",
+       "text": "It isn't my name. I think they sent the wrong woman.",
+       "pause": 0.35,
+       "mode": "log",
+       "delivery": "quieter",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "fall_n09_r3",
+       "who": "nell",
+       "text": "Tender, whose name was it?",
+       "pause": 1.2,
+       "mode": "throat",
+       "delivery": "afraid of the answer",
+       "speaker": "Nell"
+      },
+      {
+       "id": "fall_c04",
+       "who": "teague",
+       "text": "You are doing well.",
+       "pause": 0.6,
+       "clips": [
+        "sill_t06_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {
+        "silent": true
+       }
+      }
+     ],
+     "hud": [
+      "RECORDER. PRYCE, J."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "station",
+   "title": "The Parking Lot",
+   "depth": 10300,
+   "ambient": 0.0,
+   "lag": 0.0,
+   "lag_honest": 5.4,
+   "quest": "Reach the lights in the dark",
+   "beats": [
+    {
+     "id": "station_path",
+     "trigger": {
+      "type": "progress",
+      "at": 0.6
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n01_r2",
+       "who": "nell",
+       "text": "There are lights down there. Maybe somebody came to get me.",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "hopeful",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "station_enter",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n02_r2",
+       "who": "nell",
+       "text": "It's the robots. They're not lost at all. They're parked.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "hope gone",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "snow_set",
+       "at": 0,
+       "params": {
+        "value": 0
+       }
+      },
+      {
+       "name": "layer_off",
+       "at": 0,
+       "params": {
+        "name": "breath"
+       }
+      }
+     ],
+     "stage": [
+      "The three lost robots, parked side by side, lamps on, all facing down. The marine snow hangs still. AMBIENT 0. Her breath is no longer heard."
+     ]
+    },
+    {
+     "id": "station_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing_station_1",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "station_n13",
+       "who": "nell",
+       "text": "Joan drew all of it. It's got hundreds of arms. And the middle looks like an ear.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "slowly working it out",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "On a robot's hull, in white grease pencil: a pale spiral, ringed by hundreds of long arms. A tiny diver, for scale. The clearest picture of it in the game."
+     ]
+    },
+    {
+     "id": "station_joan",
+     "trigger": {
+      "type": "look",
+      "target": "suit_pryce",
+      "seconds": 1.2,
+      "fallback": 25
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n03_r2",
+       "who": "nell",
+       "text": "Joan? Is that you?",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "gently",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "A suit like hers, seated neatly on a rock, one hand to the side of its helmet the way you hold a phone."
+     ]
+    },
+    {
+     "id": "station_pryce",
+     "trigger": {
+      "type": "interact",
+      "target": "suit_pryce",
+      "prompt": "Listen"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_p01_a_r2",
+       "who": "pryce",
+       "text": "I've sat down for a bit. I'm quite comfortable. I've been telling it things. My garden, the dog, what we used to have for dinner.",
+       "pause": 1.0,
+       "mode": "log",
+       "delivery": "peaceful, slow, very close",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "station_p01_c_r2",
+       "who": "pryce",
+       "text": "The trouble is, I'm running out of things to say.",
+       "pause": 0.35,
+       "mode": "log",
+       "delivery": "peaceful, slow, very close",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "station_n04_r2",
+       "who": "nell",
+       "text": "I'm so sorry, Joan.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "quiet",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "hud": [
+      "SUIT 01. PRYCE, J. PULSE: NONE. MIC: OPEN, 16 DAYS."
+     ]
+    },
+    {
+     "id": "station_lag",
+     "trigger": {
+      "type": "after",
+      "beat": "station_pryce",
+      "delay": 3.0,
+      "jitter": 2
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n05_r2",
+       "who": "nell",
+       "text": "Tender, when did you last hear from me?",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "steady, because she has to be",
+       "speaker": "Nell"
+      },
+      {
+       "id": "station_c01",
+       "who": "teague",
+       "text": "It is only you and me on this line.",
+       "pause": 0.0,
+       "clips": [
+        "sub_t08_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      },
+      {
+       "id": "station_n06_r3",
+       "who": "nell",
+       "text": "You answered straight away. You can't do that. It takes five seconds.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "working it through",
+       "speaker": "Nell"
+      },
+      {
+       "id": "station_n07_r2",
+       "who": "nell",
+       "text": "So who am I talking to?",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "quiet, certain",
+       "speaker": "Nell"
+      },
+      {
+       "id": "station_e01",
+       "who": "danny",
+       "text": "Nellie, are you there?",
+       "pause": 7.0,
+       "clips": [
+        "floor_d01"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "behind",
+       "speaker": "Danny"
+      }
+     ],
+     "cues": [],
+     "hud": [
+      "LAST SURFACE SIGNAL: THE CHOIR. 5 H 12 MIN AGO."
+     ],
+     "stage": [
+      "The reveal. The copy answers with no gap at all.",
+      "SEVEN SECONDS. Nothing. Then right beside her, no radio: a young man."
+     ]
+    },
+    {
+     "id": "station_answer",
+     "trigger": {
+      "type": "answer",
+      "prompt": "Answer",
+      "beat": "station_yes",
+      "timeout": 6.0,
+      "else": "station_no"
+     },
+     "optional": false,
+     "lines": [],
+     "cues": []
+    },
+    {
+     "id": "station_yes",
+     "trigger": {
+      "type": "called"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n08_r2",
+       "who": "nell",
+       "text": "Danny, is that you?",
+       "pause": 0.2,
+       "mode": "throat",
+       "delivery": "before she can stop herself",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "station_no",
+     "trigger": {
+      "type": "called"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n09_r2",
+       "who": "nell",
+       "text": "No. You don't get to use his voice.",
+       "pause": 0.3,
+       "mode": "throat",
+       "delivery": "angry, scared",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "station_lights",
+     "trigger": {
+      "type": "after",
+      "beat": "station_answer",
+      "delay": 2.0,
+      "jitter": 2
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n10_r2",
+       "who": "nell",
+       "text": "The lights. That's what Tender was trying to tell me. Nobody put them there.",
+       "pause": 2.5,
+       "mode": "throat",
+       "delivery": "it lands",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "rover_lights_out",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "The robots' lamps go out: one, two, three. The amber light ahead gets brighter."
+     ]
+    },
+    {
+     "id": "station_beacon",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_station",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "station_n12_r2",
+       "who": "nell",
+       "text": "I'm going back up.",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "determined",
+       "speaker": "Nell"
+      },
+      {
+       "id": "station_c02",
+       "who": "teague",
+       "text": "Do not turn around.",
+       "pause": 0.0,
+       "clips": [
+        "sill_t03_c_r3"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {
+        "silent": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stair",
+   "title": "The Stair",
+   "depth": 10900,
+   "ambient": -9.0,
+   "lag": null,
+   "lag_honest": 5.7,
+   "quest": "Climb back up to the sub",
+   "beats": [
+    {
+     "id": "stair_depth",
+     "trigger": {
+      "type": "progress",
+      "at": 0.45
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "stair_n02_r3",
+       "who": "nell",
+       "text": "That's not right. I'm going up, and it says I'm deeper.",
+       "pause": 0.0,
+       "mode": "throat",
+       "delivery": "reads it, reads it again",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "layer_off",
+       "at": 0,
+       "params": {
+        "name": "heartbeat"
+       }
+      }
+     ],
+     "stage": [
+      "She climbs UP: camera, body and input are all up. The DEPTH reading increases with every flight."
+     ]
+    },
+    {
+     "id": "stair_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing_stair_1",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "stair_n01_r3",
+       "who": "nell",
+       "text": "That's me. That's me, right now.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "very quiet",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "Pressed fresh into the silt: a diver on these stairs, seen from behind, long arms reaching for her back."
+     ]
+    },
+    {
+     "id": "stair_rain",
+     "trigger": {
+      "type": "progress",
+      "at": 0.7
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "stair_n03_r2",
+       "who": "nell",
+       "text": "That's our kitchen. That's my mum's radio.",
+       "pause": 4.0,
+       "mode": "throat",
+       "delivery": "undone",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "layer_on",
+       "at": 0,
+       "params": {
+        "name": "rain_home"
+       }
+      }
+     ],
+     "stage": [
+      "Softly: rain on a window. A kettle. A radio in another room. A kitchen, twenty-five years ago. All of it warm."
+     ]
+    },
+    {
+     "id": "stair_confess",
+     "trigger": {
+      "type": "after",
+      "beat": "stair_rain",
+      "delay": 3.0,
+      "jitter": 2
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "stair_n05_r3",
+       "who": "nell",
+       "text": "You were listening, weren't you? When he died.",
+       "pause": 1.0,
+       "mode": "throat",
+       "delivery": "to it",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stair_n06_r2",
+       "who": "nell",
+       "text": "I told everyone the line went dead.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "tired of the lie",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stair_n07_a",
+       "who": "nell",
+       "text": "It didn't go dead.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "plain, the truest line in the game",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stair_n07_b_r2",
+       "who": "nell",
+       "text": "I took my headset off. He was still talking, and I couldn't listen to it any more.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "plain, the truest line in the game",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stair_n07_d_r2",
+       "who": "nell",
+       "text": "I put it down on the desk, and I could still hear him. He just sounded really small.",
+       "pause": 0.35,
+       "mode": "throat",
+       "delivery": "plain, the truest line in the game",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "kettle_off",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "layer_off",
+       "at": 29.7,
+       "params": {
+        "name": "rain_home"
+       },
+       "after_line": "stair_n07_d_r2"
+      }
+     ],
+     "stage": [
+      "The kettle clicks off. The rain goes on, waiting. It wants the next part.",
+      "The rain stops."
+     ]
+    },
+    {
+     "id": "stair_beacon",
+     "trigger": {
+      "type": "interact",
+      "target": "beacon_stair",
+      "prompt": "Touch the light"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "stair_e01",
+       "who": "nell",
+       "text": "I'm okay. Listen to that. It's beautiful down here.",
+       "pause": 1.0,
+       "clips": [
+        "sub_n08_b",
+        "sub_n05_a",
+        "garden_n01_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stair_n09_r2",
+       "who": "nell",
+       "text": "All right, you win. I'm coming down.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "exhausted",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "beacon_on",
+       "at": 0,
+       "params": {
+        "silent": true
+       }
+      }
+     ],
+     "hud": [
+      "RECORDER. SORLEY, N."
+     ],
+     "stage": [
+      "The stair ends at a light, at the bottom of the flight she has just climbed. The recorder on it is hers."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "room",
+   "title": "The Room",
+   "depth": 11200,
+   "ambient": -30.0,
+   "lag": null,
+   "lag_honest": 5.9,
+   "quest": "Find out what is in the room",
+   "beats": [
+    {
+     "id": "room_enter",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "room_n01",
+       "who": "nell",
+       "text": "This is my desk.",
+       "pause": 2.5,
+       "mode": "thought",
+       "delivery": "no audio",
+       "silent": true,
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "total_silence",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "snow_set",
+       "at": 0,
+       "params": {
+        "value": -1
+       }
+      }
+     ],
+     "stage": [
+      "TOTAL SILENCE. The snow drifts slowly upward. Her old operator's desk: lamp, mug, chair, screens, all made of packed silt and shell, slightly wrong. In this room Nell's lines are SUBTITLES ONLY, with no audio."
+     ]
+    },
+    {
+     "id": "room_mug",
+     "trigger": {
+      "type": "look",
+      "target": "mug",
+      "seconds": 1.5
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "room_n02",
+       "who": "nell",
+       "text": "Even the chip in my mug.",
+       "pause": 0.5,
+       "mode": "thought",
+       "delivery": "no audio",
+       "silent": true,
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "room_drawing",
+     "trigger": {
+      "type": "look",
+      "target": "drawing",
+      "seconds": 1.5
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "room_n03_r2",
+       "who": "nell",
+       "text": "I drew that while he was talking. Why did I draw that?",
+       "pause": 0.5,
+       "mode": "thought",
+       "delivery": "no audio",
+       "silent": true,
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "Nell's own doodle, copied in silt: a spiral, ringed with long lines. The same shape as every drawing on the way down."
+     ]
+    },
+    {
+     "id": "room_near",
+     "trigger": {
+      "type": "after",
+      "beat": "room_enter",
+      "delay": 5.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "room_n04",
+       "who": "nell",
+       "text": "It's been waiting for me.",
+       "pause": 0.0,
+       "mode": "thought",
+       "delivery": "no audio",
+       "silent": true,
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "room_headset",
+     "trigger": {
+      "type": "interact",
+      "target": "headset",
+      "prompt": "Pick up"
+     },
+     "optional": false,
+     "lines": [],
+     "cues": [
+      {
+       "name": "headset_on",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "room_collapse",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "The only real object here is the headset. When it goes on, the desk slumps into silt and the walls of the trench are simply not there."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "floor",
+   "title": "The Floor",
+   "depth": 11400,
+   "ambient": null,
+   "lag": null,
+   "lag_honest": 6.0,
+   "quest": "Follow Danny's voice",
+   "beats": [
+    {
+     "id": "floor_open",
+     "trigger": {
+      "type": "progress",
+      "at": 0.06
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_d01",
+       "who": "danny",
+       "text": "Nellie, are you there?",
+       "pause": 3.0,
+       "mode": "memory",
+       "delivery": "short of breath, trying to sound casual",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_n01_r2",
+       "who": "nell",
+       "text": "I'm here now, Danny. I'm here.",
+       "pause": 0.8,
+       "mode": "throat",
+       "delivery": "breaking",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "layer_on",
+       "at": 0,
+       "params": {
+        "name": "tape_hiss"
+       }
+      },
+      {
+       "name": "ripples_on",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "Not an empty plain: a collection. Things that once made noise, half sunk, all leaning toward the centre, with small amber lights leading between them. Around them, what looks like tall pale grass. In the headset: tape hiss, then a frightened man breathing."
+     ]
+    },
+    {
+     "id": "floor_bell",
+     "trigger": {
+      "type": "interact",
+      "target": "floor_bell",
+      "prompt": "Touch the bell"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "floor_n07",
+       "who": "nell",
+       "text": "A ship's bell. It's been collecting things that make a noise.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "realising",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "arms_stir",
+       "at": 0,
+       "params": {
+        "target": "floor_bell"
+       }
+      }
+     ],
+     "stage": [
+      "The bell moves and makes no sound. A second later the grass sways toward it."
+     ]
+    },
+    {
+     "id": "floor_click",
+     "trigger": {
+      "type": "progress",
+      "at": 0.25
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_d02_a",
+       "who": "danny",
+       "text": "I heard a click. I think you took your headset off.",
+       "pause": 0.0,
+       "mode": "memory",
+       "delivery": "understanding",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_d02_b",
+       "who": "danny",
+       "text": "It's all right.",
+       "pause": 0.35,
+       "mode": "memory",
+       "delivery": "understanding",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_d02_c",
+       "who": "danny",
+       "text": "I'd have left ages ago. I can't even sit through a film.",
+       "pause": 0.35,
+       "mode": "memory",
+       "delivery": "understanding",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "floor_helmet",
+     "trigger": {
+      "type": "interact",
+      "target": "floor_helmet",
+      "prompt": "Look inside"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "floor_n08",
+       "who": "nell",
+       "text": "An old diving helmet. So Joan wasn't the first one either.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "sad",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "floor_talk",
+     "trigger": {
+      "type": "progress",
+      "at": 0.45
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_d04_a_r2",
+       "who": "danny",
+       "text": "I'm going to keep talking, though, if that's okay.",
+       "pause": 0.0,
+       "mode": "memory",
+       "delivery": "breath",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_d04_b",
+       "who": "danny",
+       "text": "It's worse when I stop.",
+       "pause": 0.35,
+       "mode": "memory",
+       "delivery": "breath",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "floor_piano",
+     "trigger": {
+      "type": "interact",
+      "target": "floor_piano",
+      "prompt": "Press a key"
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "floor_n09",
+       "who": "nell",
+       "text": "That isn't grass.",
+       "pause": 0.6,
+       "mode": "throat",
+       "delivery": "whisper",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "arms_stir",
+       "at": 0,
+       "params": {
+        "target": "floor_piano"
+       }
+      }
+     ],
+     "stage": [
+      "One key goes down. No sound. All the grass bends toward the piano at once, and stays bent."
+     ]
+    },
+    {
+     "id": "floor_plane",
+     "trigger": {
+      "type": "look",
+      "target": "floor_plane",
+      "seconds": 1.2
+     },
+     "optional": true,
+     "lines": [
+      {
+       "id": "floor_n10",
+       "who": "nell",
+       "text": "It took a whole plane. It just reached up and took it.",
+       "pause": 0.4,
+       "mode": "throat",
+       "delivery": "horrified",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [],
+     "stage": [
+      "An aircraft, whole, with long pale arms wrapped round the cockpit like fingers round a phone."
+     ]
+    },
+    {
+     "id": "floor_lights",
+     "trigger": {
+      "type": "progress",
+      "at": 0.65
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_d05_r2",
+       "who": "danny",
+       "text": "It's not even that dark down here. All the microphones have little lights on them. It looks like Mum's table at Christmas.",
+       "pause": 0.0,
+       "mode": "memory",
+       "delivery": "wonder through the fear",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_d06_r2",
+       "who": "danny",
+       "text": "There's forty pounds in my blue coat, by the way. You can have it.",
+       "pause": 1.2,
+       "mode": "memory",
+       "delivery": "amused at himself",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_n02",
+       "who": "nell",
+       "text": "I found it, you idiot. I never spent it.",
+       "pause": 0.5,
+       "mode": "throat",
+       "delivery": "laughing and crying",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": []
+    },
+    {
+     "id": "floor_cold",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_d07_r2",
+       "who": "danny",
+       "text": "If anyone's listening to this, tell my sister it's okay. Tell her she stayed longer than anyone else would have.",
+       "pause": 1.0,
+       "mode": "memory",
+       "delivery": "serious, breath short",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_d08_a_r2",
+       "who": "danny",
+       "text": "I'm getting a bit cold now. I might be quiet for a minute.",
+       "pause": 1.5,
+       "mode": "memory",
+       "delivery": "fading, sleepy",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_d08_b",
+       "who": "danny",
+       "text": "Please don't hang up.",
+       "pause": 0.35,
+       "mode": "memory",
+       "delivery": "fading, sleepy",
+       "bed": "danny_breath",
+       "speaker": "Danny"
+      }
+     ],
+     "cues": [
+      {
+       "name": "danny_breath_stops",
+       "at": 19.5,
+       "params": {},
+       "after_line": "floor_d08_b"
+      }
+     ],
+     "stage": [
+      "The centre. Danny's suit, sitting in a ring of small amber lights. His radio is still on.",
+      "His breathing slows. Then one breath is not followed by another. The hiss runs on, then ends too. The tape is over."
+     ]
+    },
+    {
+     "id": "floor_turn",
+     "trigger": {
+      "type": "after",
+      "beat": "floor_cold",
+      "delay": 18.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_e01",
+       "who": "danny",
+       "text": "Nellie, are you there?",
+       "pause": 0.0,
+       "clips": [
+        "floor_d01"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_n03_r2",
+       "who": "nell",
+       "text": "Danny, you've stopped breathing.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "she knows",
+       "speaker": "Nell"
+      },
+      {
+       "id": "floor_e02",
+       "who": "danny",
+       "text": "It's all right.",
+       "pause": 0.0,
+       "clips": [
+        "floor_d02_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_n04_r2",
+       "who": "nell",
+       "text": "The tape finished. You're not on the tape any more.",
+       "pause": 1.2,
+       "mode": "throat",
+       "delivery": "soft, terrible",
+       "speaker": "Nell"
+      },
+      {
+       "id": "floor_e03",
+       "who": "danny",
+       "text": "Please don't hang up. It's worse when I stop.",
+       "pause": 0.0,
+       "clips": [
+        "floor_d08_b",
+        "floor_d04_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_n05_r3",
+       "who": "nell",
+       "text": "This isn't the sea floor. It's the thing in the drawings. I'm standing on it.",
+       "pause": 4.0,
+       "mode": "throat",
+       "delivery": "understanding",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "floor_breathe",
+       "at": 17.2,
+       "params": {},
+       "after_line": "floor_e03"
+      },
+      {
+       "name": "arms_rise",
+       "at": 17.2,
+       "params": {},
+       "after_line": "floor_e03"
+      }
+     ],
+     "stage": [
+      "The ground lifts her gently, a hand's width, and lowers her. All round the edge of the light, the pale arms stand up. Hundreds of them, taller than the lamp can reach."
+     ]
+    },
+    {
+     "id": "floor_choir",
+     "trigger": {
+      "type": "after",
+      "beat": "floor_turn",
+      "delay": 2.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "floor_e04",
+       "who": "teague",
+       "text": "Stay on the line.",
+       "pause": 0.0,
+       "clips": [
+        "array_t02_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "left",
+       "speaker": "Tender"
+      },
+      {
+       "id": "floor_e05",
+       "who": "pryce",
+       "text": "The trouble is, I'm running out of things to say.",
+       "pause": 0.3,
+       "clips": [
+        "station_p01_c_r2"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "right",
+       "speaker": "Pryce"
+      },
+      {
+       "id": "floor_e06",
+       "who": "nell",
+       "text": "Listen to that.",
+       "pause": 0.3,
+       "clips": [
+        "sub_n05_a"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "ahead",
+       "speaker": "Nell"
+      },
+      {
+       "id": "floor_e07",
+       "who": "danny",
+       "text": "Please don't hang up.",
+       "pause": 0.6,
+       "clips": [
+        "floor_d08_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "behind",
+       "speaker": "Danny"
+      },
+      {
+       "id": "floor_n06_r3",
+       "who": "nell",
+       "text": "You just want somebody to talk to you. And everyone always stops.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "compassion, against all sense",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "choir_open",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "arms_close",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "Every voice it has, from every direction, overlapping. Not loud. It is asking. The arms lean in, and stop just short of her."
+     ]
+    },
+    {
+     "id": "floor_choice",
+     "trigger": {
+      "type": "choice"
+     },
+     "optional": false,
+     "lines": [],
+     "cues": [],
+     "options": [
+      {
+       "id": "stay",
+       "label": "Stay on the line"
+      },
+      {
+       "id": "leave",
+       "label": "Take the headset off"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end_stay",
+   "title": "Stay on the line",
+   "depth": 11400,
+   "ambient": 62.0,
+   "lag": null,
+   "lag_honest": 6.0,
+   "quest": "Keep talking",
+   "beats": [
+    {
+     "id": "stay_talk",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "stay_n01",
+       "who": "nell",
+       "text": "Okay. I'm here. I'm not going anywhere.",
+       "pause": 3.0,
+       "mode": "throat",
+       "delivery": "at peace, wrong",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stay_n02_r2",
+       "who": "nell",
+       "text": "So, we had this kitchen, with a yellow door. Danny painted it when he was six. He painted the cat as well.",
+       "pause": 4.0,
+       "mode": "throat",
+       "delivery": "beginning a story",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "sit_down",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "arms_close",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "sea_returns",
+       "at": 19.9,
+       "params": {},
+       "after_line": "stay_n02_r2"
+      },
+      {
+       "name": "whale_call_finish",
+       "at": 19.9,
+       "params": {},
+       "after_line": "stay_n02_r2"
+      },
+      {
+       "name": "lamp_out",
+       "at": 19.9,
+       "params": {},
+       "after_line": "stay_n02_r2"
+      }
+     ],
+     "stage": [
+      "She sits down, one hand to the side of her helmet: Joan Pryce's pose.",
+      "Her voice sinks under the returning sea: ship, storm, and the whale, FINISHING the call that was cut in the Garden. The lamp dims to amber, then out. AMBIENT climbs to 62."
+     ]
+    },
+    {
+     "id": "stay_topside",
+     "trigger": {
+      "type": "after",
+      "beat": "stay_talk",
+      "delay": 10.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "stay_t01_r2",
+       "who": "teague",
+       "text": "Nell, this is Tender. I have had no signal for eleven hours. If you can hear me, please say anything at all.",
+       "pause": 3.0,
+       "mode": "radio",
+       "delivery": "exactly as calm as in the sub",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "stay_e01",
+       "who": "nell",
+       "text": "Hello, Tender. I can hear you.",
+       "pause": 5.0,
+       "clips": [
+        "sub_n01_a_r2",
+        "sub_n01_b_r2"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stay_t02_r2",
+       "who": "teague",
+       "text": "Voice match is one hundred percent. It is good to hear you, Nell. Are you hurt?",
+       "pause": 1.0,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "stay_e02",
+       "who": "nell",
+       "text": "I'm okay.",
+       "pause": 2.5,
+       "clips": [
+        "sub_n08_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stay_t03_r2",
+       "who": "teague",
+       "text": "The Choir is working again. I am recording whales. What did you find down there?",
+       "pause": 0.6,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "stay_e03",
+       "who": "nell",
+       "text": "It's beautiful down here.",
+       "pause": 2.5,
+       "clips": [
+        "garden_n01_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stay_t04_r2",
+       "who": "teague",
+       "text": "Are you coming back up?",
+       "pause": 2.5,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "stay_e04",
+       "who": "nell",
+       "text": "Send somebody else.",
+       "pause": 5.0,
+       "clips": [
+        "sub_n07_b"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "radio",
+       "speaker": "Nell"
+      },
+      {
+       "id": "stay_t05",
+       "who": "teague",
+       "text": "Understood. I will choose the next diver.",
+       "pause": 4.0,
+       "mode": "radio",
+       "delivery": "even, satisfied, the last line in the game",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      }
+     ],
+     "cues": [
+      {
+       "name": "black_screen",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "title_end",
+       "at": 63.0,
+       "params": {},
+       "after_line": "stay_t05"
+      }
+     ],
+     "hud": [
+      "TOPSIDE. 11 HOURS AFTER LOSS OF CONTACT."
+     ],
+     "stage": [
+      "Black screen. The real Tender: carrier hum, the same patient voice as in the sub. A machine that can only check whether the voice matches.",
+      "FIVE SECONDS. The ocean is loud and healthy.",
+      "Cut to title. The ocean plays on under the credits."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end_leave",
+   "title": "Take the headset off",
+   "depth": 7900,
+   "ambient": 58.0,
+   "lag": 4.0,
+   "lag_honest": 4.0,
+   "quest": "Go home",
+   "beats": [
+    {
+     "id": "leave_bye",
+     "trigger": {
+      "type": "enter"
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "leave_n01_r2",
+       "who": "nell",
+       "text": "I heard you, Danny. I heard all of it this time. I'm going to hang up now. But I'm not sneaking off. I'm telling you first.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "clear, to Danny and to it",
+       "speaker": "Nell"
+      },
+      {
+       "id": "leave_n02_r2",
+       "who": "nell",
+       "text": "Goodnight, Danny.",
+       "pause": 2.5,
+       "mode": "throat",
+       "delivery": "tender",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "headset_off",
+       "at": 17.0,
+       "params": {},
+       "after_line": "leave_n02_r2"
+      }
+     ],
+     "stage": [
+      "She lifts the headset away. CLICK: the loudest sound in the game. Then true silence. The ground does not move."
+     ]
+    },
+    {
+     "id": "leave_climb",
+     "trigger": {
+      "type": "after",
+      "beat": "leave_bye",
+      "delay": 6.0
+     },
+     "optional": false,
+     "lines": [],
+     "cues": [
+      {
+       "name": "ascent_montage",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "whale_call_full",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "The ascent, in silence, in long dissolves: Stair, rovers, ribs, Narrows, Choir, Garden. DEPTH falls as it should. The amber lights are all dark: she follows the rope by lamp. In the Garden a fish turns its head and swims off. Then the sub's lamps. As she touches the hatch a whale begins the long rising note, and this time finishes it."
+     ]
+    },
+    {
+     "id": "leave_sub",
+     "trigger": {
+      "type": "after",
+      "beat": "leave_climb",
+      "delay": 4.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "leave_t01_r2",
+       "who": "teague",
+       "text": "Nell, this is Tender. If you can hear me, please answer.",
+       "pause": 2.0,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "leave_n03_r2",
+       "who": "nell",
+       "text": "Tender, say something you've never said to me before.",
+       "pause": 3.0,
+       "mode": "throat",
+       "delivery": "raw, testing",
+       "speaker": "Nell"
+      },
+      {
+       "id": "leave_t02_r2",
+       "who": "teague",
+       "text": "I have called you four hundred and eleven times since you went quiet. My instructions were to stop after ten.",
+       "pause": 4.0,
+       "mode": "radio",
+       "delivery": "even, and it is the kindest thing in the game",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "leave_n04_r2",
+       "who": "nell",
+       "text": "Okay. It's really you.",
+       "pause": 1.5,
+       "mode": "throat",
+       "delivery": "laughing, nearly crying",
+       "speaker": "Nell"
+      },
+      {
+       "id": "leave_t03_a",
+       "who": "teague",
+       "text": "I found Joan Pryce's file. It had been hidden from me. I told you something that was not true, and I am sorry.",
+       "pause": 4.0,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "leave_t03_b",
+       "who": "teague",
+       "text": "The last sound on the recording is your name. That was hidden too.",
+       "pause": 0.35,
+       "mode": "radio",
+       "delivery": "even",
+       "bed": "topside_room",
+       "speaker": "Tender"
+      },
+      {
+       "id": "leave_n05_r2",
+       "who": "nell",
+       "text": "Don't let them send anyone else. It's not broken down there. It's lonely. Play it some music now and then.",
+       "pause": 2.0,
+       "mode": "throat",
+       "delivery": "tired, certain",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "sub_interior",
+       "at": 0,
+       "params": {}
+      }
+     ],
+     "stage": [
+      "In the sub. The honest delay is back: replies take four seconds, and the carrier hum is under the voice again.",
+      "She counts under her breath. The full four seconds is the proof.",
+      "Nell laughs until it is nearly something else."
+     ]
+    },
+    {
+     "id": "leave_last",
+     "trigger": {
+      "type": "after",
+      "beat": "leave_sub",
+      "delay": 4.0
+     },
+     "optional": false,
+     "lines": [
+      {
+       "id": "leave_e01",
+       "who": "nell",
+       "text": "How do I look?",
+       "pause": 10.0,
+       "clips": [
+        "sub_n09"
+       ],
+       "gap": 0.12,
+       "copy": true,
+       "mode": "memory",
+       "from": "speaker",
+       "speaker": "Nell"
+      }
+     ],
+     "cues": [
+      {
+       "name": "radio_off",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "ascent_blue",
+       "at": 0,
+       "params": {}
+      },
+      {
+       "name": "title_end",
+       "at": 12.1,
+       "params": {},
+       "after_line": "leave_e01"
+      }
+     ],
+     "stage": [
+      "She switches the radio off. The sub rises, water going from black to blue. Hold long enough to feel safe. Then, from the dead speaker, quietly, trying it out:",
+      "Cut to title."
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hushfall</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="A first-person underwater horror story you play in your browser. Nineteen days ago the deepest place on Earth stopped making sound. You were selected to find out why.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&family=B612+Mono&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body data-screen="menu">
+<canvas id="view" aria-label="Game view"></canvas>
+<div id="shade"></div>
+<div id="hud" aria-hidden="true">
+  <div class="gauge"><span>Depth</span><b id="h-depth">0</b><i>m</i></div>
+  <div class="gauge"><span>Ambient</span><b id="h-amb">62</b><i>dB</i><canvas id="h-wave" width="240" height="44"></canvas></div>
+  <div class="gauge" id="lagbox"><span>Reply lag</span><b id="h-lag">0.0</b><i>s</i></div>
+</div>
+<div id="lids"></div>
+<div id="lungs"></div>
+<div id="compass"><canvas width="920" height="104"></canvas></div>
+<div id="quest" role="status"></div>
+<div id="dot"></div>
+<div id="held"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26"/><circle id="air" cx="30" cy="30" r="26" pathLength="100"/></svg><span>Holding your breath</span></div>
+<div id="prompt"></div>
+<div id="choice"></div>
+<div id="hint"></div>
+<div id="subs" aria-live="polite"></div>
+<div id="note2"></div>
+<div id="card"></div>
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <div id="tbtns">
+    <button data-k="ping">Sonar</button><button data-k="hold">Hold breath</button><button data-k="lamp">Lamp</button>
+    <button data-k="up">Rise</button><button data-k="down">Sink</button><button data-k="use" class="big">Use</button>
+  </div>
+  <button id="tpause" aria-label="Pause">II</button>
+</div>
+<main id="menu">
+  <div id="column">
+    <div id="logo"><h1><span id="w-noise">Hushfall</span> <span id="w-floor"></span></h1><canvas id="trace"></canvas></div>
+    <h2 id="page-title" hidden></h2>
+    <p id="tag">Nineteen days ago the deepest place on Earth stopped making sound. You were selected to find out why.</p>
+    <p id="load" role="status">Loading</p>
+    <nav id="line" hidden><div id="cable"></div><div id="weight"><i></i><b id="reading">0 m</b></div><ol id="line-items"></ol></nav>
+    <section id="panel" hidden aria-label="Settings">
+      <div id="tabs" role="tablist"></div><div id="panel-body"></div><button id="panel-back" type="button">Back</button>
+    </section>
+    <p id="note">Wear headphones and turn off the lights. Contains deep water, isolation, grief and the death of a family member. It has one or two sudden scares, which you can turn off in Settings.<br>Some sounds from earshot by Leon Lin (MIT).</p>
+  </div>
+  <aside id="log" hidden></aside>
+</main>
+<div id="fps" hidden></div>
+<div id="busy" role="status" hidden>Changing the graphics</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

@@ -303,7 +303,7 @@ const SILL = 7900;
 function subRide(dt) {
   // The dive waits for the talking, so nobody misses a line, and never stands still for long.
   const left = dir.reqLeft().length; G.subT += dt * (dir.busy && G.subT / G.subLen > .93 ? 0 : 1); S.progress = clamp(G.subT / G.subLen, 0, 1);
-  const p = S.progress; S.depth = SILL - 210 * Math.pow(1 - p, 1.15); G.drop = Math.max(0, (G.drop || 0) - dt); G.lag = G.drop > 0 && G.drop < 2.6 ? null : S.depth / SILL * (scOf('sub')?.lag ?? 4); // the last couple of hundred metres, at the pace of a real one G.ambTarget = scOf('sub')?.ambient ?? 62;
+  const p = S.progress; S.depth = SILL - 210 * Math.pow(1 - p, 1.15); G.drop = Math.max(0, (G.drop || 0) - dt); G.lag = G.drop > 0 && G.drop < 2.6 ? null : S.depth / SILL * (scOf('sub')?.lag ?? 4); G.ambTarget = scOf('sub')?.ambient ?? 62; // the last couple of hundred metres, at the pace of a real one
   if (p >= 1 && !left && !dir.busy && !G.leaving) { G.leaving = true; fade(1, 3); audio.play('fluid_fill'); setTimeout(() => { G.leaving = false; store.set('save', { i: 1 }); enterDive(1); }, 5200); }
 }
 /** The headset in the Room. It must work from any side, at any moment, whatever is still being said, and in the end without her. */

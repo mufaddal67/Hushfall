@@ -10,7 +10,7 @@ export const ACTIONS = [
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map(a => [a[0], a[2]]));
 export const DEFAULTS = {
-  q: 'auto', res: 'auto', fps: '0', bri: 1, fov: 68, showFps: false, vol: .9, voice: 1, sea: 1, fx: 1, breath: 1, out: 'headphones',
+  q: 'auto', res: 'auto', fps: '0', bri: 1, fov: 68, showFps: false, vol: .9, voice: 1, sea: 1, fx: 1, breath: 1, music: 1, out: 'headphones',
   sen: 1, inv: false, holdToggle: false, keys: { ...DEFAULT_KEYS }, sub: true, subSize: 'medium', compass: true, scares: true, mot: !matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 const NAMES = { Space: 'Space', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', ControlLeft: 'Left Ctrl', ControlRight: 'Right Ctrl', AltLeft: 'Left Alt', AltRight: 'Right Alt', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Mouse0: 'Left mouse', Mouse1: 'Middle mouse', Mouse2: 'Right mouse', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Quote: "'", Backslash: '\\' };
@@ -27,7 +27,7 @@ const PAGES = {
   ],
   Sound: [
     { k: 'vol', name: 'Everything', range: [0, 1, .05], show: pct }, { k: 'voice', name: 'Voices', range: [0, 1.5, .05], show: pct }, { k: 'sea', name: 'The sea', range: [0, 1.5, .05], show: pct },
-    { k: 'fx', name: 'Effects', range: [0, 1.5, .05], show: pct }, { k: 'breath', name: 'Breath and heart', range: [0, 1.5, .05], show: pct },
+    { k: 'fx', name: 'Effects', range: [0, 1.5, .05], show: pct }, { k: 'breath', name: 'Breath and heart', range: [0, 1.5, .05], show: pct }, { k: 'music', name: 'Music', range: [0, 1.5, .05], show: pct },
     { k: 'out', name: 'Listening on', pick: [['headphones', 'Headphones'], ['speakers', 'Speakers']], note: { headphones: 'Sounds come from above, below and behind you.', speakers: 'Sounds only move left and right.' } }
   ],
   Controls: [

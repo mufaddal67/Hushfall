@@ -9,7 +9,7 @@ export function createAudio() {
   out.threshold.value = -10; out.ratio.value = 4; out.attack.value = .004; out.release.value = .3;
   const master = ctx.createGain(); master.gain.value = .9; master.connect(out); out.connect(ctx.destination);
   const bus = {};
-  for (const n of ['voice', 'amb', 'sfx', 'body']) { bus[n] = ctx.createGain(); bus[n].connect(master); }
+  for (const n of ['voice', 'amb', 'sfx', 'body', 'music']) { bus[n] = ctx.createGain(); bus[n].connect(master); }
   const duckG = ctx.createGain(); duckG.connect(bus.amb); // beds step back while somebody speaks
   // A long, dark reverb for things that are out in the water.
   const verb = ctx.createConvolver(), len = ctx.sampleRate * 4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -96,7 +96,7 @@ export function createAudio() {
       l.upX.setTargetAtTime(u.x, t, .03); l.upY.setTargetAtTime(u.y, t, .03); l.upZ.setTargetAtTime(u.z, t, .03);
     } else { l.setPosition(pos.x, pos.y, pos.z); l.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); }
   }
-  const user = { voice: 1, amb: 1, sfx: 1, body: 1 }, now = { voice: 1, amb: 1, sfx: 1, body: 1 };
+  const user = { voice: 1, amb: 1, sfx: 1, body: 1, music: 1 }, now = { voice: 1, amb: 1, sfx: 1, body: 1, music: 1 };
   const level = (n, v, tc = .3) => { now[n] = v; bus[n].gain.setTargetAtTime(v * user[n], ctx.currentTime, tc); };
   const mix = (n, v) => { if (user[n] !== v) { user[n] = v; level(n, now[n], .05); } };
   const volume = v => master.gain.setTargetAtTime(v, ctx.currentTime, .05);

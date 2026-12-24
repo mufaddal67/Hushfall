@@ -9,7 +9,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
 
   /** With keep, what the last stretch still had to say comes along and is said on the way through this one. */
   function section(id, keep) {
-    const old = sec?.id, late = keep && !strict ? active.filter(a => (a.late || 0) < 2 && !a.b.optional && ['wait', 'ask', 'queued'].includes(a.state) && !['answer', 'choice'].includes(a.b.trigger.type)) : []; queue = [];
+    const old = sec?.id, late = keep ? active.filter(a => (!strict || a.state === 'queued') && (a.late || 0) < 2 && !a.b.optional && ['wait', 'ask', 'queued'].includes(a.state) && !['answer', 'choice'].includes(a.b.trigger.type)) : []; queue = [];
     sec = script.checkpoints.find(c => c.id === id); clock = 0;
     active = (sec?.beats || []).map((b, i) => ({ b, i, state: b.trigger.type === 'called' || targets.has(b.id) ? 'called' : 'wait', t: 0, seen: 0, extra: Math.random() * (b.trigger.jitter || 0) }));
     if (late.length) {
@@ -31,7 +31,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   function update(dt, s) {
     clock += dt;
     if (cur) run(dt); else if (quiet > 0) quiet -= dt;
-    else if (queue.length && !held) begin(queue.shift());
+    else if (queue.length && !held && !ui.notYet?.(queue[0].b)) begin(queue.shift());
     let ask = null; const asks = [];
     for (const a of active) {
       if (a.state !== 'wait' && a.state !== 'ask') continue;
@@ -120,9 +120,11 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   function nudge(long) { const a = active.find(x => !x.b.optional && ['wait', 'ask'].includes(x.state)); if (a && !(long ? ['progress', 'near', 'interact', 'hold'] : ['progress']).includes(a.b.trigger.type)) return false; if (a) fire(a); return !!a; }
   /** Take what is offered here, and first say whatever should have been said before it. */
   function take(target) { const a = active.find(x => x.b.trigger.target === target); if (!a) return; queue = queue.filter(x => !x.late); for (const x of active) if (x.late && x !== cur?.a) x.state = 'done'; for (const x of active) if (x.i <= a.i && !x.b.optional && !['answer', 'choice'].includes(x.b.trigger.type)) fire(x); }
+  /** She is moving on from here: what this place still has to say is said now, but for things she never picked up and what hangs on them. */
+  function leave(light) { for (const x of active) { if (x.b.optional || x.state !== 'wait') continue; const t = x.b.trigger; if (t.type === 'interact' && t.target !== light) { if (/^recorder_|^console$/.test(t.target)) break; continue; } if (!['answer', 'choice'].includes(t.type)) fire(x); } }
   function stop() { cur?.hs?.forEach(h => h.stop()); cur = null; queue = []; quiet = 0; held = false; subs.hide(); }
   return {
-    section, update, stop, wait, nudge, take, get strict() { return strict; }, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get telling() { return !!cur && !cur.a.b.optional || queue.some(a => !a.b.optional); }, get behind() { return active.some(a => a.late && a.state !== 'done'); }, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
+    section, update, stop, wait, nudge, take, leave, get strict() { return strict; }, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get telling() { return !!cur && !cur.a.b.optional || queue.some(a => !a.b.optional); }, get behind() { return active.some(a => a.late && a.state !== 'done'); }, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
     get section_() { return sec; }, skipLine() { if (cur?.spoken) { cur.hs?.forEach(h => h.stop()); cur.hs = []; cur.left = 0; } else if (cur) cur.wait = 0; }, answered
   };
 }

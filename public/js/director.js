@@ -32,6 +32,8 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
       const t = a.b.trigger, prev = active.slice(0, a.i).filter(x => x.state !== 'called' && !x.b.optional);
       const free = prev.every(x => x.state === 'done');
       let go = false; if (a.b.optional && t.target && !anchors()[t.target]) continue; // nothing there to look at
+      // The diver has already moved on: what must be said here is said on the way, and nothing is left to wait for.
+      if (s.force && a.state === 'wait' && !a.b.optional && !['answer', 'choice'].includes(t.type)) { if (free && !blocked()) fire(a); continue; }
       switch (t.type) {
         case 'enter': go = s.arrived; break;
         case 'progress': go = s.progress >= t.at; break;

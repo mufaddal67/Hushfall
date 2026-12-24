@@ -112,7 +112,7 @@ function looking(n, tight = .9) {
 }
 function section(i) { // start working towards checkpoint i
   G.idx = i; const id = order[i], sc = scOf(id), prev = order[i - 1];
-  G.arrived = false; G.stressTo = Math.min(.75, .15 + Math.max(0, i - 3) * .09); S.zone = id === 'sill' ? 'sill' : prev || 'sub';
+  G.arrived = false; G.passed = false; G.stressTo = Math.min(.75, .15 + Math.max(0, i - 3) * .09); S.zone = id === 'sill' ? 'sill' : prev || 'sub';
   if (sc) dir.section(id); newQuest();
   if (i > 0) { const a = cpOf(prev), b = cpOf(id); G.u0 = a ? a.u : 0; G.u1 = b.u; G.u = G.u0; }
   const n = scOf(order[i + 1]); if (n) for (const b of n.beats) for (const l of b.lines || []) for (const c of l.clips || [l.id]) audio.load(c);
@@ -129,18 +129,21 @@ const lineTime = id => (scOf(id)?.beats || []).filter(b => !b.optional && b.id !
 function placeInSub() {
   const s = vis.sub?.seat; if (!s) return; const p = s.isVector3 ? s : s.getWorldPosition(tmp); pos.copy(p); camera.position.copy(p);
 }
+function state(i) { // how the sea and her body are by the time she heads for checkpoint i
+  const c = scOf(order[i === 1 ? 1 : i - 1]); G.ambTarget = c?.ambient ?? 40; G.lag = c?.lag ?? null; G.linkDead = i >= 4; Object.assign(G, { noBreath: i >= 7, noSteps: i >= 5, noHeart: i >= 8 }); S.snow = i >= 9 ? -1 : i >= 7 ? 0 : 1;
+}
 function enterDive(i) { // stand at the start of the stretch that leads to checkpoint i
   G.mode = 'dive'; G.look = null; G.bestU = 0; G.lostT = 0; const from = cpOf(order[Math.max(1, i - 1)]);
   pos.copy(from.position); if (i === 1) vis.path.curve.getPointAt(Math.max(0, from.u - 0.0), pos);
   pos.y += 1.5; pos.copy(vis.collide(pos, .6)); S.yaw = from.yaw ?? 0; S.pitch = -.08; vel.set(0, 0, 0);
-  const c = scOf(order[i === 1 ? 1 : i - 1]); G.ambTarget = c?.ambient ?? 40; S.ambient = G.ambTarget; G.lag = c?.lag ?? null; G.linkDead = i >= 4; Object.assign(G, { noBreath: i >= 7, noSteps: i >= 5, noHeart: i >= 8 }); S.snow = i >= 9 ? -1 : i >= 7 ? 0 : 1;
+  state(i); S.ambient = G.ambTarget;
   const z = order[Math.max(1, i - 1)]; vis.setZone(z); audio.zone(z, 3); G.lampOn = i > 1; S.lamp = G.lampOn ? 1 : 0;
   section(i); vis.cue('reset'); vis.cue('restore', { id: order[i] }); vis.setZone(z); if (i > 1) for (let k = 1; k < i; k++) vis.cue('beacon_on', { id: order[k], instant: true });
   $('hud').classList.add('on'); $('dot').classList.add('on'); fade(1, 0); fade(0, 3.5);
   if (i === 1) setTimeout(() => hint('move'), 5000);
 }
-function arrive() {
-  G.arrived = true; const id = order[G.idx], sc = scOf(id); S.zone = id; vis.setZone(id); audio.zone(id, 7);
+function arrive(late) { // late: already beyond it, so the place around her stays as it is
+  G.arrived = true; const id = order[G.idx], sc = scOf(id); if (!late) { S.zone = id; vis.setZone(id); audio.zone(id, 7); }
   if (sc?.ambient != null && !G.ambCued) G.ambTarget = sc.ambient; G.ambCued = false; if (sc?.lag !== undefined && !(G.linkDead && sc.lag)) G.lag = sc.lag;
   store.set('save', { i: G.idx }); store.set('best', Math.max(store.get('best', 0), G.idx));
 }
@@ -266,7 +269,7 @@ function step(dt) {
     glimpse(dt); shaken(dt); if (G.mode === 'sub') subRide(dt); else if (G.mode === 'dive') dive(dt);
     endings(dt);
     S.lamp = G.lampFade ? Math.max(0, S.lamp - dt / G.lampFade) : lerp(S.lamp, G.lampOn && !G.lampDead ? 1 : 0, 1 - Math.exp(-dt * 9));
-    dir.update(dt, { progress: S.progress, arrived: G.arrived, near, look: looking, get held() { return G.held; }, get pinged() { return G.pinged; }, get use() { return G.use; }, set use(v) { G.use = v; } });
+    dir.update(dt, { progress: S.progress, arrived: G.arrived, near, look: looking, force: G.passed, get held() { return G.held; }, get pinged() { return G.pinged; }, get use() { return G.use; }, set use(v) { G.use = v; } });
     afterDirector(); updateChoice(dt); hud(dt); G.pinged = false; G.use = false;
   }
   S.velocity.copy(vel); vis.update(dt, S);
@@ -283,16 +286,24 @@ function dive(dt) {
   if (u > (G.bestU ?? 0) + .002 || G.arrived || dir.busy) { G.bestU = Math.max(G.bestU ?? 0, u); G.lostT = 0; } else if ((G.lostT = (G.lostT || 0) + dt) > 30) { G.lostT = -30; hint('lost', true); }
   S.progress = span > 1e-4 ? clamp((u - G.u0) / span, 0, 1) : 1; const a = G.idx > 1 ? cpOf(order[G.idx - 1]) : b; S.depth = vis.depthAt ? vis.depthAt(pos.z) : lerp(a.depth, b.depth, S.progress);
   if (vis.zoneAt) { const z = vis.zoneAt(pos.z); if (z !== G.look) { G.look = z; vis.setZone(z); } }
-  if (!G.arrived && pos.distanceTo(b.position) < (b.radius || 7)) arrive();
+  // A light that was missed or left early must never stop the story. Beyond it, the rest plays while she swims on.
+  const by = b.position.z - pos.z, gate = G.idx < order.indexOf('room');
+  const last = b.id === 'floor'; G.idle = last && !dir.busy ? (G.idle || 0) + dt : 0;
+  if (!G.arrived && (pos.distanceTo(b.position) < (last ? 16 : 8) || (gate || last) && by > 1 || G.idle > 40)) arrive(gate && by > 12); // on the open Floor, seeing him is enough, and so is waiting
+  if (gate && by > 12) G.passed = true;
+  if (G.passed) { const n = cpOf(order[G.idx + 1]); if (n.position.z - pos.z > 12 && G.idx + 1 < order.indexOf('room') && !dir.talking) { dir.stop(); vis.cue('beacon_on', { id: b.id, instant: true }); useBeacon(); state(G.idx); } }
   scares(dt);
 }
 function afterDirector() {
   const id = order[G.idx]; let text = '';
   if (G.mode === 'sub' && !askNow?.answer) hands();
-  if (G.mode === 'dive' && G.arrived && !dir.busy && !askNow && G.idx < order.length - 1) {
-    const left = dir.reqLeft().filter(a => a.b.trigger.type !== 'progress'), ok = !left.length, d = near('beacon_' + id);
-    const own = scOf(id)?.beats.some(b => b.trigger.type === 'interact' && b.trigger.target === 'beacon_' + id); // the script gave this beacon its own scene
-    if (ok && (own || id === 'room')) useBeacon(); else if (ok && d < 5) { text = scOf(id)?.beaconPrompt || 'Touch the beacon'; if (G.use) { useBeacon(); text = ''; } }
+  if (G.mode === 'dive' && G.arrived && G.idx < order.length - 1) {
+    const done = !dir.reqLeft().filter(a => a.b.trigger.type !== 'progress').length, d = near('beacon_' + id);
+    const own = dir.active.find(a => a.b.trigger.type === 'interact' && a.b.trigger.target === 'beacon_' + id), lit = G.passed || own && !['wait', 'ask'].includes(own.state); // the script gave this beacon its own scene
+    if (done && !dir.busy && !askNow && (own || G.passed || id === 'room')) useBeacon();
+    else if (!lit && !askNow && id !== 'room' && d < 5) { // the light answers at once, whatever is still being said
+      text = scOf(id)?.beaconPrompt || 'Touch the light'; if (G.use) { G.use = false; text = ''; if (done && !dir.busy) useBeacon(); else { G.passed = true; cue('beacon_on', { id }); } }
+    }
   }
   hum(); if (askNow) text = askNow.text; if (G.choice) text = ''; const f = !text && fishNear(); if (f) prompt(f.text, 'fish'); else if (!text && G.hand) prompt(G.hand); else prompt(text);
   G.inspect = false;
@@ -411,6 +422,7 @@ function diveLog() { const id = questNow(), before = G.mode === 'end' ? 'floor' 
 const goalAt = new THREE.Vector3();
 function goal() { // where the marker points, and how far there is to go
   if (G.mode !== 'dive' || G.choice) return null; const L = vis.path.curve.getLength();
+  if (G.passed) { const n = cpOf(order[G.idx + 1]), u = nearestU(pos, G.u1, n.u); vis.path.curve.getPointAt(Math.min(n.u, u + 13 / L), goalAt); return (n.u - u) * L; }
   if (G.arrived) { const t = dir.goal(), p = (t && anchorPos(t, goalAt)) || anchorPos('beacon_' + order[G.idx], goalAt) || anchorPos('floor_danny', goalAt); return p ? p.distanceTo(pos) : null; }
   vis.path.curve.getPointAt(Math.min(G.u1, G.u + 13 / L), goalAt); return (G.u1 - G.u) * L;
 }
@@ -523,7 +535,7 @@ const PAUSE = () => ({ title: 'Paused', log: diveLog(), small: true, over: true,
   { id: 'm-resume', label: 'Go on', depth: S.depth, run: () => pause(false) }, { id: 'm-settings', label: 'Settings', depth: S.depth, run: () => menu.show(SETTINGS(), true) },
   { id: 'm-quit', label: 'Leave the dive', note: 'You can go on from your last light.', depth: 12, run: toMenu }] });
 function begin(i) {
-  dir.stop(); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(i); planGlimpses(i); for (const l of [...[...Object.values(script.fish || {}), ...Object.values(script.finds || {})].flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
+  dir.stop(); ui.choice(null); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(i); planGlimpses(i); for (const l of [...[...Object.values(script.fish || {}), ...Object.values(script.finds || {})].flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
   for (const n of ['sea_alive', 'ships_storm', 'whales', 'sub_motor']) audio.bed(n, 0, 2); if (i <= 0) enterSub(); else enterDive(i);
 }
 function apply(k, tell) {
@@ -559,7 +571,7 @@ addEventListener('pointerdown', wake); addEventListener('keydown', wake);
     menu = createMenu({ opt, save: () => store.set('opt', opt), onChange: apply, reduced: !opt.mot, sound: n => { if (audio.ctx.state === 'running') audio.play(n === 'move' ? 'visor_tick' : 'radio_switch', { gain: n === 'move' ? .35 : .7 }); } });
     apply(); addEventListener('resize', size); vis.setZone('sub'); S.zone = 'sub'; S.yaw = .36;
     say('Warming up the lamp'); await new Promise(r => setTimeout(r, 30)); G.mode = 'menu'; step(.016); vis.render();
-    $('load').hidden = true; toMenu(); window.game = { script, pos, menu, opt, apply, toMenu, S, G, pos, vel, vis, audio, dir, step, begin, ending, section, enterDive, keys, camera, order, press, renderer };
+    $('load').hidden = true; toMenu(); window.game = { script, pos, menu, opt, apply, toMenu, S, G, pos, vel, vis, audio, dir, step, begin, ending, section, enterDive, keys, camera, order, press, renderer, goal, goalAt };
     if (!window.TEST) requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
   } catch (e) { console.error(e); $('load').hidden = false; say('The dive could not start: ' + (e?.message || e) + '. This game needs WebGL2. Try a current version of Chrome, Edge, Firefox or Safari.'); }
 })();

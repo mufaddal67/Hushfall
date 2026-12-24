@@ -3550,7 +3550,7 @@
      "trigger": {
       "type": "after",
       "beat": "floor_cold",
-      "delay": 18.0
+      "delay": 8
      },
      "optional": false,
      "lines": [

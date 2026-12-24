@@ -421,7 +421,7 @@ const SCARES = { most: [3, 4], first: [30, 80], apart: [80, 140] }, between = ([
 const FRIGHTS = () => [...new Set([...(script.scares || []).map(x => x.id), ...(vis.frights || [])])];
 function planScares() { G.dread = { t: 0, next: between(SCARES.first), most: SCARES.most[Math.random() * SCARES.most.length | 0], gap: 1 + Math.random() * 5, bag: [], last: '', soft: false, calm: 0, pre: 0, said: {}, n: 0, hunts: 0 }; G.hunt = null; }
 function scares(dt) {
-  const D = G.dread; if (!D || !vis.glimpse) return; if (!opt.scares) { dir.wait(false); D.pre = D.dark = 0; G.torchCut = false; return; }
+  const D = G.dread; if (!D || !vis.glimpse) return; if (!opt.scares) { if (G.hunt) endHunt(false); dir.wait(false); D.pre = D.dark = 0; G.torchCut = false; return; }
   if (D.dark > 0) { const was = D.dark; D.dark -= dt; if (was > .6 && D.dark <= .6) audio.play(firstOf('torch_back', 'lamp_on')); if (D.dark < .24) G.torchCut = false; if (D.dark <= 0) { S.lamp = 1; strike(D); } return; }
   if (D.pre > 0) { if ((D.pre -= dt) <= 0) strike(D); return; }
   if (G.hunt) { hunt(dt, D); return; }

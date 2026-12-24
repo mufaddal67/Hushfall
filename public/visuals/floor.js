@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Kit, box, cyl, sph, tor, cap, lathe, tube, V, glow, displace } from './kit.js';
 import { surf } from './surface.js';
 import { rng, noise3, lerp, damp, smooth } from './noise.js';
-import { PLAIN_Y } from './layout.js';
+import { PLAIN_Y, groundAt } from './layout.js';
 import { instance, place, byZ } from './props.js';
 
 const PI = Math.PI, Y = PLAIN_Y, C = V(0, Y, -576.5);
@@ -81,7 +81,7 @@ export function floor(tex) {
     vec2 ty = uYou.xz - base.xz; float dy = length( ty ), re = min( max( dy - 1.35 - own * .7, 0. ), 3.4 ) * uClose; w.xz += ty / max( dy, .1 ) * re * pow( h, 1.6 ); w.y -= re * k * ( .35 + .3 * own );
     transformed += transpose( mat3( instanceMatrix ) ) * w / sc; }` });
   const clear = [...Object.values(THINGS).map(([x, z, q]) => [x, z, (q || 2.2) + 0.5]), [9.5, -521, 2], [6.8, -556, 1.6], [0, -571.5, 3.1], [0, -576.5, 2.6]], mats = []; let guard = 0;
-  while (mats.length < 1250 && guard++ < 30000) { const u = Math.pow(r(), 1.5), a = r() * PI * 2, t = r(), cz = lerp(-508, -578, t), R = 2.4 + u * 22, x = Math.cos(a) * R, z = cz + Math.sin(a) * R * 0.8; if (z > -503 || (Math.abs(x) < 2.3 + noise3(z * 0.2, 1, 2) * 0.6 && z > -580)) continue; if (noise3(x * 0.16, 4, z * 0.16) < -0.12 + u * 0.1) continue; if (clear.some(([X, Z, q]) => Math.hypot(x - X, z - Z) < q)) continue; mats.push(place(x, Y, z, r() * 6.28, lerp(0.42, 0.98, Math.pow(r(), 1.4)))); }
+  while (mats.length < 1250 && guard++ < 30000) { const u = Math.pow(r(), 1.5), a = r() * PI * 2, t = r(), cz = lerp(-508, -578, t), R = 2.4 + u * 22, x = Math.cos(a) * R, z = cz + Math.sin(a) * R * 0.8; if (z > -503 || (Math.abs(x) < 2.3 + noise3(z * 0.2, 1, 2) * 0.6 && z > -580)) continue; if (noise3(x * 0.16, 4, z * 0.16) < -0.12 + u * 0.1) continue; if (clear.some(([X, Z, q]) => Math.hypot(x - X, z - Z) < q)) continue; mats.push(place(x, groundAt(x, z), z, r() * 6.28, lerp(0.42, 0.98, Math.pow(r(), 1.4)))); }
   for (const q of byZ(mats, 14)) { const a = instance(armKit(skin), q, 'arms', false, true); a.children.forEach((c) => { c.boundingSphere.radius += 4; }); g.add(a); }
 
   const at = (x, y, z) => V(x, Y + y, z), st = { solids, lights, arms: mats.length, leanTo: 0, leanFor: 0, riseTo: 0, closeTo: 0, swing: 0, press: 0, pressTo: 0, at: { floor_bell: at(2.9, 1.15, -508), floor_helmet: at(-2.5, 0.9, -523), floor_piano: at(2.8, 0.75, -538.8), floor_plane: nose, floor_danny: at(0, 0.75, -576.5) } };

@@ -294,7 +294,7 @@ function afterDirector() {
     const own = scOf(id)?.beats.some(b => b.trigger.type === 'interact' && b.trigger.target === 'beacon_' + id); // the script gave this beacon its own scene
     if (ok && (own || id === 'room')) useBeacon(); else if (ok && d < 5) { text = scOf(id)?.beaconPrompt || 'Touch the beacon'; if (G.use) { useBeacon(); text = ''; } }
   }
-  if (askNow) text = askNow.text; if (G.choice) text = ''; const f = !text && fishNear(); if (f) prompt(`look at the ${f.name.toLowerCase()}`, 'fish'); else if (!text && G.hand) prompt(G.hand); else prompt(text);
+  hum(); if (askNow) text = askNow.text; if (G.choice) text = ''; const f = !text && fishNear(); if (f) prompt(f.text, 'fish'); else if (!text && G.hand) prompt(G.hand); else prompt(text);
   G.inspect = false;
   if (G.mode === 'end' && !dir.reqLeft().length && !dir.busy) credits();
 }
@@ -306,12 +306,25 @@ function hands() { // the cabin's controls work whenever you reach them, even wh
   if (!best) return; const b = scOf('sub').beats.find(b => b.trigger.target === best); G.hand = b?.trigger.prompt || HAND[best] || 'Use';
   if (G.use) { G.use = false; vis.cue('sub_use', { id: best }); if (best === 'sub_radio') { G.radio = !G.radio; audio.bed('whales', G.radio ? 1.4 : 0, 1.2); } audio.play(firstOf('switch_big', 'radio_switch')); dir.touch(best); }
 }
-function fishNear() {
-  G.hand = G.mode === 'sub' ? G.hand : ''; if (G.mode !== 'dive' || dir.busy || G.choice || !vis.fish || !script.fish) return null; let best = null, bd = 4.2, bi = 0;
-  vis.fish.forEach((f, i) => { if (!f.visible) return; tmp.copy(f.position).sub(camera.position); const d = tmp.length(), k = script.fish[f.kind]; if (d < bd && k && (G.fishSaid[f.kind] || 0) < k.lines.length && tmp.normalize().dot(fwd) > .86) { best = f; bd = d; bi = i; } });
-  if (!best) return null; const k = script.fish[best.kind];
-  if (G.inspect) { const n = G.fishSaid[best.kind] || 0; G.fishSaid[best.kind] = n + 1; vis.cue('fish_touch', { index: bi }); audio.play('fish_flick_' + (1 + (Math.random() * 3 | 0)), { pos: best.position.clone(), gain: .8 }); dir.say(k.lines[n], 'fish_' + best.kind); return null; }
-  return k;
+const HUM = 'find_ringstone_hum';
+function hum(stop) { // the holed stone is heard before it is seen; a hand on it ends the sound for good
+  let v = 0, i = stop || G.mode !== 'dive' ? -1 : vis.finds?.findIndex(f => f.kind === 'ringstone' && f.visible) ?? -1;
+  if (i >= 0 && !G.fishSaid['find_ringstone' + i]) v = Math.round(clamp(1 - (vis.finds[i].position.distanceTo(camera.position) - 2) / 14, 0, 1) ** 2 * 20) / 20;
+  if (v !== (hum.was || 0)) { hum.was = v; audio.bed(HUM, v, stop ? .012 : .6); }
+}
+function fishNear() { // the animal or sea bed find nearest the middle of the view, and what a click on it does
+  G.hand = G.mode === 'sub' ? G.hand : ''; if (G.mode !== 'dive' || dir.busy || G.choice) return null; let best = null, top = .86;
+  if (G.findSay) { const f = G.findSay, late = S.t - f.t; if (late >= 0 || late < -1.1) { G.findSay = null; if (late >= 0 && late < 2) { dir.say(f.lines, f.key); return null; } } }
+  const said = k => G.fishSaid[k] || 0, look = (o, i, fish) => {
+    if (!o.visible) return; tmp.copy(o.position).sub(camera.position); const d = tmp.length(); if (d > (o.range ?? (fish ? 4.2 : 4))) return; const dot = tmp.normalize().dot(fwd) - d * .004; if (dot < top) return;
+    const k = (fish ? script.fish : script.finds)?.[o.kind], key = (fish ? 'fish_' : 'find_') + o.kind, lines = k?.lines?.[said(key)]; if (fish ? !lines : o.once && G.fishSaid[key + i]) return;
+    top = dot; best = { o, i, fish, key, lines: fish || lines?.every(l => audio.has(l.id)) ? lines : null, text: fish ? 'look at the ' + k.name.toLowerCase() : (o.verb || 'look at') + ' ' + o.name };
+  };
+  vis.fish?.forEach((f, i) => look(f, i, true)); vis.finds?.forEach((f, i) => look(f, i, false)); if (!best) return null;
+  if (!G.inspect || S.t < (G.touchT || 0)) return best;
+  G.touchT = S.t + .8; const at = best.o.position.clone(); if (best.lines || best.fish) G.fishSaid[best.key] = said(best.key) + 1; if (!best.fish) { G.fishSaid[best.key + best.i] = 1; if (best.o.kind === 'ringstone') hum(true); }
+  vis.cue(best.fish ? 'fish_touch' : 'find_touch', { index: best.i }); audio.play(best.fish ? 'fish_flick_' + (1 + (Math.random() * 3 | 0)) : best.key, { pos: at, gain: .8 });
+  if (best.fish) dir.say(best.lines, best.key); else if (best.lines) { G.findSay = { t: S.t + 1, lines: best.lines, key: best.key }; G.touchT = S.t + 1.3; } return null; // a find answers her hand first, then she speaks
 }
 
 // The sea and her own body drop away just before a fright, and creep back after it.
@@ -426,7 +439,7 @@ function endings(dt) {
   if (i !== a.i) { a.i = i; const id = stops[i]; S.zone = id; S.snow = 1; G.depthTo = cpOf(id).depth; G.lampOn = true; G.ambTarget = Math.min(58, 10 + i * 9); }
   S.depth = lerp(S.depth, G.depthTo, 1 - Math.exp(-dt * .9));
 }
-const RESET = () => ({ lampDead: false, noBreath: false, noSteps: false, noHeart: false, ending: null, stressTo: .15, leaving: false, noMove: false, sit: false, sitT: 0, lampFade: 0, endSub: false, rise: null, auto: null, lift: null, linkDead: false, unhush: 0, hushed: false, hand: '', shaken: 0, rattle: 0, rattled: {}, fishSaid: {}, questText: '', crouch: 0, sinceScare: 99 });
+const RESET = () => ({ lampDead: false, noBreath: false, noSteps: false, noHeart: false, ending: null, stressTo: .15, leaving: false, noMove: false, sit: false, sitT: 0, lampFade: 0, endSub: false, rise: null, auto: null, lift: null, linkDead: false, unhush: 0, hushed: false, hand: '', shaken: 0, rattle: 0, rattled: {}, fishSaid: {}, findSay: null, touchT: 0, questText: '', crouch: 0, sinceScare: 99 });
 const menuP = { t: 0, mx: 0, my: 0, d: 12, was: -1 };
 addEventListener('pointermove', e => { menuP.mx = e.clientX / innerWidth - .5; menuP.my = e.clientY / innerHeight - .5; });
 function menuCam(dt) { // sitting in the Plover, looking past the menu at the window
@@ -490,6 +503,7 @@ function pause(on) { if (G.mode === 'menu' || G.mode === 'credits' || G.paused =
 document.addEventListener('visibilitychange', () => { if (document.hidden && ['sub', 'dive', 'end'].includes(G.mode)) pause(true); });
 // ---------- menus
 function toMenu() {
+  hum(true);
   dir?.stop(); G.mode = 'menu'; G.paused = false; G.choice = null; $('choice').classList.remove('on'); document.body.dataset.screen = 'menu'; if (audio.ctx.state === 'suspended' && G.woken) audio.ctx.resume(); audio.allBeds(0, 1); hush(false); prompt('');
   Object.assign(G, RESET()); vis.cue('reset'); vis.setZone('sub'); S.zone = 'sub'; S.snow = 1; S.ping = null; S.holding = false; menuP.was = -1; menuP.d = 12; vel.set(0, 0, 0); S.yaw = .36; S.pitch = 0;
   fade(1, 0); fade(0, 2.5); $('hud').classList.remove('on'); for (const x of ['held', 'lungs', 'compass', 'quest']) $(x).classList.remove('on'); $('dot').classList.remove('on'); $('hint').classList.remove('on'); menu.show(MAIN()); document.exitPointerLock?.();
@@ -509,7 +523,7 @@ const PAUSE = () => ({ title: 'Paused', log: diveLog(), small: true, over: true,
   { id: 'm-resume', label: 'Go on', depth: S.depth, run: () => pause(false) }, { id: 'm-settings', label: 'Settings', depth: S.depth, run: () => menu.show(SETTINGS(), true) },
   { id: 'm-quit', label: 'Leave the dive', note: 'You can go on from your last light.', depth: 12, run: toMenu }] });
 function begin(i) {
-  dir.stop(); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(i); planGlimpses(i); for (const l of [...Object.values(script.fish || {}).flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
+  dir.stop(); menu.hide(); G.woken = true; audio.ctx.resume(); document.body.dataset.screen = 'play'; lock(); Object.assign(G, RESET(), { stressTo: .15 + Math.max(0, i - 3) * .06 }); hush(false); G.holdOn = false; planScares(i); planGlimpses(i); for (const l of [...[...Object.values(script.fish || {}), ...Object.values(script.finds || {})].flatMap(k => k.lines.flat()), ...[...(script.scares || []), ...(script.glimpses || []), ...(script.shaken || [])].flatMap(x => x.lines || [])]) audio.load(l.id); $('lids').classList.remove('shut'); G.blinkT = null; vis.glimpse?.hide(); $('quest').classList.remove('on'); last = performance.now();
   for (const n of ['sea_alive', 'ships_storm', 'whales', 'sub_motor']) audio.bed(n, 0, 2); if (i <= 0) enterSub(); else enterDive(i);
 }
 function apply(k, tell) {

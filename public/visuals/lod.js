@@ -70,7 +70,7 @@ export class Models {
     const set = this.sets[L.mesh]; this.live.forEach((m, i) => { m.geometry = set[i]; });
     if (L.lite && !this.lite) { this.lite = []; for (const r of this.roots) r.traverse((o) => { if (o.userData.kit) this.lite.push(addLite(o, this.tex)); }); for (const l of this.lite) if (l.made.length) l.group.add(...l.made); }
     if (this.lite) for (const l of this.lite) { for (const o of l.made) o.visible = L.lite; for (const o of l.hide) o.visible = !L.lite; }
-    for (const m of this.live) if (m.isInstancedMesh) { const thin = m.parent.userData.thin; m.count = thin ? Math.ceil(m.userData.full * L.crowd) : m.userData.full; m.castShadow = m.userData.casts && !(L.mesh === 'low' && /skeletons|columns|fans|chandeliers/.test(m.parent.name)); }
+    for (const m of this.live) if (m.isInstancedMesh) { const thin = m.parent.userData.thin; const share = typeof thin === 'number' ? (L.detail < 1 ? thin : 1) : thin ? L.crowd : 1; m.count = Math.ceil(m.userData.full * share); m.castShadow = m.userData.casts && !(L.mesh === 'low' && /skeletons|columns|fans|chandeliers|pillows|crystals|ledges/.test(m.parent.name)); }
     if (this.lite) for (const l of this.lite) for (const o of l.made) if (o.userData.source) o.count = o.userData.source.count;
     for (const m of this.live) if (m.material.userData.u) tuneSurface(m.material, L);
   }

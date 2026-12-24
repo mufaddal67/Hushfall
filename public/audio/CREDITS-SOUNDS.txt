@@ -1,6 +1,6 @@
 # Sound credits
 
-The jump scares and Nell's scream, gasps and shaken breathing are built from sounds in [earshot](https://github.com/Leonxlnx/earshot) by Leon Lin (MIT, licence below). Every other ambience and effect was synthesised for this game.
+The jump scares and Nell's scream, gasps and shaken breathing, and most sea bed finds, are built from sounds in [earshot](https://github.com/Leonxlnx/earshot) by Leon Lin (MIT, licence below). Every other ambience and effect was synthesised for this game.
 
 The game should show or ship this line: "Some sounds from earshot by Leon Lin (MIT)", with this file.
 
@@ -56,6 +56,23 @@ The game should show or ship this line: "Some sounds from earshot by Leon Lin (M
 - "Punch #6" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/punch-6-s2461.html>: punch/body
 - "Fist Punch or kick" by rcroller (CC0 1.0), <https://freesound.org/people/rcroller/sounds/424144/>: punch/body
 - "Face Punch, Body Impact, 4x" by Kinoton (CC0 1.0), <https://freesound.org/people/Kinoton/sounds/503277/>: punch/body
+
+For the sea bed finds:
+
+- "Apartment door, closing #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/apartment-door-closing-3-s2423.html>: drop/sack
+- "Apartment door, closing #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/apartment-door-closing-4-s2424.html>: drop/sack
+- "rpg-audio/dropLeather" by Kenney (kenney.nl) (CC0 1.0), <https://kenney.nl/assets/rpg-audio>: drop/sack
+- "Bag Drop Soft Surface 2" by BenjaminNelan (CC0 1.0), <https://freesound.org/people/BenjaminNelan/sounds/584441>: drop/sack
+- "Canvas bag on floor" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/canvas-bag-on-floor-s0576.html>: drop/sack
+- "Water Blop #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/water-blop-1-s3427.html>: water/plop
+- "Water Blop #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/water-blop-2-s3428.html>: water/plop
+- "Water Blop #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/water-blop-3-s3429.html>: water/plop
+- "Blow hard #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/blow-hard-1-s1602.html>: blow/puff
+- "Glass Tap 2" by CJspellsfish (CC0 1.0), <https://freesound.org/people/CJspellsfish/sounds/668383>: glass/tap
+- "Cracking ice #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/cracking-ice-2-s2206.html>: ice/crack
+- "Cracking ice #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/cracking-ice-3-s2207.html>: ice/crack
+- "egg crack1.wav" by Reitanna (CC0 1.0), <https://freesound.org/people/Reitanna/sounds/244723/>: egg/crack
+- "egg crack20.wav" by Reitanna (CC0 1.0), <https://freesound.org/people/Reitanna/sounds/244743/>: egg/crack
 
 ## earshot licence
 

@@ -17,6 +17,7 @@ import * as Props from './props.js';
 import { floor as buildFloor, THINGS } from './floor.js';
 import { life as buildLife } from './life.js';
 import { drawings as buildDrawings } from './drawings.js';
+import { seabed as buildSeabed } from './seabed.js';
 import { quiet as buildQuiet } from './quiet.js';
 import { clamp, lerp, smooth, damp } from './noise.js';
 
@@ -40,12 +41,12 @@ const LOOK = {
 /** Models every object in the world at one level of detail. */
 function modelWorld(tex, detail) {
   setDetail(Math.max(detail, 0.62)); const cockpit = buildCockpit(tex); // seen close, and alone on screen
-  setDetail(detail); const w = { plover: buildPlover(tex), cockpit, beacons: Props.beacons(tex), garden: Props.garden(tex), choir: Props.choir(tex), whales: Props.whaleFall(tex), rovers: Props.rovers(tex), stair: Props.stair(tex), room: Props.room(tex), line: Props.guideLine(tex), way: Props.wayside(tex), pryce: buildDiver(tex), rim: buildHelmetRim(tex), floor: buildFloor(tex), life: buildLife(tex), pics: buildDrawings(tex), quiet: buildQuiet(tex) }; w.danny = w.pryce.clone();
+  setDetail(detail); const w = { plover: buildPlover(tex), cockpit, beacons: Props.beacons(tex), garden: Props.garden(tex), choir: Props.choir(tex), whales: Props.whaleFall(tex), rovers: Props.rovers(tex), stair: Props.stair(tex), room: Props.room(tex), line: Props.guideLine(tex), way: Props.wayside(tex), pryce: buildDiver(tex), rim: buildHelmetRim(tex), floor: buildFloor(tex), life: buildLife(tex), pics: buildDrawings(tex), quiet: buildQuiet(tex) }; w.danny = w.pryce.clone(); w.bed = buildSeabed(tex, [...w.way.userData.solids, ...w.pics.userData.solids]);
   // The stone Pryce sits on.
   const k = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, detail < 0.5 ? 1 : 2), w.stair.children[0].children[0].material), p = k.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const n = 1 + 0.12 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 7); p.setXYZ(i, p.getX(i) * n * 1.05, p.getY(i) * 0.62, p.getZ(i) * n); } k.geometry.computeVertexNormals(); k.geometry.deleteAttribute('uv'); k.castShadow = k.receiveShadow = true; const seat = new THREE.Group(); seat.userData.kit = true; seat.position.set(0, 0.19, 0.08); seat.add(k); w.pryce.add(seat);
   setDetail(1); return w;
 }
-const rootsOf = (w) => [w.plover, w.cockpit, ...Object.values(w.beacons), w.garden, w.choir, w.whales, w.rovers, w.stair, w.room, w.line, w.way, w.pryce, w.rim, w.floor, w.danny, w.life, w.pics, w.quiet];
+const rootsOf = (w) => [w.plover, w.cockpit, ...Object.values(w.beacons), w.garden, w.choir, w.whales, w.rovers, w.stair, w.room, w.line, w.way, w.pryce, w.rim, w.floor, w.danny, w.life, w.pics, w.quiet, w.bed];
 const modelArms = (tex, detail) => { setDetail(detail); const a = new Arms(tex); setDetail(1); return a; };
 
 export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
@@ -63,11 +64,11 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   const points = [0, 1, 2, 3, 4, 5, 6, 7].map(() => { const p = new THREE.PointLight(0xffffff, 0, 16, 2); scene.add(p); return p; });
 
   // Objects
-  const W0 = modelWorld(tex, L.detail), { plover, cockpit, beacons, garden, choir, whales, rovers, stair, room, line, way, pryce, rim, floor: deep, danny, life, pics, quiet } = W0; plover.position.set(0, groundAt(0, 10) + 0.02, 11.5); plover.rotation.y = 0; world.add(plover);
+  const W0 = modelWorld(tex, L.detail), { plover, cockpit, beacons, garden, choir, whales, rovers, stair, room, line, way, pryce, rim, floor: deep, danny, life, pics, quiet, bed } = W0; plover.position.set(0, groundAt(0, 10) + 0.02, 11.5); plover.rotation.y = 0; world.add(plover);
   cockpit.position.copy(SEAT); scene.add(cockpit); const cabinLights = cockpit.userData.lights; cabinLights.forEach((l) => cockpit.remove(l));
   Object.values(beacons).forEach((b) => world.add(b));
   world.add(garden, choir, whales, rovers, stair, room, line, way);
-  { const x = 5.4, z = -381; pryce.position.set(x, Props.ground(x, z) - 0.02, z); pryce.rotation.y = 0.12; } world.add(pryce); danny.position.set(THINGS.danny[0], PLAIN_Y - 0.4, THINGS.danny[1]); danny.rotation.set(-0.1, PI, 0.09, 'YXZ'); world.add(deep, danny, life, pics); scene.add(quiet); const Q = quiet.userData;
+  { const x = 5.4, z = -381; pryce.position.set(x, Props.ground(x, z) - 0.02, z); pryce.rotation.y = 0.12; } world.add(pryce); danny.position.set(THINGS.danny[0], PLAIN_Y - 0.4, THINGS.danny[1]); danny.rotation.set(-0.1, PI, 0.09, 'YXZ'); world.add(deep, danny, life, pics, bed, bed.userData.puffs); scene.add(quiet); const Q = quiet.userData;
   const choirAmber = choir.userData.amber.color.clone(), arms = modelArms(tex, L.arms), rig = new THREE.Group(); rig.name = 'rig'; camera.add(rig); rig.add(arms.root); rim.position.z = -0.125; rig.add(rim);
   const models = new Models(rootsOf(W0), L.mesh, (l) => rootsOf(modelWorld(tex, l.detail)), tex), hands = new Rig(arms.root, L.mesh, (l) => modelArms(tex, l.arms).root, tex);
   let extras = null, snow = makeSnow(L.snow, vu, L.box); scene.add(snow); const halos = makeHalos(vu, GLOWS); scene.add(halos);
@@ -81,7 +82,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   const checkpoints = ZONES.slice(1).map((z) => { const cz = z.id === 'room' ? -474.1 : z.at[2] + 3.6, x = lerp(at('x', cz), z.at[0], 0.3), u = clamp(uOfZ(cz)); return { id: z.id, u, position: V(x, swimY(x, cz), cz), yaw: z.id === 'room' ? 0 : Math.atan2(-(z.at[0] - x), -(z.at[2] - cz)), depth: z.depth }; });
 
   // Things too solid to swim through, as upright cylinders.
-  const solids = [...way.userData.solids, ...deep.userData.solids, ...pics.userData.solids], solid = (p, r, h) => solids.push({ x: p.x, z: p.z, r, y0: p.y - 9, y1: p.y + h });
+  const solids = [...way.userData.solids, ...deep.userData.solids, ...pics.userData.solids, ...bed.userData.solids], solid = (p, r, h) => solids.push({ x: p.x, z: p.z, r, y0: p.y - 9, y1: p.y + h });
   for (const l of rovers.userData.lamps) for (const o of [0.4, 1.1, 1.9]) solid(V(l.pos.x, l.pos.y, l.pos.z + o), 0.85, 0.9);
   for (const l of choir.userData.lamps) solid(V(l.x, l.y, l.z - 0.2), 0.28, 9); solid(choir.userData.console, 0.62, 0.2); solid(pryce.position, 0.5, 1.5); solid(danny.position, 0.5, 1.5); for (const id in beacons) solid(beacons[id].position, 0.12, 1.1);
   // Anchors
@@ -118,6 +119,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   function cullProps(sub) {
     world.visible = !sub; cockpit.visible = sub; const z = camera.position.z; plover.visible = z > -45; garden.visible = z > -135 && z < -38; choir.visible = z > -205 && z < -112; whales.visible = z > -365 && z < -235; rovers.visible = z > -415 && z < -328; pryce.visible = rovers.visible; stair.visible = z > -475 && z < -362; room.visible = z < -445 && z > -530; for (const c of pics.children) c.visible = within(c, Math.min(26, L.cut)); deep.visible = danny.visible = z < -486; if (deep.visible) for (const c of deep.children) c.visible = within(c, Math.min(60, L.cut)); line.visible = z > -175; way.visible = z < -5 && z > -430; for (const c of way.children) c.visible = within(c, Math.min(50, L.cut));
     if (L.cut < 60) for (const g of [garden, whales, stair, line]) if (g.visible) for (const c of g.children) if (c.name !== 'fish') c.visible = within(c, L.cut); for (const id in beacons) beacons[id].visible = Math.abs(P[id].at[2] - z) < 70;
+    bed.visible = z > -475; if (bed.visible) for (const c of bed.children) c.visible = within(c, /chimneys|rocks/.test(c.name) ? Math.min(50, L.cut * 0.7) : /^(nodule|split_nodule|worm_track|holes|skin)$/.test(c.name) ? 15 : Math.min(32, L.cut * 0.5));
     if (extras?.visible) for (const c of extras.children) c.visible = c.userData.show(z) && (c.isPoints || within(c, c.userData.far));
     if (terrain) for (const c of terrain.children) if (c.name !== 'plain') { const b = c.geometry.boundingSphere; c.visible = b.center.distanceTo(camera.position) - b.radius < L.cut; } else c.visible = z < -455;
   }
@@ -170,7 +172,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   const cues = {
     reset() {
       Object.assign(S, INIT); S.roverQ = []; for (const id in beacons) { const b = beacons[id].userData; b.level = b.target = 0.42; b.pulse = 0; }
-      Object.assign(garden.userData, { still: 0, target: 0, leaver: 0 }); choir.userData.level = 1; choir.userData.amber.color.copy(choirAmber); for (const l of rovers.userData.lamps) l.level = l.target = 1; room.userData.reset(); deep.userData.reset(); life.userData.reset(); Q.settle(); Q.reset(); arms.act = null; lastPing = null; cockpit.userData.cabin.reset();
+      Object.assign(garden.userData, { still: 0, target: 0, leaver: 0 }); choir.userData.level = 1; choir.userData.amber.color.copy(choirAmber); for (const l of rovers.userData.lamps) l.level = l.target = 1; room.userData.reset(); deep.userData.reset(); life.userData.reset(); bed.userData.reset(); Q.settle(); Q.reset(); arms.act = null; lastPing = null; cockpit.userData.cabin.reset();
     },
     /** Set the world up as it stands when a saved game continues at checkpoint p.id. */
     restore(p) {
@@ -186,7 +188,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     snow_set(p) { S.snowSet = p.value ?? 1; }, rover_lights_out() { S.roverQ = [0.0, 1.3, 2.6].map((d, i) => ({ d, i })); const b = beacons.station.userData; b.target = 1.25; },
     sub_use(p) { cockpit.userData.cabin.use(p.id || p.target); arms.play('touch', 1.5); }, cabin_dim(p) { S.cabinTo = p.value ?? 0.45; }, sub_touchdown() { S.bump = 1; S.touchdown = 0; }, helmet_fill(p) { S.fluidGo = 1 / (p.seconds ?? 7); S.fluid = 0.0001; arms.play('seal', 3); }, hatch_open() { S.fadeRate = 1.2; S.fade = 1; },
     lamp_flicker() { S.flick = 1; }, lamp_out(p) { S.lampFade = p.seconds ?? 9; }, lamp_on() { S.lampFade = 0; S.lampOut = 1; S.amberLamp = 0; },
-    /** A real fright: 'bolt' or 'lurch'. */ scare(p) { Q.settle(); camera.updateMatrixWorld(); Q.fright(p.id, camera, p.id === 'lurch' && rovers.visible && pryce.position.distanceTo(camera.position) < 11 ? pryce : null); S.bump = Math.max(S.bump, 0.55); }, fish_touch(p) { life.userData.touch(p.index ?? -1); }, arms_stir(p) { deep.userData.stir(p.target || p.id); if (p.target) arms.play('touch', 2); }, arms_rise() { deep.userData.riseTo = 1; }, arms_close() { deep.userData.riseTo = deep.userData.closeTo = 1; }, arms_rest() { deep.userData.riseTo = deep.userData.closeTo = deep.userData.leanTo = 0; },
+    /** A real fright: 'bolt' or 'lurch'. */ scare(p) { Q.settle(); camera.updateMatrixWorld(); Q.fright(p.id, camera, p.id === 'lurch' && rovers.visible && pryce.position.distanceTo(camera.position) < 11 ? pryce : null); S.bump = Math.max(S.bump, 0.55); }, fish_touch(p) { life.userData.touch(p.index ?? -1); }, find_touch(p) { bed.userData.touch(p.index ?? -1); arms.play('touch', 1.8); }, arms_stir(p) { deep.userData.stir(p.target || p.id); if (p.target) arms.play('touch', 2); }, arms_rise() { deep.userData.riseTo = 1; }, arms_close() { deep.userData.riseTo = deep.userData.closeTo = 1; }, arms_rest() { deep.userData.riseTo = deep.userData.closeTo = deep.userData.leanTo = 0; },
     headset_on() { arms.play('ear', 2.6); room.userData.headset.visible = false; }, headset_off() { S.sit = 0; arms.play('ear', 2.2); S.voiceTo = 0; S.heaveTo = 0; S.ripTo = 0.25; }, room_collapse() { room.userData.collapse(); S.openTo = 1; },
     ripples_on() { S.voiceTo = 1; S.ripTo = 1; }, voice_level(p) { S.voiceTo = p.value ?? 0; }, floor_breathe() { S.heaveTo = 0.16; S.ripTo = 1.25; }, choir_open() { S.voiceTo = 2; S.heaveTo = 0.24; }, floor_still() { S.heaveTo = 0; S.voiceTo = 0; },
     sit_down() { S.sit = 1; arms.play('ear', 9999); }, black_screen(p) { S.fadeTo = 0; S.fadeRate = p.rate ?? 0.6; }, title_end() { S.fadeTo = 0; S.fadeRate = 0.25; }, fade_in(p) { S.fadeTo = 1; S.fadeRate = p.rate ?? 0.6; }, fade_out(p) { S.fadeTo = 0; S.fadeRate = p.rate ?? 0.6; },
@@ -202,6 +204,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     /** Seen for an instant, then not there. show() every frame while it waits (k 0) and is seen (k to 1). at(id) is a fixed place, or null when the caller may choose. */
     glimpse: { ids: Q.ids, show(id, p, k = 0) { Q.show(id, p, k, camera.position); }, hide() { Q.hide(); }, at(id) { return id === 'window' ? SEAT.clone().add(V(0.12, 0.16, -2.7)) : id === 'mast' || id === 'double' ? (Q.spot?.id === id ? Q.spot : (Q.spot = Object.assign(spotFor(id), { id }))) : null; } },
     /** Live list of animals to ask about: { kind, position, visible }. */ fish: life.userData.fish,
+    /** Sea bed things to touch: { kind, name, verb, position, visible, range }. */ finds: bed.userData.finds,
     groundAt, depthAt: (z) => depthAt(z), zoneAt: (z) => zoneAt(z).id, field,
     collide(p, radius = 0.45) {
       if (S.zone === 'sub') return p; const before = p.y; collideRock(p, radius);
@@ -258,7 +261,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
       else if (rovers.visible) { const l = rovers.userData.lamps, sum = l.reduce((a, q) => a + q.level, 0) / 3; flood.position.copy(l[1].pos).add(tmp.set(0, 0.05, -0.12)); flood.target.position.copy(l[1].pos).add(tmp.set(0, -3.6, -9)); flood.color.setRGB(0.88, 0.96, 1); flood.intensity = 130 * sum; flood.angle = 0.82; } else flood.intensity = 0;
       // Animated objects
       if (S.roverQ.length) { for (const q of S.roverQ) { q.d -= dt; if (q.d <= 0) rovers.userData.lamps[q.i].target = 0; } S.roverQ = S.roverQ.filter((q) => q.d > 0); } for (const id in beacons) beacons[id].userData.update(dt, t);
-      cullProps(sub); if (garden.visible && !sub) garden.userData.update(dt, t); if (choir.visible) choir.userData.update(dt, t); rovers.userData.update(dt); if (room.visible) room.userData.update(dt, t); life.visible = !sub && camera.position.z > -390; if (life.visible) life.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), garden.userData.still, lv, scene.fog.density, Math.min(26, L.cut)); if (deep.visible) deep.userData.update(dt, t, camera.position);
+      cullProps(sub); if (garden.visible && !sub) garden.userData.update(dt, t); if (choir.visible) choir.userData.update(dt, t); rovers.userData.update(dt); if (room.visible) room.userData.update(dt, t); life.visible = !sub && camera.position.z > -390; if (life.visible) life.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), garden.userData.still, lv, scene.fog.density, Math.min(26, L.cut)); if (deep.visible) deep.userData.update(dt, t, camera.position); if (bed.visible && !sub) bed.userData.update(dt, t, camera.position, Math.min(26, L.cut), lamp, lv, scene.fog, H / (2 * Math.tan((camera.fov * Math.PI) / 360))); else { bed.userData.puffs.visible = false; for (const f of bed.userData.finds) f.visible = false; }
       // Silt that listens
       S.heave = damp(S.heave, S.heaveTo, 0.5, dt); S.voice = damp(S.voice, S.voiceTo * (s.voice ?? (0.55 + 0.45 * Math.sin(t * 3.1) * Math.sin(t * 1.3))), 3, dt); S.rip = damp(S.rip, S.ripTo, 0.4, dt); shared.uHeave.value = S.heave; rippleUniforms.uVoice.value = S.voice; rippleUniforms.uRipple.value = S.rip * 0.5; if (S.zone === 'floor') rippleUniforms.uRingB.value.set(camera.position.x, camera.position.z, 16, 1);
       { const p = s.ping; if (p) { lastPing = p; shared.uPing.value.set(p.origin.x, p.origin.y, p.origin.z, p.radius); } shared.uPingK.value = p ? p.strength ?? 1 : 0; }

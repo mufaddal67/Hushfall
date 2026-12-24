@@ -6,7 +6,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 export const NAME = 'Hushfall'; // the only place in the code that holds the game's name; index.html repeats it for the tab
 export const ACTIONS = [
   ['forward', 'Swim forward', 'KeyW'], ['back', 'Swim back', 'KeyS'], ['left', 'Swim left', 'KeyA'], ['right', 'Swim right', 'KeyD'],
-  ['up', 'Rise', 'Space'], ['down', 'Sink, crouch', 'KeyC'], ['use', 'Use, answer', 'KeyE'], ['fish', 'Look at an animal', 'Mouse0'], ['skip', 'Skip a line', 'KeyX'], ['lamp', 'Lamp', 'KeyF'], ['ping', 'Sonar', 'KeyQ'], ['hold', 'Hold your breath', 'ShiftLeft'], ['pause', 'Pause', 'KeyP']
+  ['up', 'Rise', 'Space'], ['down', 'Sink, crouch', 'KeyC'], ['use', 'Use, answer', 'KeyE'], ['fish', 'Look at, touch', 'Mouse0'], ['skip', 'Skip a line', 'KeyX'], ['lamp', 'Lamp', 'KeyF'], ['ping', 'Sonar', 'KeyQ'], ['hold', 'Hold your breath', 'ShiftLeft'], ['pause', 'Pause', 'KeyP']
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map(a => [a[0], a[2]]));
 export const DEFAULTS = {

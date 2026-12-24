@@ -1,5 +1,5 @@
 {
- "title": "NOISE FLOOR",
+ "title": "HUSHFALL",
  "version": 4,
  "fish": {
   "snailfish": {
@@ -165,6 +165,272 @@
       "pause": 0.15,
       "mode": "throat",
       "delivery": "interested, grim"
+     }
+    ]
+   ]
+  }
+ },
+ "finds": {
+  "pillow": {
+   "name": "Pillow lava",
+   "lines": [
+    [
+     {
+      "id": "find_pillow_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "This is pillow lava. It hits the cold water and sets, just like that.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "interested"
+     }
+    ]
+   ]
+  },
+  "holes": {
+   "name": "Row of holes",
+   "lines": [
+    [
+     {
+      "id": "find_holes_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "People have been finding holes like these for years. Nobody's ever worked out what makes them.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "curious"
+     }
+    ],
+    [
+     {
+      "id": "find_holes_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "They're so straight. It's like something walked down here on one leg.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "uneasy"
+     }
+    ]
+   ]
+  },
+  "chimney": {
+   "name": "White chimneys",
+   "lines": [
+    [
+     {
+      "id": "find_chimney_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "Mineral chimneys. Water used to come up through these.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "interested"
+     }
+    ],
+    [
+     {
+      "id": "find_chimney_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "There's nothing coming out now. The whole place has just stopped.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "a little sad"
+     }
+    ]
+   ]
+  },
+  "nodules": {
+   "name": "Metal nodules",
+   "lines": [
+    [
+     {
+      "id": "find_nodules_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "These are lumps of metal. They grow a few millimetres every million years.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "pleased"
+     }
+    ],
+    [
+     {
+      "id": "find_nodules_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "And I just knocked one over. Sorry.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "sheepish"
+     }
+    ]
+   ]
+  },
+  "trail": {
+   "name": "Spiral track",
+   "lines": [
+    [
+     {
+      "id": "find_trail_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "That looks creepy, but it's just a worm. It eats the mud and leaves a spiral behind.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "amused, relieved"
+     }
+    ]
+   ]
+  },
+  "tooth": {
+   "name": "Split nodule",
+   "lines": [
+    [
+     {
+      "id": "find_tooth_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "There's a shark's tooth in the middle. The metal grew around it, over millions of years.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "delighted"
+     }
+    ]
+   ]
+  },
+  "cable": {
+   "name": "Cut cable",
+   "lines": [
+    [
+     {
+      "id": "find_cable_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "That's an undersea cable. Something's cut straight through it.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "puzzled"
+     }
+    ],
+    [
+     {
+      "id": "find_cable_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "It just got tighter. I swear, it just got tighter.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "frightened"
+     }
+    ]
+   ]
+  },
+  "pool": {
+   "name": "Pool under water",
+   "lines": [
+    [
+     {
+      "id": "find_pool_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "It's a lake at the bottom of the sea. The water's so salty, it just sits there.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "amazed"
+     }
+    ],
+    [
+     {
+      "id": "find_pool_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "I didn't touch the middle. So where are those rings coming from?",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "uneasy"
+     }
+    ]
+   ]
+  },
+  "cairn": {
+   "name": "Stacked stones",
+   "lines": [
+    [
+     {
+      "id": "find_cairn_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "Somebody stacked these. Maybe it was Joan.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "hopeful"
+     }
+    ],
+    [
+     {
+      "id": "find_cairn_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "There aren't any footprints, though. Not even hers.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "quiet"
+     }
+    ]
+   ]
+  },
+  "ringstone": {
+   "name": "Stone with a hole",
+   "lines": [
+    [
+     {
+      "id": "find_ringstone_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "It was humming. It stopped as soon as I touched it.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "unsettled"
+     }
+    ],
+    [
+     {
+      "id": "find_ringstone_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "It's like it's waiting for me to say something.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "whisper"
+     }
+    ]
+   ]
+  },
+  "skin": {
+   "name": "Bare rock",
+   "lines": [
+    [
+     {
+      "id": "find_skin_say_1",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "It moved. I don't think that's rock.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "shocked, quiet"
+     }
+    ],
+    [
+     {
+      "id": "find_skin_say_2",
+      "who": "nell",
+      "speaker": "Nell",
+      "text": "No. I'm not touching that again.",
+      "pause": 0.15,
+      "mode": "throat",
+      "delivery": "quick, scared"
      }
     ]
    ]

@@ -6,7 +6,7 @@ import { Kit, setDetail, tube, displace, V } from './kit.js';
 import { surf } from './surface.js';
 import { tuneSurface } from './lod.js';
 import { rng, noise3, ridge3, lerp } from './noise.js';
-import { at, dropAt, PLAIN_Y } from './layout.js';
+import { at, dropAt, groundAt } from './layout.js';
 import { ground, place, byZ } from './props.js';
 import { THINGS, armKit } from './floor.js';
 
@@ -58,7 +58,7 @@ export function buildRich(tex, { garden, deep }, L) {
   }
   // More arms on the Floor, filling the distance.
   const keep = [...Object.values(THINGS).map(([x, z, q]) => [x, z, (q || 2.2) + 0.5]), [9.5, -521, 2], [6.8, -556, 1.6], [0, -574, 5.2]], arms = [];
-  for (let i = 0; i < 9000 && arms.length < 1500; i++) { const a = r() * PI * 2, R = 5 + Math.pow(r(), 0.8) * 33, x = Math.cos(a) * R, z = lerp(-512, -580, r()) + Math.sin(a) * R * 0.7; if (z > -504 || Math.abs(x) < 3.2 || noise3(x * 0.13 + 3, 7, z * 0.13) < -0.05 || keep.some(([X, Z, q]) => Math.hypot(x - X, z - Z) < q)) continue; arms.push(place(x, PLAIN_Y, z, r() * 6.28, lerp(0.4, 1.05, Math.pow(r(), 1.3)))); }
+  for (let i = 0; i < 9000 && arms.length < 1500; i++) { const a = r() * PI * 2, R = 5 + Math.pow(r(), 0.8) * 33, x = Math.cos(a) * R, z = lerp(-512, -580, r()) + Math.sin(a) * R * 0.7; if (z > -504 || Math.abs(x) < 3.2 || noise3(x * 0.13 + 3, 7, z * 0.13) < -0.05 || keep.some(([X, Z, q]) => Math.hypot(x - X, z - Z) < q)) continue; arms.push(place(x, groundAt(x, z), z, r() * 6.28, lerp(0.4, 1.05, Math.pow(r(), 1.3)))); }
   setDetail(0.7); const armM = src(deep, 'arms')[0].material; put(armKit(armM).geometry(), armM, arms, 60, true, 14, 4);
   // Living sparks over the Sill and the Garden. They go out when the animals fall silent.
   const N = 900, p = new Float32Array(N * 3), s = new Float32Array(N * 2); for (let i = 0; i < N; i++) { const z = lerp(6, -124, r()), x = at('x', z) + (r() - 0.5) * 2 * Math.min(at('w', z), 14); p.set([x, ground(x, z) + 0.15 + Math.pow(r(), 1.6) * 6, z], i * 3); s.set([r(), r()], i * 2); }

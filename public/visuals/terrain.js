@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { noise3, ridge3, smin, smax, smooth, clamp, lerp } from './noise.js';
-import { at, groundAt, voidAt, STAIR, Z_MAX, Z_MIN, PLAIN_Y } from './layout.js';
+import { at, groundAt, plainAt, voidAt, STAIR, Z_MAX, Z_MIN, PLAIN_Y } from './layout.js';
 import { shared } from './surface.js';
 
 const boulders = [];
@@ -49,11 +49,13 @@ export function fieldNormal(x, y, z, out = new THREE.Vector3(), e = 0.25) {
 }
 /** Push a sphere out of the rock. Changes and returns p. */
 export function collide(p, radius = 0.45) {
-  if (p.z < Z_MIN + 2) { p.y = Math.max(p.y, PLAIN_Y + radius); return p; }
+  if (p.z < Z_MIN + 2) { p.y = Math.max(p.y, groundAt(p.x, p.z) + radius); return p; }
   for (let i = 0; i < 8; i++) {
     const d = field(p.x, p.y, p.z); if (d >= radius) break;
     fieldNormal(p.x, p.y, p.z, V); p.addScaledVector(V, (radius - d) * 0.8);
   }
+  // Pinched under an overhang: slide gently toward the middle, so there is always a way out.
+  if (field(p.x, p.y, p.z) < radius * 0.7) p.x += clamp(at('x', p.z) - p.x, -0.06, 0.06);
   // Wedged in a corner: ease back toward the middle of the route.
   for (let i = 0; i < 12 && field(p.x, p.y, p.z) < 0.12; i++) { p.x += (at('x', p.z) - p.x) * 0.25; p.y += (groundAt(p.x, p.z) + 1.5 - p.y) * 0.25; }
   return p;
@@ -69,7 +71,8 @@ function roughen(pos, nor, i, x, y, z, n) {
   pos[i * 3] += n.x * c * k; pos[i * 3 + 1] += n.y * c * k; pos[i * 3 + 2] += n.z * c * k;
   const a = n.x - k * (gx - n.x * gn), b = n.y - k * (gy - n.y * gn), d = n.z - k * (gz - n.z * gn), l = Math.hypot(a, b, d); nor[i * 3] = a / l; nor[i * 3 + 1] = b / l; nor[i * 3 + 2] = d / l;
 }
-function meshBlock(ox, oy, oz, CELL, fine = false) {
+/** `reach` > 0 pulls the last row that far along +z, to close the seam to a coarser block. */
+function meshBlock(ox, oy, oz, CELL, fine = false, reach = 0) {
   const n = BN + 2, n2 = n * n, F = new Float32Array(n2 * n);
   let neg = 0;
   for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) {
@@ -98,6 +101,10 @@ function meshBlock(ox, oy, oz, CELL, fine = false) {
     if (i && j && k < BN && i <= BN && j <= BN && s !== F[b + n2] < 0) quad(idx[b - 1 - n], idx[b - n], idx[b - 1], idx[b], s);
   }
   if (!ind.length) return null;
+  if (reach) for (let i = 0; i < pos.length; i += 3) if (pos[i + 2] > oz + BN * CELL) {
+    pos[i + 2] += reach;
+    for (let q = 0; q < 2; q++) { const d = field(pos[i], pos[i + 1], pos[i + 2]); fieldNormal(pos[i], pos[i + 1], pos[i + 2], V, 0.3); pos[i] -= V.x * d; pos[i + 1] -= V.y * d; }
+  }
   const vn = pos.length / 3, nor = new Float32Array(vn * 3), col = new Float32Array(vn * 3), nv = new THREE.Vector3();
   for (let i = 0; i < vn; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
@@ -140,6 +147,17 @@ vec3 silt( vec2 p, float amt ) {
 `;
 export const rippleUniforms = { uRingA: { value: new THREE.Vector4(-5, -161, 14, 0.8) }, uRingB: { value: new THREE.Vector4(0, -575, 22, 1) }, uVoice: { value: 0 }, uRipple: { value: 0 } };
 
+// What the ground is made of changes on the way down: black volcanic sand, rusty iron
+// crust, pale ooze, white mats round the bones, ochre mud. Needs mud, rock and r1.
+const MINERALS = `
+  { float zz = vWp.z, pa = texture2D( tSilt, vWp.xz * .019 + .31 ).w, pb = texture2D( tRock, vWp.xz * .043 + .1 ).z, pt = smoothstep( .47, .60, pa * .55 + pb * .45 );
+    float sill = smoothstep( -64., -46., zz ), gard = ( 1. - sill ) * smoothstep( -136., -120., zz ), fall = smoothstep( -250., -262., zz ) * smoothstep( -350., -338., zz ), stat = smoothstep( -340., -356., zz ) * smoothstep( -470., -452., zz );
+    mud *= mix( vec3( 1. ), vec3( .50, .53, .58 ), sill * ( .35 + .65 * pt ) );
+    mud = mix( mud, vec3( .33, .155, .06 ) * ( .6 + .8 * s1.z ), gard * pt * .75 );
+    mud = mix( mud, vec3( .52, .54, .50 ), fall * smoothstep( .50, .60, pb ) * smoothstep( .44, .56, pa ) * .8 ); mud *= mix( 1., .72, fall * ( 1. - pt ) );
+    mud = mix( mud, vec3( .36, .27, .09 ) * ( .55 + .9 * s1.z ), stat * pt * .7 );
+    float vein = 1. - smoothstep( .0, .035, abs( texture2D( tRock, vec2( vWp.x + vWp.z, vWp.y * 1.6 ) * .06 ).w - .52 ) ); vec3 ore = sill * vec3( .16, .22, .20 ) + gard * vec3( .42, .19, .07 ) + fall * vec3( .46, .47, .42 ) + stat * vec3( .45, .33, .10 );
+    rock = mix( rock, ore + ( 1. - min( 1., sill + gard + fall + stat ) ) * vec3( .30, .38, .37 ), vein * .7 ); }`;
 // Minimum level: two texture reads, no normal maps. The ripples stay, because the story needs them seen.
 const LITE_GROUND = `
   vec3 wn = normalize( vWn ), an = abs( wn ); vec2 rq = an.y > max( an.x, an.z ) ? vWp.xz : an.x > an.z ? vWp.zy : vWp.xy;
@@ -148,7 +166,7 @@ const LITE_GROUND = `
   float cover = smoothstep( .30, .62, wn.y + ( .5 - rh ) * .6 + ( vTerra.y - .72 ) * .55 + vTerra.z * .35 );
   vec3 rp = vec3( 0. ); float away = length( vViewPosition ); if ( cover > .1 && away < 30. ) rp = exp( - max( 0., away - 12. ) * .08 ) * silt( vWp.xz + ( s1.w - .5 ) * .4, zAmt + uRipple );
   vec3 rock = mix( vec3( .055, .061, .068 ), vec3( .20, .194, .182 ), smoothstep( .15, .8, rh ) ); rock = mix( rock, vec3( .17, .105, .062 ), smoothstep( .62, .85, r1.w ) * .5 );
-  vec3 mud = mix( vec3( .200, .183, .158 ), vec3( .40, .375, .33 ), s1.z ) * ( 1. + rp.z * .4 );
+  vec3 mud = mix( vec3( .200, .183, .158 ), vec3( .40, .375, .33 ), s1.z ) * ( 1. + rp.z * .4 );${MINERALS}
   diffuseColor.rgb = mix( rock, mud, cover ) * ( .45 + .55 * vTerra.x );`;
 // Highest level: the eye's ray is walked into the texture's own height, so cracks and
 // ledges shift against each other as you pass, and a finer grain fades in close up.
@@ -185,7 +203,7 @@ export function terrainMaterial(tex, plain = false, mode = '') {
         vec3 rock = mix( vec3( .060, .066, .072 ), vec3( .155, .150, .142 ), rh * .75 + strata * .35 - .15 ); rock *= .55 + .85 * smoothstep( .15, .6, rh );
         rock = mix( rock, vec3( .17, .105, .062 ), smoothstep( .62, .85, r1.w ) * .5 );
         vec3 mud = mix( vec3( .235, .215, .185 ), vec3( .40, .375, .33 ), s1.z * .55 + s2.z * .3 + s1.w * .15 ); mud *= 1.0 + rp.z * .34;
-        mud *= .80 + .3 * clump;
+        mud *= .80 + .3 * clump;${MINERALS}
         diffuseColor.rgb = mix( mix( rock, mud * .7, dust ), mud, cover ) * ( .45 + .55 * vTerra.x );
         vec3 sg = vec3( s1.x*2.-1., 0., s1.y*2.-1. ) * .55 + vec3( s2.y*2.-1., 0., s2.x*2.-1. ) * .45 + vec3( rp.x, 0., rp.y ) * .85;${rich ? ' sg += vec3( s3.x*2.-1., 0., s3.y*2.-1. ) * .5 * nearK; mud *= 1.; diffuseColor.rgb *= mix( 1., .72 + .56 * mix( r3.z, s3.z, cover ), nearK );' : ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( .62 + .3 * rh, .93, cover );')
@@ -209,7 +227,7 @@ export async function buildTerrain(tex, onProgress, { cell = 0.7, mode = '', pla
   const z1 = Math.ceil(Z_MAX / BS), z0 = Math.floor(Z_MIN / BS);
   for (let k = z1; k >= z0; k--) {
     const oz = k * BS, wm = Math.min(46, Math.max(at('w', oz), at('w', oz + BS))), cx = at('x', oz + BS / 2), fy = Math.min(at('y', oz), at('y', oz + BS));
-    const quads = new Map(), slice = [], tight = Math.min(at('w', oz), at('w', oz + BS / 2), at('w', oz + BS)) < 5, pit = oz < 30 && oz > -50, top = Math.min(30, Math.max(at('h', oz), at('h', oz + BS))) + 4;
+    const quads = new Map(), slice = [], narrow = (z) => Math.min(at('w', z), at('w', z + BS / 2), at('w', z + BS)) < 5, tight = narrow(oz), reach = tight && !narrow(oz + BS) ? cell * 0.55 : 0, pit = oz < 30 && oz > -50, top = Math.min(30, Math.max(at('h', oz), at('h', oz + BS))) + 4;
     const x0 = Math.floor((cx - wm - 11) / BS), x1 = Math.floor((cx + wm + (oz < 34 && oz > -50 ? 26 : 11)) / BS), y0 = Math.floor((fy - (pit ? 30 : 4)) / BS), y1 = Math.floor((fy + top) / BS);
     for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
       const d = field((i + 0.5) * BS, (j + 0.5) * BS, oz + BS / 2);
@@ -218,7 +236,7 @@ export async function buildTerrain(tex, onProgress, { cell = 0.7, mode = '', pla
       else if (!whole) { const g = meshBlock(i * BS, j * BS, oz, cell); if (g) put(g); }
       // Tight passages keep a finer mesh, so walls stay where the diver bumps into them.
       else if (!tight) { const g = meshBlock(i * BS, j * BS, oz, cell); if (g) slice.push(g); }
-      else for (let q = 0; q < 8; q++) { const g = meshBlock((i + (q & 1) / 2) * BS, (j + ((q >> 1) & 1) / 2) * BS, oz + (q >> 2) * BS / 2, cell / 2); if (g) slice.push(g); }
+      else for (let q = 0; q < 8; q++) { const g = meshBlock((i + (q & 1) / 2) * BS, (j + ((q >> 1) & 1) / 2) * BS, oz + (q >> 2) * BS / 2, cell / 2, false, q >> 2 ? reach : 0); if (g) slice.push(g); }
       if (performance.now() - last > budget) { onProgress?.((z1 - k) / (z1 - z0)); await new Promise((r) => setTimeout(r, 0)); if (stop?.()) { for (const m of group.children) m.geometry.dispose(); return null; } last = performance.now(); }
     }
     for (const s of quads.values()) { const g = mergeGeometries(s); g.computeBoundingSphere(); g.computeBoundingBox(); put(g); for (const q of s) q.dispose(); }
@@ -226,7 +244,7 @@ export async function buildTerrain(tex, onProgress, { cell = 0.7, mode = '', pla
   }
   // The Floor: a plain with no far side.
   const pos = [], ter = [], ind = [];
-  for (let r = 0; r <= rings; r++) for (let s = 0; s <= segs; s++) { const R = Math.pow(r / rings, 2.0) * 190, a = s / segs * Math.PI * 2; pos.push(Math.cos(a) * R, PLAIN_Y - 0.02, -590 + Math.sin(a) * R); ter.push(1, 1, 1); }
+  for (let r = 0; r <= rings; r++) for (let s = 0; s <= segs; s++) { const R = Math.pow(r / rings, 2.0) * 190, a = s / segs * Math.PI * 2; const X = Math.cos(a) * R, Z = -590 + Math.sin(a) * R; pos.push(X, plainAt(X, Z) - 0.02, Z); ter.push(1, 1, 1); }
   for (let r = 0; r < rings; r++) for (let s = 0; s < segs; s++) { const a = r * (segs + 1) + s, b = a + segs + 1; ind.push(a, a + 1, b, b, a + 1, b + 1); }
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('terra', new THREE.Float32BufferAttribute(ter, 3)); pg.setIndex(ind);
   pg.computeVertexNormals(); const keep = [], P = pg.attributes.position; // cut the part that lies behind the trench mouth

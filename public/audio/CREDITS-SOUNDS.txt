@@ -74,6 +74,13 @@ For the sea bed finds:
 - "egg crack1.wav" by Reitanna (CC0 1.0), <https://freesound.org/people/Reitanna/sounds/244723/>: egg/crack
 - "egg crack20.wav" by Reitanna (CC0 1.0), <https://freesound.org/people/Reitanna/sounds/244743/>: egg/crack
 
+For holding your breath:
+
+- "rpg-audio/dropLeather" by Kenney (kenney.nl) (CC0 1.0), <https://kenney.nl/assets/rpg-audio>: door/creak
+- "Creaking Door #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/creaking-door-2-s3205.html>: door/creak
+- "Creaking Door #8" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/creaking-door-8-s3211.html>: door/creak
+- "22_Lobo_aullando.wav" by JoseAgudelo (CC0 1.0), <https://freesound.org/people/JoseAgudelo/sounds/472402/>: wolf/howl
+
 ## earshot licence
 
 MIT License

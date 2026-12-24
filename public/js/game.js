@@ -40,10 +40,11 @@ const pos = new THREE.Vector3(), vel = new THREE.Vector3(), keys = {}, look = { 
 const names = { nell: 'Nell', teague: 'O.T.I.S.', pryce: 'Pryce', danny: 'Danny', suit: 'Suit', quiet: '' };
 const subs = {
   show(l) {
+    clearTimeout(this.t);
     if (!opt.sub || !l.text) return; const d = $('subs'); d.textContent = '';
     if (l.who && l.mode !== 'thought') { const s = document.createElement('small'); s.textContent = l.speaker ?? names[l.who] ?? l.who; d.append(s); }
     const p = document.createElement('span'); p.textContent = l.text; p.className = l.mode || ''; d.append(p);
-  }, hide() { $('subs').textContent = ''; }
+  }, hide(s) { clearTimeout(this.t); if (s) this.t = setTimeout(() => $('subs').textContent = '', s * 1000); else $('subs').textContent = ''; }
 };
 let hintT = 0; const shown = new Set();
 const HINTS = {
@@ -128,11 +129,11 @@ function looking(n, tight = .9) {
   const p = anchorPos(n); if (!p) return true; p.sub(camera.position); const d = p.length();
   return d < 1.2 || (d < 34 && p.normalize().dot(fwd) > (d < 5 ? Math.min(tight, .8) : tight));
 }
-function section(i) { // start working towards checkpoint i
+function section(i, keep) { // start working towards checkpoint i
   G.idx = i; const id = order[i], sc = scOf(id), prev = order[i - 1];
   G.arrived = false; G.passed = false; G.stressTo = Math.min(.75, .15 + Math.max(0, i - 3) * .09); S.zone = id === 'sill' ? 'sill' : prev || 'sub';
-  if (sc) dir.section(id); newQuest();
-  if (i > 0) { const a = cpOf(prev), b = cpOf(id); G.u0 = a ? a.u : 0; G.u1 = b.u; G.u = G.u0; }
+  if (sc) dir.section(id, keep); newQuest();
+  if (i > 0) { const a = cpOf(prev), b = cpOf(id); G.u0 = a ? a.u : 0; G.u1 = b.u; G.u = keep ? nearestU(pos, G.u0, G.u1) : G.u0; }
   const n = scOf(order[i + 1]); if (n) for (const b of n.beats) for (const l of b.lines || []) for (const c of l.clips || [l.id]) audio.load(c);
   if (i > 1) for (const b of scOf(order[i - 2])?.beats || []) audio.drop((b.lines || []).map(l => l.id).filter(id => !usedLater.has(id)));
 }
@@ -143,7 +144,7 @@ function enterSub() {
   lessons();
   fade(1, 0); fade(0, 4); $('hud').classList.add('on'); $('dot').classList.add('on');
 }
-const lineTime = id => (scOf(id)?.beats || []).filter(b => !b.optional && b.id !== 'sub_read_no' && !['sub_land', 'sub_hatch'].includes(b.id)).reduce((s, b) => s + (b.lines || []).reduce((q, l) => q + (l.pause ?? .3) + (l.clips || [l.id]).reduce((r, c) => r + (audio.manifest[c]?.duration ?? Math.max(1.4, (l.text || '').length * .062)), 0) + .2, .3), 0);
+const lineTime = id => (scOf(id)?.beats || []).filter(b => !b.optional && b.id !== 'sub_read_no' && !['sub_land', 'sub_hatch'].includes(b.id)).reduce((s, b) => s + (b.lines || []).reduce((q, l) => q + (l.pause ?? .3) * 1.15 + .4 + (l.clips || [l.id]).reduce((r, c) => r + (audio.manifest[c]?.duration ?? Math.max(1.4, (l.text || '').length * .062)), 0) + .2, .3), 0);
 function placeInSub() {
   const s = vis.sub?.seat; if (!s) return; const p = s.isVector3 ? s : s.getWorldPosition(tmp); pos.copy(p); camera.position.copy(p);
 }
@@ -165,9 +166,8 @@ function arrive(late) { // late: already beyond it, so the place around her stay
   if (sc?.ambient != null && !G.ambCued) G.ambTarget = sc.ambient; G.ambCued = false; if (sc?.lag !== undefined && !(G.linkDead && sc.lag)) G.lag = sc.lag;
   store.set('save', { i: G.idx }); store.set('best', Math.max(store.get('best', 0), G.idx));
 }
-function useBeacon() {
-  
-  store.set('save', { i: G.idx + 1 }); if (G.idx < order.length - 1) section(G.idx + 1);
+function useBeacon(keep) {
+  store.set('save', { i: G.idx + 1 }); if (G.idx < order.length - 1) section(G.idx + 1, keep);
 }
 function ending(id) {
   G.ending = id; G.mode = 'end'; lessons(); const sc = scOf('end_' + id) ? 'end_' + id : id; dir.section(sc); G.arrived = true; newQuest();
@@ -209,7 +209,7 @@ const CUES = {
   ascent_montage: () => { hush(false); $('hud').classList.remove('on'); G.auto = { t: 0, i: -1 }; G.noMove = true; },
   sub_interior: () => { G.auto = null; $('hud').classList.add('on'); G.endSub = true; $('dot').classList.remove('on'); vis.setZone('sub'); S.zone = 'sub'; S.depth = 7900; G.depthTo = null; S.yaw = S.pitch = 0; G.lampOn = false; G.ambTarget = 58; G.lag = scOf('end_leave')?.lag ?? 4; G.linkDead = false; audio.zone('sub', 4); audio.bed('sub_motor', 0, .1); audio.bed('whales', 0, .1); fade(1, 0); fade(0, 4); },
   radio_off: () => { audio.play('radio_switch'); G.lag = null; audio.bed('topside_room', 0, .05); }, ascent_blue: () => { G.rise = 0; $('hud').classList.remove('on'); audio.bed('sub_motor', .7, 6); },
-  beacon_on: p => { const id = order[G.idx]; if (!p.silent) audio.play('beacon_chirp', { pos: anchorPos('beacon_' + id, new THREE.Vector3()) }); },
+  beacon_on: p => { const id = p.id || order[G.idx]; if (!p.silent) audio.play('beacon_chirp', { pos: anchorPos('beacon_' + id, new THREE.Vector3()) }); },
   fade_out: p => fade(1, p.secs ?? 3), fade_in: p => fade(0, p.secs ?? 3), sound: p => audio.play(p.id, { gain: p.gain ?? 1, pos: world(p) }), credits
 };
 const far = () => new THREE.Vector3(38, 22, -46).applyAxisAngle(new THREE.Vector3(0, 1, 0), S.yaw + 1).add(camera.position);
@@ -236,7 +236,7 @@ function movement(dt) {
   a.addScaledVector(f, mz).addScaledVector(r, mx); a.y += (on('up') ? 1 : 0) - (on('down') ? 1 : 0); if (a.lengthSq() > 1) a.normalize();
   if (G.noMove) a.set(0, 0, 0);
   // Water: slow to start, slow to stop, with a stroke you can feel.
-  const stroke = 1 + .22 * Math.sin(S.t * 2.6); vel.addScaledVector(a, dt * 3.6 * stroke); vel.y -= dt * .06; vel.multiplyScalar(Math.exp(-dt * 1.35));
+  const stroke = 1 + .22 * Math.sin(S.t * 2.6); G.ease = lerp(G.ease ?? 1, dir.telling ? dir.behind ? .44 : .6 : 1, 1 - Math.exp(-dt * .8)); vel.addScaledVector(a, dt * 3.6 * stroke * G.ease); /* she swims slower while the story is being told, so it is not left behind */ vel.y -= dt * .06; vel.multiplyScalar(Math.exp(-dt * 1.35));
   pos.addScaledVector(vel, dt); const c = vis.collide(pos, .6); tmp.copy(c).sub(pos); if (tmp.lengthSq() > 1e-8) { const n = tmp.normalize(), d = vel.dot(n); if (d < 0) vel.addScaledVector(n, -d); } pos.copy(c);
   camera.position.copy(pos);
   if (opt.mot) { const s = S.t; camera.position.y += Math.sin(s * .9) * .05; camera.rotation.z = Math.sin(s * .55) * .012 - clamp(vel.dot(r), -2, 2) * .012; camera.rotation.x += Math.sin(s * .7) * .006; }
@@ -245,7 +245,7 @@ function body(dt) { // breath, heart, held breath, sonar
   const speed = vel.length(); G.stressTo ??= .15; const want = clamp(G.stressTo + speed * .06, 0, 1); S.stress = lerp(S.stress, want, 1 - Math.exp(-dt * .3));
   const want2 = opt.holdToggle ? G.holdOn : on('hold'), hold = want2 && (G.mode === 'dive' || G.mode === 'sub') && G.held < 14; if (!hold && G.held >= 14) { G.holdOn = false; if (!on('hold') || opt.holdToggle) G.held = 0; }
   if (hold !== S.holding) {
-    S.holding = hold; $('held').classList.toggle('on', hold); $('lungs').classList.toggle('on', hold); document.body.classList.toggle('held', hold); if (audio.has('breath_strain')) audio.bed('breath_strain', hold ? 1 : 0, .5); if (hold && !G.noBreath) audio.play('breath_hold'); if (!G.hushed) { audio.level('body', hold ? 0 : 1, hold ? .08 : .4); audio.level('amb', hold ? 1.5 : 1, .8); }
+    S.holding = hold; $('held').classList.toggle('on', hold); $('lungs').classList.toggle('on', hold); document.body.classList.toggle('held', hold); if (audio.has('breath_strain')) audio.bed('breath_strain', hold ? .4 : 0, .5); listenIn(hold); if (hold && !G.noBreath) audio.play('breath_hold'); if (!G.hushed) { audio.level('body', hold ? 0 : 1, hold ? .08 : .4); audio.level('amb', hold ? .12 : 1, hold ? .17 : .27); }
     // From the whale fall on, somebody goes on breathing for a moment after you stop.
     if (hold && G.idx >= 5 && G.idx < 8) audio.play('breath_other', { pos: camera.position.clone().addScaledVector(fwd, -3).add(new THREE.Vector3(.6, -.4, 0)), delay: .9, gain: .7 });
     if (!hold) { G.held = 0; if (!G.noBreath) audio.play(G.heldFor > 5 ? 'breath_gasp' : 'breath_out', { bus: 'sfx' }); G.breathT = .5; }
@@ -257,6 +257,11 @@ function body(dt) { // breath, heart, held breath, sonar
       }
   G.strokeT = (G.strokeT || 0) - dt; if (G.mode === 'dive' && !G.noSteps && speed > .7 && G.strokeT <= 0) { G.strokeT = 2.42; audio.play('swim_' + (1 + (Math.random() * 4 | 0)), { bus: 'body', gain: .5 }); }
   G.pingCd -= dt; if (S.ping) { S.ping.radius += dt * 15; S.ping.strength = clamp(1.15 - S.ping.radius / 75, 0, 1); if (S.ping.radius > 86) S.ping = null; }
+}
+/** With her own breath out of the way, the sea draws back and something else can be heard. */
+function listenIn(on) {
+  clearTimeout(G.earT); const id = G.mode === 'dive' && G.idx <= 7 && !G.hushed ? order.indexOf(G.look) >= order.indexOf('narrows') ? 'listen_deep' : 'listen_upper' : null;
+  if (on && id && audio.has(id) && (audio.load(id), true)) G.earT = setTimeout(() => { if (S.holding) audio.bed(G.ear = id, 1, .7); }, 200); else if (G.ear) { audio.bed(G.ear, 0, .6); G.ear = null; }
 }
 function sonar() {
   if (G.mode !== 'dive' || G.pingCd > 0 || G.noPing) return; G.pingCd = 6.5; S.ping = { origin: pos.clone(), radius: .5, strength: 1 }; G.pinged = true; audio.play('ping');
@@ -290,7 +295,7 @@ function step(dt) {
     S.lamp = G.lampFade ? Math.max(0, S.lamp - dt / G.lampFade) : lerp(S.lamp, G.lampOn && !G.lampDead ? 1 : 0, 1 - Math.exp(-dt * 9));
     dir.update(dt, { progress: S.progress, arrived: G.arrived, near, look: looking, force: G.passed, get held() { return G.held; }, get pinged() { return G.pinged; }, get use() { return G.use; }, set use(v) { G.use = v; } });
     const says = dir.speaker === 'nell'; if (says !== G.says) { G.says = says; audio.breathe(says ? 0 : 1, says ? .05 : .17); } // nobody breathes over their own words
-    afterDirector(); updateChoice(dt); hud(dt); G.pinged = false; G.use = false;
+    afterDirector(dt); updateChoice(dt); hud(dt); G.pinged = false; G.use = false;
   }
   S.velocity.copy(vel); vis.update(dt, S);
 }
@@ -301,6 +306,16 @@ function subRide(dt) {
   const p = S.progress; S.depth = SILL - 210 * Math.pow(1 - p, 1.15); G.drop = Math.max(0, (G.drop || 0) - dt); G.lag = G.drop > 0 && G.drop < 2.6 ? null : S.depth / SILL * (scOf('sub')?.lag ?? 4); // the last couple of hundred metres, at the pace of a real one G.ambTarget = scOf('sub')?.ambient ?? 62;
   if (p >= 1 && !left && !dir.busy && !G.leaving) { G.leaving = true; fade(1, 3); audio.play('fluid_fill'); setTimeout(() => { G.leaving = false; store.set('save', { i: 1 }); enterDive(1); }, 5200); }
 }
+/** The headset in the Room. It must work from any side, at any moment, whatever is still being said, and in the end without her. */
+function headset(dt) {
+  if (G.idx > ROOM || G.look !== 'room' && near('headset') > 4) { G.roomT = 0; return ''; }
+  const beat = dir.active.find(a => a.b.trigger.target === 'headset'), taken = G.idx === ROOM && beat && !['wait', 'ask'].includes(beat.state), close = near('headset') < 6;
+  if (taken && dir.talking) { G.roomT = 0; return ''; }
+  G.roomT = dir.talking ? G.roomT || 0 : (G.roomT || 0) + dt; if (taken) { if (G.roomT > 20) { cue('room_collapse', {}); useBeacon(); } return ''; } // should its own scene ever fail, the way still opens
+  if (!(close && G.use) && G.roomT < 30) return close ? beat?.b.trigger.prompt || 'Pick up' : '';
+  G.use = false; G.roomT = 0; if (G.idx < ROOM) { dir.stop(); for (let k = G.idx; k < ROOM; k++) vis.cue('beacon_on', { id: order[k], instant: true }); section(ROOM); state(ROOM); G.arrived = true; }
+  audio.play(firstOf('switch_big', 'radio_switch')); dir.take('headset'); return '';
+}
 function dive(dt) {
   const u = nearestU(pos, Math.max(0, G.u0 - .03), G.u1); G.u = u; const span = G.u1 - G.u0; const b = cpOf(order[G.idx]);
   // Being lost is annoying, not frightening: offer help after half a minute without progress.
@@ -310,12 +325,14 @@ function dive(dt) {
   // A light that was missed or left early must never stop the story. Beyond it, the rest plays while she swims on.
   const by = b.position.z - pos.z, gate = G.idx < order.indexOf('room');
   const last = b.id === 'floor'; G.idle = last && !dir.busy ? (G.idle || 0) + dt : 0;
+  if (last && !G.arrived && G.idle > 9 && dir.nudge()) G.idle = 0; // his voice goes on, even if she stands still
   if (!G.arrived && (pos.distanceTo(b.position) < (last ? 16 : 8) || (gate || last) && by > 1 || G.idle > 40)) arrive(gate && by > 12); // on the open Floor, seeing him is enough, and so is waiting
   if (gate && by > 12) G.passed = true;
-  if (G.passed) { const n = cpOf(order[G.idx + 1]); if (n.position.z - pos.z > 12 && G.idx + 1 < order.indexOf('room') && !dir.talking) { dir.stop(); vis.cue('beacon_on', { id: b.id, instant: true }); useBeacon(); state(G.idx); } }
+  if (G.idx === ROOM && (anchorPos('headset')?.z ?? b.position.z) - pos.z > 6) { cue('headset_on', {}); cue('room_collapse', {}); useBeacon(true); state(G.idx); return; } // there is space to swim round the desk: then the headset comes with her, and so does what is said in the Room
+  if (G.passed) { const n = cpOf(order[G.idx + 1]); if (pos.distanceTo(n.position) < 9 || n.position.z - pos.z > 4) { vis.cue('beacon_on', { id: b.id, instant: true }); useBeacon(true); state(G.idx); } /* the next light answers as soon as she reaches it; what they were saying goes on */ }
   scares(dt);
 }
-function afterDirector() {
+function afterDirector(dt) {
   const id = order[G.idx]; let text = '';
   if (G.mode === 'sub' && !askNow?.answer) hands();
   if (G.mode === 'dive' && G.arrived && G.idx < order.length - 1) {
@@ -326,7 +343,7 @@ function afterDirector() {
       text = scOf(id)?.beaconPrompt || 'Touch the light'; if (G.use) { G.use = false; text = ''; if (done && !dir.busy) useBeacon(); else { G.passed = true; cue('beacon_on', { id }); } }
     }
   }
-  hum(); if (askNow) text = askNow.text; if (G.choice) text = ''; const f = !text && fishNear(); if (f) prompt(f.text, 'fish'); else if (!text && G.hand) prompt(G.hand); else prompt(text);
+  hum(); if (askNow && askNow.target !== 'headset') text = askNow.text; if (G.mode === 'dive') text = headset(dt) || text; if (G.choice) text = ''; const f = !text && fishNear(); if (f) prompt(f.text, 'fish'); else if (!text && G.hand) prompt(G.hand); else prompt(text);
   G.inspect = false;
   if (G.mode === 'end' && !dir.reqLeft().length && !dir.busy) credits();
 }
@@ -345,10 +362,10 @@ function hum(stop) { // the holed stone is heard before it is seen; a hand on it
   if (v !== (hum.was || 0)) { hum.was = v; audio.bed(HUM, v, stop ? .012 : .6); }
 }
 function fishNear() { // the animal or sea bed find nearest the middle of the view, and what a click on it does
-  G.hand = G.mode === 'sub' ? G.hand : ''; if (G.mode !== 'dive' || dir.busy || G.choice) return null; let best = null, top = .86;
-  if (G.findSay) { const f = G.findSay, late = S.t - f.t; if (late >= 0 || late < -1.1) { G.findSay = null; if (late >= 0 && late < 2) { dir.say(f.lines, f.key); return null; } } }
+  G.hand = G.mode === 'sub' ? G.hand : ''; if (G.mode !== 'dive' || G.choice) return null; let best = null, top = .86;
+  if (G.findSay) { const f = G.findSay, late = S.t - f.t; if (late > 25) G.findSay = null; else if (late >= 0 && !dir.busy) { G.findSay = null; dir.say(f.lines, f.key); } } // she waits for a gap before she speaks of it
   const said = k => G.fishSaid[k] || 0, look = (o, i, fish) => {
-    if (!o.visible) return; tmp.copy(o.position).sub(camera.position); const d = tmp.length(); if (d > (o.range ?? (fish ? 4.2 : 4))) return; const dot = tmp.normalize().dot(fwd) - d * .004; if (dot < top) return;
+    if (!o.visible) return; tmp.copy(o.position).sub(camera.position); const d = tmp.length(); if (d > (o.range ?? 4) + .8) return; const dot = tmp.normalize().dot(fwd) - d * .004; if (dot < top) return;
     const k = (fish ? script.fish : script.finds)?.[o.kind], key = (fish ? 'fish_' : 'find_') + o.kind, lines = k?.lines?.[said(key)]; if (fish ? !lines : o.once && G.fishSaid[key + i]) return;
     top = dot; best = { o, i, fish, key, lines: fish || lines?.every(l => audio.has(l.id)) ? lines : null, text: fish ? 'look at the ' + k.name.toLowerCase() : (o.verb || 'look at') + ' ' + o.name };
   };
@@ -356,7 +373,7 @@ function fishNear() { // the animal or sea bed find nearest the middle of the vi
   if (!G.inspect || S.t < (G.touchT || 0)) return best;
   G.touchT = S.t + .8; const at = best.o.position.clone(); if (best.lines || best.fish) G.fishSaid[best.key] = said(best.key) + 1; if (!best.fish) { G.fishSaid[best.key + best.i] = 1; if (best.o.kind === 'ringstone') hum(true); }
   vis.cue(best.fish ? 'fish_touch' : 'find_touch', { index: best.i }); audio.play(best.fish ? 'fish_flick_' + (1 + (Math.random() * 3 | 0)) : best.key, { pos: at, gain: .8 });
-  if (best.fish) dir.say(best.lines, best.key); else if (best.lines) { G.findSay = { t: S.t + 1, lines: best.lines, key: best.key }; G.touchT = S.t + 1.3; } return null; // a find answers her hand first, then she speaks
+  if (best.lines) { G.findSay = { t: S.t + (best.fish ? 0 : 1), lines: best.lines, key: best.key }; G.touchT = S.t + 1.3; } return null; // a find answers her hand first, then she speaks
 }
 
 // The sea and her own body drop away just before a fright, and creep back after it.
@@ -410,7 +427,7 @@ function glimpse(dt) {
     const own = x.s.id === 'window' && vis.glimpse.at?.('window'); if (own && tmp.copy(own).sub(camera.position).normalize().dot(fwd) > Math.cos(Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) + .1)) return; // not while the window is in view
     G.glimpses.splice(G.glimpses.indexOf(x), 1); const s = x.s, half = camera.fov / 2 * Math.PI / 180, side = { left: 1, right: -1 }[s.where] || 0;
     G.gl = { s, t: 0, k: 0, seen: 0, side: s.where !== 'above', yaw: S.yaw + (s.where === 'behind' ? 2.6 : side ? side * (Math.atan(Math.tan(half) * camera.aspect) + .3) : (Math.random() - .5) * .5), pitch: s.where === 'above' ? Math.min(1.25, Math.max(.2, S.pitch) + half + .3) : 0 };
-    lull(.4, 1.2); aim(G.gl); const lure = s.near && audio.has(s.near) ? s.near : 'glimpse_near'; audio.play(lure, { pos: gAt.clone(), gain: .8, wet: 1 }); return;
+    lull(.4, 1.2); aim(G.gl); const lure = s.near && audio.has(s.near) ? s.near : 'glimpse_near'; audio.play(lure, { pos: gAt.clone(), gain: .45, wet: 1 }); return;
   }
   g.t += dt; aim(g); const ang = Math.acos(clamp(gDir.dot(fwd), -1, 1));
   if (!g.k) {
@@ -441,12 +458,14 @@ function newQuest() {
   const q = $('quest'), t = questOf(questNow()).text; if (!t || G.questText === t) return; G.questText = t; q.textContent = t; clearTimeout(G.questT); G.questT = setTimeout(() => { q.classList.add('on'); audio.play('quest_new', { gain: .5 }); G.questT = setTimeout(() => q.classList.remove('on'), 7000); }, 2500);
 }
 function diveLog() { const id = questNow(), before = G.mode === 'end' ? 'floor' : order[G.idx - 1]; return [questOf(id), before ? questOf(before) : null]; }
-const goalAt = new THREE.Vector3();
+const goalAt = new THREE.Vector3(), ROOM = order.indexOf('room'); let goalName = '';
+const NAMED = { console: 'console', suit_pryce: 'diver', headset: 'headset', room: 'doorway', floor: 'voice' }; // everything else the marker leads to is a light
 function goal() { // where the marker points, and how far there is to go
   if (G.mode !== 'dive' || G.choice) return null; const L = vis.path.curve.getLength();
-  if (G.passed) { const n = cpOf(order[G.idx + 1]), u = nearestU(pos, G.u1, n.u); vis.path.curve.getPointAt(Math.min(n.u, u + 13 / L), goalAt); return (n.u - u) * L; }
-  if (G.arrived) { const t = dir.goal(), p = (t && anchorPos(t, goalAt)) || anchorPos('beacon_' + order[G.idx], goalAt) || anchorPos('floor_danny', goalAt); return p ? p.distanceTo(pos) : null; }
-  vis.path.curve.getPointAt(Math.min(G.u1, G.u + 13 / L), goalAt); return (G.u1 - G.u) * L;
+  const id = order[G.idx], own = dir.active.find(a => a.b.trigger.target === 'beacon_' + id); // a light she has touched is behind her, even while they still talk about it
+  if (G.idx < ROOM && (G.passed || G.arrived && own && !['wait', 'ask'].includes(own.state))) { const n = cpOf(order[G.idx + 1]), u = nearestU(pos, G.u1, n.u); vis.path.curve.getPointAt(Math.min(n.u, u + 13 / L), goalAt); goalName = NAMED[n.id] || 'light'; return (n.u - u) * L + 3.6; }
+  if (G.arrived) { const t = G.idx === ROOM ? 'headset' : dir.goal(), it = NAMED[t], p = (it && anchorPos(t, goalAt)) || anchorPos('beacon_' + order[G.idx], goalAt) || anchorPos('floor_danny', goalAt); goalName = it || NAMED[id] || 'light'; return p ? p.distanceTo(pos) : null; }
+  vis.path.curve.getPointAt(Math.min(G.u1, G.u + 13 / L), goalAt); goalName = NAMED[id] || 'light'; return (G.u1 - G.u) * L + 3.6;
 }
 const NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function compass() {
@@ -459,7 +478,7 @@ function compass() {
   c.fillStyle = '#fff'; c.fillRect(W / 2 - 1, 40, 2, 10);
   const dist = goal(); if (dist == null) return; const dx = goalAt.x - pos.x, dz = goalAt.z - pos.z, a = Math.hypot(dx, dz) < .4 ? 0 : wrap(Math.atan2(dx, -dz) - head), edge = W / 2 - 105, x = W / 2 + clamp(a * px, -edge, edge), off = Math.abs(a * px) > edge;
   c.fillStyle = '#f2ab45'; c.beginPath(); if (off) { const s = Math.sign(a); c.moveTo(x + s * 22, 62); c.lineTo(x, 48); c.lineTo(x, 76); } else { c.moveTo(x, 44); c.lineTo(x + 13, 60); c.lineTo(x, 76); c.lineTo(x - 13, 60); } c.fill();
-  c.font = '24px "B612 Mono",monospace'; const dy = goalAt.y - pos.y; c.fillText(`${Math.round(dist)} m${dy > 3 ? ' \u2191' : dy < -3 ? ' \u2193' : ''}`, x, 100);
+  c.font = '24px "B612 Mono",monospace'; const dy = goalAt.y - pos.y; c.fillText(`${goalName} ${Math.round(dist)} m${dy > 3 ? ' \u2191' : dy < -3 ? ' \u2193' : ''}`, x, 100);
 }
 function endings(dt) {
   if (G.lift != null) { G.lift += dt; camera.position.y += .32 * Math.sin(Math.min(1, G.lift / 7) * Math.PI); if (G.lift > 7) G.lift = null; }
@@ -557,7 +576,7 @@ function scan() { // the sonar picture for the pause screen, taken where she is 
   if (!vis.field || G.mode === 'end') return null; const sub = G.mode === 'sub', d = goal(), next = scOf(order[G.idx])?.title, deep = G.idx >= 5 && G.idx < 9;
   const o = { vis, pos: pos.clone(), yaw: S.yaw, range: 36, blind: sub, still: !opt.mot, goal: d == null ? null : goalAt.clone(), stranger: deep ? { a: Math.PI + (Math.random() - .5) * 1.4, d: .3 + Math.random() * .3 } : null,
     lights: sub ? [] : order.slice(1).map((id, i) => ({ position: anchorPos('beacon_' + id, new THREE.Vector3()), lit: i + 1 < G.idx || i + 1 === G.idx && G.passed })).filter(l => l.position), things: sub ? [] : [...(vis.fish || []), ...(vis.finds || [])].filter(f => f.visible).map(f => f.position) };
-  return { make: cv => createSonar(cv, o), text: sub ? 'Sonar. Too high to hear the bottom.' : d == null ? 'Sonar' : `Sonar. ${G.arrived && !G.passed ? next : 'The way on'}, ${Math.round(d)} m.` };
+  return { make: cv => createSonar(cv, o), text: sub ? 'Sonar. Too high to hear the bottom.' : d == null ? 'Sonar' : `Sonar. Next: ${goalName}, ${Math.round(d)} m.` };
 }
 const PAUSE = () => ({ title: 'Paused', log: diveLog(), map: scan(), small: true, over: true, items: [
   { id: 'm-resume', label: 'Go on', depth: S.depth, run: () => pause(false) }, { id: 'm-settings', label: 'Settings', depth: S.depth, run: () => menu.show(SETTINGS(), true) },
@@ -596,6 +615,7 @@ if (what === 'there') { G.stare = audio.play('stare_there', { pos: at?.clone?.()
     dir = createDirector({ script, audio, subs, onCue: (n, p) => { if (n !== 'sub_use') cue(n, p); }, // the cabin works its own controls
       anchors: () => vis.anchors, ui }); dir.on('choice', id => ending(id));
     dir.on('begin', b => { if (/^drawing/.test(b.trigger?.target || '')) audio.play('paper', { gain: .6 }); const words = (b.hud || []).filter(h => !h.startsWith('[')); if (/^end_/.test(b.cp) && b.cues?.some(c => c.name === 'title_end')) G.fate = words.pop(); words.forEach((h, i) => setTimeout(() => note(h), i * 7600)); });
+    dir.on('use', (b, talking) => { if (talking && /^beacon_/.test(b.trigger.target)) cue('beacon_on', {}); }); // the light answers her hand at once
     dir.on('line', (l, b) => {
       if (l.id === 'sub_hi_n') { G.drop = dir.left + 2.6; audio.bed('topside_room', 0, .1); } // the line drops out for a moment
       // The gauge only reports what it measures: how long the last reply took.

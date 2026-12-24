@@ -17,7 +17,7 @@ import * as Props from './props.js';
 import { floor as buildFloor, THINGS } from './floor.js';
 import { life as buildLife } from './life.js';
 import { drawings as buildDrawings } from './drawings.js';
-import { lanterns, starer, BLUE, PALE } from './glimmer.js';
+import { lanterns, starer, BLUE } from './glimmer.js';
 import { seabed as buildSeabed } from './seabed.js';
 import { quiet as buildQuiet } from './quiet.js';
 import { clamp, lerp, smooth, damp } from './noise.js';
@@ -120,7 +120,8 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   const reach = new THREE.Sphere(), within = (g, d) => { let c = g; while (c && !c.isMesh) c = c.children[0]; if (!c) return true; if (c.isInstancedMesh) reach.copy(c.boundingSphere); else { if (!c.geometry.boundingSphere) c.geometry.computeBoundingSphere(); reach.copy(c.geometry.boundingSphere); c.updateWorldMatrix(true, false); reach.applyMatrix4(c.matrixWorld); } return reach.center.distanceTo(camera.position) - reach.radius < d; };
   function cullProps(sub) {
     world.visible = !sub; cockpit.visible = sub; const z = camera.position.z; plover.visible = z > -45; garden.visible = z > -135 && z < -38; choir.visible = z > -205 && z < -112; whales.visible = z > -365 && z < -235; rovers.visible = z > -415 && z < -328; pryce.visible = rovers.visible; stair.visible = z > -475 && z < -362; room.visible = z < -445 && z > -530; for (const c of pics.children) c.visible = within(c, Math.min(26, L.cut)); deep.visible = danny.visible = z < -486; if (deep.visible) for (const c of deep.children) c.visible = within(c, Math.min(60, L.cut)); line.visible = z > -175; way.visible = z < -5 && z > -430; for (const c of way.children) c.visible = within(c, Math.min(50, L.cut));
-    for (const g of [garden, whales, stair, line]) if (g.visible) for (const c of g.children) if (c.name !== 'fish') c.visible = within(c, L.cut); for (const id in beacons) beacons[id].visible = Math.abs(P[id].at[2] - z) < 70;
+    for (const g of [garden, whales, stair, line]) if (g.visible) for (const c of g.children) if (c.name !== 'fish') c.visible = L.cut >= 60 || within(c, L.cut); // always set, or what a low level hid stays hidden after a switch up
+    for (const id in beacons) beacons[id].visible = Math.abs(P[id].at[2] - z) < 70;
     bed.visible = z > -475; if (bed.visible) for (const c of bed.children) c.visible = within(c, /chimneys|rocks/.test(c.name) ? Math.min(50, L.cut * 0.7) : /^(nodule|split_nodule|worm_track|holes|skin)$/.test(c.name) ? 15 : Math.min(32, L.cut * 0.5));
     if (extras?.visible) for (const c of extras.children) c.visible = c.userData.show(z) && (c.isPoints || within(c, c.userData.far));
     if (terrain) for (const c of terrain.children) if (c.name !== 'plain') { const b = c.geometry.boundingSphere; c.visible = b.center.distanceTo(camera.position) - b.radius < L.cut; } else c.visible = z < -455;
@@ -134,7 +135,6 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     if (Q.glow) G(Q.pos.clone().lerp(camera.position, Q.id ? 0.16 : 0), V(1, 0.72, 0.42), 0.012 * Q.glow, 1.5 * Q.glow, 50);
     if (life.visible) for (const f of life.userData.fish) if (f.visible && (f.kind === 'jelly' || f.kind === 'dumbo')) G(f.position, BLUE, 0.007, 0.22 * (1 - garden.userData.still * (f.position.z > -127)));
     if (shoals.visible) for (const l of shoals.userData.lights) G(l.p, BLUE, 0.022 * l.k, 0.75 * l.k);
-    if (stare.visible) G(stare.userData.head, PALE, stare.userData.glow, 0);
     if (choir.visible) choir.userData.lamps.forEach((l) => G(l, V(1, 0.5, 0.14), 0.1 * choir.userData.level, 0.7 * choir.userData.level));
     if (rovers.visible) for (const l of rovers.userData.lamps) G(l.pos, V(0.86, 0.95, 1), 0.09 * l.level, 0);
     if (pryce.visible) G(pryce.position.clone().add(V(0.22, 1.42, -0.12)), V(1, 0.5, 0.15), 0.07, 0.6);
@@ -167,10 +167,16 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     const c = fu.uBeamC.value; if (lv <= 0) { c.set(0, 0, 0); return; } tmp.copy(lamp.target.position).sub(lamp.position).normalize(); let d = 1; while (d < 9 && field(lamp.position.x + tmp.x * d, lamp.position.y + tmp.y * d, lamp.position.z + tmp.z * d) > 0.2) d += 1; S.beamD = lerp(S.beamD ?? d, d, 0.15); beamEnd.copy(lamp.position).addScaledVector(tmp, S.beamD);
     const put = (p, u) => { p.project(camera); u.set(p.x * 0.5 * camera.aspect, p.y * 0.5); }; put(beamEnd, fu.uBeamB.value); put(tmp2.copy(lamp.position), fu.uBeamA.value); c.set(lamp.color.r * 0.9, lamp.color.g, lamp.color.b).multiplyScalar(0.085 * lv * lerp(1, 0.13, S.roomK) * smooth(0, 8, S.beamD));
   }
+  // The engine names a spot a few metres off; the glimpse hangs as far beyond it as the water is open, and stays at that distance.
+  const farP = V(0, 0, 0); let farId = null, farD = 0;
+  function farOff(id, p) {
+    if (id === 'window' || id === 'mast' || id === 'double') return p; const c = camera.position; farP.copy(p).sub(c).normalize(); if (Q.id !== id || farId !== id) { farId = id; farD = 18; }
+    let d = 2; while (d < farD && field(c.x + farP.x * d, c.y + farP.y * d, c.z + farP.z * d) > 0.7) d += 0.5; farD = Math.max(d, 4); return farP.multiplyScalar(farD - 0.3).add(c);
+  }
   // Where a glimpse that stands on something waits: the mast just past the left edge of the view, the double a few steps up.
   function spotFor(id) {
-    const c = camera.position; if (id === 'double') { const z = clamp(c.z - 5.2, -448, -406), x = at('x', z) + 0.35; return V(x, groundAt(x, z) + 1.25, z); }
-    camera.getWorldDirection(tmp3); const a = Math.atan2(-tmp3.x, -tmp3.z) + Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) + 0.3; let d = 7.5, x, z, y; do { x = c.x - Math.sin(a) * d; z = c.z - Math.cos(a) * d; y = groundAt(x, z); d -= 0.5; } while (d > 3.5 && field(x, y + 2.5, z) < 1); return V(x, y + 2.2, z);
+    const c = camera.position; if (id === 'double') { const z = c.z - 15 > -456 ? Math.min(c.z - 15, -406) : c.z + 15, x = at('x', z) + 0.35; return V(x, groundAt(x, z) + 1.25, z); }
+    camera.getWorldDirection(tmp3); const a = Math.atan2(-tmp3.x, -tmp3.z) + Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) + 0.3; let d = 21, x, z, y; do { x = c.x - Math.sin(a) * d; z = c.z - Math.cos(a) * d; y = groundAt(x, z); d -= 0.5; } while (d > 3.5 && field(x, y + 2.5, z) < 1); return V(x, y + 2.2, z);
   }
   const INIT = { snowSet: null, flick: 0, lampOut: 1, lampFade: 0, bump: 0, fluid: 0, fluidGo: 0, fade: 1, fadeTo: 1, fadeRate: 0.5, heave: 0, heaveTo: 0, voice: 0, voiceTo: 0, rip: 0, ripTo: 0, blue: 0, blueTo: 0, sit: 0, cabin: 1, cabinTo: 1, touchdown: -1, montage: null, montageI: -1, open: 0, openTo: 0, amberLamp: 0, lastD: undefined };
   const order = ZONES.map((z) => z.id);
@@ -207,7 +213,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     ready: null, onProgress: null, adaptive: true, get resolutionScale() { return post.scale ?? 1; }, get loaded() { return S.loaded; }, path: { curve, checkpoints }, anchors: A, objects: { plover, cockpit, beacons, garden, choir, whales, rovers, stair, room, pryce, arms, get terrain() { return terrain; } }, /** The cabin. seat = seated eye, start = standing behind the seat. walk() keeps p inside and sets its eye height. */
     sub: { seat: SEAT.clone(), yaw: 0, start: V(0, SEAT.y + CABIN.stand, 1.15), controls: Object.keys(cockpit.userData.cabin.at).filter((k) => k !== 'hatch'), walk(p, radius = 0.16, crouch = 0) { S.walkT = S.t; tmp3.copy(p).sub(SEAT); collideCabin(tmp3, Math.min(radius, 0.2)); return p.set(SEAT.x + tmp3.x, SEAT.y + eyeAt(tmp3.z, crouch), SEAT.z + tmp3.z); } }, state: S,
     /** Seen for an instant, then not there. show() every frame while it waits (k 0) and is seen (k to 1). at(id) is a fixed place, or null when the caller may choose. */
-    glimpse: { ids: Q.ids, show(id, p, k = 0) { Q.show(id, p, k, camera.position); }, hide() { Q.hide(); }, at(id) { return id === 'window' ? SEAT.clone().add(V(0.12, 0.16, -2.7)) : id === 'mast' || id === 'double' ? (Q.spot?.id === id ? Q.spot : (Q.spot = Object.assign(spotFor(id), { id }))) : null; } },
+    glimpse: { ids: Q.ids, show(id, p, k = 0) { Q.gain = L.lite ? 0.5 : 1; Q.show(id, farOff(id, p), k, camera.position); }, hide() { Q.hide(); }, at(id) { return id === 'window' ? SEAT.clone().add(V(0.6, 0.6, -16)) : id === 'mast' || id === 'double' ? (Q.spot?.id === id ? Q.spot : (Q.spot = Object.assign(spotFor(id), { id }))) : null; } },
     /** Live list of animals to ask about: { kind, position, visible }. */ fish: life.userData.fish,
     /** Sea bed things to touch: { kind, name, verb, position, visible, range }. */ finds: bed.userData.finds,
     /** Called with ('there' | 'gone', position) when the far figure appears and when it vanishes. */ onStare: null, starer: stare.userData,
@@ -267,7 +273,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
       else if (rovers.visible) { const l = rovers.userData.lamps, sum = l.reduce((a, q) => a + q.level, 0) / 3; flood.position.copy(l[1].pos).add(tmp.set(0, 0.05, -0.12)); flood.target.position.copy(l[1].pos).add(tmp.set(0, -3.6, -9)); flood.color.setRGB(0.88, 0.96, 1); flood.intensity = 130 * sum; flood.angle = 0.82; } else flood.intensity = 0;
       // Animated objects
       if (S.roverQ.length) { for (const q of S.roverQ) { q.d -= dt; if (q.d <= 0) rovers.userData.lamps[q.i].target = 0; } S.roverQ = S.roverQ.filter((q) => q.d > 0); } for (const id in beacons) beacons[id].userData.update(dt, t);
-      cullProps(sub); if (garden.visible && !sub) garden.userData.update(dt, t); if (choir.visible) choir.userData.update(dt, t); rovers.userData.update(dt); if (room.visible) room.userData.update(dt, t); life.visible = !sub && camera.position.z > -390; if (life.visible) life.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), garden.userData.still, lv, scene.fog.density, Math.min(26, L.cut)); if (!sub) { shoals.userData.update(dt, t, camera.position, garden.userData.still, lv, scene.fog.density, Math.min(30, L.cut)); stare.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), scene.fog.density, !!Q.id || !!Q.scare || !!S.montage); } if (deep.visible) deep.userData.update(dt, t, camera.position); if (bed.visible && !sub) bed.userData.update(dt, t, camera.position, Math.min(26, L.cut), lamp, lv, scene.fog, H / (2 * Math.tan((camera.fov * Math.PI) / 360))); else { bed.userData.puffs.visible = false; for (const f of bed.userData.finds) f.visible = false; }
+      cullProps(sub); if (garden.visible && !sub) garden.userData.update(dt, t); if (choir.visible) choir.userData.update(dt, t); rovers.userData.update(dt); if (room.visible) room.userData.update(dt, t); life.visible = !sub && camera.position.z > -390; if (life.visible) life.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), garden.userData.still, lv, scene.fog.density, Math.min(26, L.cut)); if (!sub) { shoals.userData.update(dt, t, camera.position, garden.userData.still, lv, scene.fog.density, Math.min(30, L.cut)); stare.userData.gain = L.lite ? 0.5 : 1; stare.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), scene.fog.density, !!Q.id || !!Q.scare || !!S.montage); } if (deep.visible) deep.userData.update(dt, t, camera.position); if (bed.visible && !sub) bed.userData.update(dt, t, camera.position, Math.min(26, L.cut), lamp, lv, scene.fog, H / (2 * Math.tan((camera.fov * Math.PI) / 360))); else { bed.userData.puffs.visible = false; for (const f of bed.userData.finds) f.visible = false; }
       // Silt that listens
       S.heave = damp(S.heave, S.heaveTo, 0.5, dt); S.voice = damp(S.voice, S.voiceTo * (s.voice ?? (0.55 + 0.45 * Math.sin(t * 3.1) * Math.sin(t * 1.3))), 3, dt); S.rip = damp(S.rip, S.ripTo, 0.4, dt); shared.uHeave.value = S.heave; rippleUniforms.uVoice.value = S.voice; rippleUniforms.uRipple.value = S.rip * 0.5; if (S.zone === 'floor') rippleUniforms.uRingB.value.set(camera.position.x, camera.position.z, 16, 1);
       { const p = s.ping; if (p) { lastPing = p; shared.uPing.value.set(p.origin.x, p.origin.y, p.origin.z, p.radius); } shared.uPingK.value = p ? p.strength ?? 1 : 0; }

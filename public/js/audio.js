@@ -71,7 +71,7 @@ export function createAudio() {
     let b = beds.get(id);
     if (!b) {
       if (level <= 0) return;
-      const g = ctx.createGain(); g.gain.value = 0; g.connect(/^breath_/.test(id) ? breathG : /^heart_/.test(id) ? bus.body : duckG); b = { g, level: 0, src: null }; beds.set(id, b);
+      const g = ctx.createGain(); g.gain.value = 0; g.connect(/^breath_/.test(id) ? breathG : /^heart_/.test(id) ? bus.body : /^listen_/.test(id) ? master : duckG); b = { g, level: 0, src: null }; beds.set(id, b);
     }
     b.level = level;
     if (level > 0 && !b.src) {
@@ -79,7 +79,7 @@ export function createAudio() {
       if (!buf) { b.src = null; return; }
       const s = ctx.createBufferSource(), m = manifest[id]; s.buffer = buf; s.loop = true;
       if (m.loopEnd) { s.loopStart = m.loopStart || 0; s.loopEnd = m.loopEnd; }
-      s.connect(b.g); s.start(0, m.loopStart || 0); b.src = s;
+      s.connect(b.g); s.start(0, (m.loopStart || 0) + (/^listen_/.test(id) ? Math.random() * 20 : 0)); b.src = s; // a listening loop never starts on the same call twice
     }
     const t = ctx.currentTime; b.g.gain.cancelScheduledValues(t); b.g.gain.setTargetAtTime(b.level * (manifest[id]?.gain ?? 1), t, fade / 3);
     if (level <= 0) setTimeout(() => { if (b.level <= 0 && b.src && b.src !== 'loading') { b.src.stop(); b.src = null; buffers.delete(id); files.delete(manifest[id]?.file); } }, fade * 2500);

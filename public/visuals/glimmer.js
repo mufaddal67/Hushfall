@@ -1,12 +1,13 @@
 // Living light in the dark: small shoals that carry their own, and something that stands far off and looks.
 import * as THREE from 'three';
+import { outline } from './quiet.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { V } from './kit.js';
 import { rng, lerp, smooth, damp, clamp } from './noise.js';
 import { at, groundAt } from './layout.js';
 import { field } from './terrain.js';
 
-const PI = Math.PI, BLUE = V(0.22, 0.78, 1), PALE = V(0.72, 1, 0.86);
+const PI = Math.PI, BLUE = V(0.22, 0.78, 1);
 /** z, metres to the side of the route, height over the ground. None below the Fall: nothing lives there. */
 const SHOALS = [[-26, 2.6, 2.2], [-64, -2.4, 2.0], [-92, 3.0, 2.6], [-114, -2.6, 2.3], [-139, 3.2, 2.0], [-172, -3.0, 2.4], [-214, 0.3, 2.6], [-268, 3.0, 2.2], [-309, -3.2, 2.5], [-334, 2.8, 2.0]];
 const EACH = 8, MOST = 3;
@@ -40,27 +41,26 @@ export function lanterns() {
 }
 
 // Where it stands. Each is used once in a dive.
-const POSTS = [[-113, -5.2], [-184, -3.6], [-329, 5.0], [-364, 5.5], [-398, -4.5]];
-/** Someone a long way off, too tall, turned toward you. It is not a person: it is arms, standing the way one would. */
+const POSTS = [[-113, -5.2], [-184, -3.6], [-300, 6], [-364, 5.5], [-398, -4.5]];
+/** Someone a long way off, too tall, turned toward you: only an outline, a little less dark than the dark. It is not a person: it is arms, standing the way one would. */
 export function starer() {
-  const g = new THREE.Group(); g.name = 'starer'; g.visible = false; const parts = [], rope = (pts, r0, r1, n = 14) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), t = new THREE.TubeGeometry(c, n, 1, 6), P = t.attributes.position, q = V(0, 0, 0); for (let i = 0; i <= n; i++) { c.getPointAt(i / n, q); const R = lerp(r0, r1, i / n); for (let j = 0; j <= 6; j++) { const k = i * 7 + j; P.setXYZ(k, q.x + (P.getX(k) - q.x) * R, q.y + (P.getY(k) - q.y) * R, q.z + (P.getZ(k) - q.z) * R); } } t.computeVertexNormals(); parts.push(t); };
+  const g = new THREE.Group(); g.name = 'starer'; g.visible = false; const parts = [], rope = (pts, r0, r1, n = 14) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), t = new THREE.TubeGeometry(c, n, 1, 6), P = t.attributes.position, q = V(0, 0, 0); for (let i = 0; i <= n; i++) { c.getPointAt(i / n, q); const R = 1.7 * lerp(r0, r1, i / n); for (let j = 0; j <= 6; j++) { const k = i * 7 + j; P.setXYZ(k, q.x + (P.getX(k) - q.x) * R, q.y + (P.getY(k) - q.y) * R, q.z + (P.getZ(k) - q.z) * R); } } t.computeVertexNormals(); parts.push(t); };
   for (const s of [-1, 1]) { rope([[s * 0.2, -0.4, 0.1], [s * 0.13, 0.7, 0], [s * 0.09, 1.4, 0.02], [-s * 0.07, 1.9, 0.03], [s * 0.05, 2.35, 0], [s * 0.05, 2.62, 0.02]], 0.05, 0.045, 22); rope([[s * 0.04, 2.3, 0.04], [s * 0.2, 2.26, 0.02], [s * 0.27, 1.75, 0.05], [s * 0.24, 1.15, -0.02], [s * 0.27, 0.62, -0.08]], 0.05, 0.022, 18); for (let f = -1; f < 3; f++) rope([[s * 0.27, 0.64, -0.08], [s * 0.27 + f * 0.022, 0.44, -0.1], [s * 0.26 + f * 0.03, 0.2 + f * 0.02, -0.07]], 0.012, 0.004, 5); }
   rope([[0, 1.5, 0.05], [0.08, 1.85, -0.03], [-0.06, 2.2, 0.03], [0, 2.5, 0]], 0.08, 0.05); rope([[0, 2.45, 0.02], [-0.11, 2.62, -0.02], [-0.06, 2.84, -0.03], [0.07, 2.84, -0.03], [0.11, 2.64, -0.03], [0.02, 2.56, -0.05]], 0.055, 0.045, 18);
-  const body = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ color: 0x787269 })); body.receiveShadow = true; g.add(body);
-  const em = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), eyes = new THREE.Mesh(mergeGeometries([-1, 1].map((s) => new THREE.SphereGeometry(0.026, 8, 6).translate(s * 0.075, 2.69 + s * 0.012, -0.085))), em); g.add(eyes);
+  const body = new THREE.Mesh(mergeGeometries(parts), outline()); body.renderOrder = 2; g.scale.setScalar(1.35); g.add(body);
   const S = POSTS.map(([z, off]) => { let x = at('x', z) + off, y = groundAt(x, z); for (let i = 0; i < 60 && (field(x, y + 1, z) < 0.55 || field(x, y + 2.6, z) < 0.45); i++) { x += (at('x', z) - x) * 0.06; y = groundAt(x, z); } return { p: V(x, y, z), done: false }; });
   /** Clear water between the diver and its eyes. */
   const sees = (a, b) => { const n = Math.ceil(a.distanceTo(b) / 0.8); for (let i = 1; i < n; i++) if (field(lerp(a.x, b.x, i / n), lerp(a.y, b.y, i / n), lerp(a.z, b.z, i / n)) < 0.05) return false; return true; };
-  const head = V(0, 0, 0), st = { posts: S, now: null, k: 0, head, blink: 5, seen: 0, event: null, checkT: 0 };
+  const head = V(0, 0, 0), st = { gain: 1, posts: S, now: null, k: 0, head, seen: 0, event: null, checkT: 0 };
   st.reset = () => { for (const s of S) s.done = false; st.now = null; st.k = 0; g.visible = false; };
   const gone = (why) => { if (st.now) st.now.done = true; const p = st.now?.p; st.now = null; st.k = 0; g.visible = false; if (why && p) st.event?.(why, p); };
   /** far: how far off it can first be made out. `dir` is where the diver looks. */
-  st.update = (dt, t, cam, dir, fog, busy, far = 21) => {
-    if (!st.now) { if ((st.checkT -= dt) > 0 || busy) return; st.checkT = 0.4; for (const s of S) { if (s.done) continue; const d = s.p.distanceTo(cam); if (cam.z < s.p.z - 2) { s.done = true; continue; } if (d > far || d < 12) continue; if (sees(cam, head.copy(s.p).setY(s.p.y + 2.7))) { st.now = s; st.k = 0; st.seen = 0; st.blink = 4; } } if (!st.now) return; g.position.copy(st.now.p); g.visible = true; st.event?.('there', st.now.p); }
-    const d = Math.hypot(cam.x - g.position.x, cam.z - g.position.z); head.copy(g.position).setY(g.position.y + 2.69); st.k = Math.min(1, st.k + dt * 0.5); const look = (head.x - cam.x) * dir.x + (head.y - cam.y) * dir.y + (head.z - cam.z) * dir.z; if (look > 0.9 * head.distanceTo(cam)) st.seen += dt;
+  st.update = (dt, t, cam, dir, fog, busy, far = 34) => {
+    if (!st.now) { if ((st.checkT -= dt) > 0 || busy) return; st.checkT = 0.4; for (const s of S) { if (s.done) continue; const d = s.p.distanceTo(cam); if (cam.z < s.p.z - 2) { s.done = true; continue; } if (d > far || d < 24) continue; if (sees(cam, head.copy(s.p).setY(s.p.y + 3.6))) { st.now = s; st.k = 0; st.seen = 0; } } if (!st.now) return; g.position.copy(st.now.p); g.visible = true; st.event?.('there', st.now.p); }
+    const d = Math.hypot(cam.x - g.position.x, cam.z - g.position.z); head.copy(g.position).setY(g.position.y + 3.6); st.k = Math.min(1, st.k + dt * 0.5); const look = (head.x - cam.x) * dir.x + (head.y - cam.y) * dir.y + (head.z - cam.z) * dir.z; if (look > 0.9 * head.distanceTo(cam)) st.seen += dt;
     // Closer, or gone by: not there any more. No flash, no sound of its own, only somewhat less of the dark.
-    if (d < 9.5) return gone(st.seen > 0.25 ? 'gone' : null); if (d > far + 9 || cam.z < g.position.z - 2) return gone(null);
-    g.rotation.set(0.05, Math.atan2(-(cam.x - g.position.x), -(cam.z - g.position.z)), 0.035 * Math.sin(t * 0.31), 'YXZ'); st.blink -= dt; if (st.blink < -0.14) st.blink = 5 + 4 * Math.abs(Math.sin(t)); const open = st.blink < 0 ? 0 : 1, f = Math.exp(-0.9 * fog * head.distanceTo(cam)); em.color.setRGB(0.62, 1, 0.8).multiplyScalar(3.2 * st.k * f * open); eyes.visible = open > 0; st.glow = 0.009 * st.k * open; };
+    if (d < 21) return gone(st.seen > 0.25 ? 'gone' : null); if (d > far + 8 || cam.z < g.position.z - 2) return gone(null);
+    g.rotation.set(0.05, Math.atan2(-(cam.x - g.position.x), -(cam.z - g.position.z)), 0.035 * Math.sin(t * 0.31), 'YXZ'); body.material.uniforms.k.value = 0.34 * st.gain * st.k * (0.85 + 0.15 * Math.sin(t * 0.43)); };
   g.userData = st; return g;
 }
-export { BLUE, PALE };
+export { BLUE };

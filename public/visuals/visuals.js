@@ -17,6 +17,7 @@ import * as Props from './props.js';
 import { floor as buildFloor, THINGS } from './floor.js';
 import { life as buildLife } from './life.js';
 import { drawings as buildDrawings } from './drawings.js';
+import { lanterns, starer, BLUE, PALE } from './glimmer.js';
 import { seabed as buildSeabed } from './seabed.js';
 import { quiet as buildQuiet } from './quiet.js';
 import { clamp, lerp, smooth, damp } from './noise.js';
@@ -25,17 +26,18 @@ patchWater();
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const SEAT = V(0, 400, 0);
 // Look of each place: water density, haze colour, faint ambient above and below.
+// The deeper, the darker: from the Fall on, almost nothing is seen outside the lamp.
 const LOOK = {
   sub: { d: 0.030, haze: [0.0002, 0.0007, 0.0013], sky: [0.03, 0.07, 0.10], gnd: [0.008, 0.012, 0.016] },
-  sill: { d: 0.036, haze: [0.00035, 0.0016, 0.0027], sky: [0.05, 0.13, 0.19], gnd: [0.012, 0.022, 0.028] },
-  garden: { d: 0.040, haze: [0.0005, 0.0023, 0.0032], sky: [0.07, 0.17, 0.22], gnd: [0.020, 0.036, 0.040] },
-  array: { d: 0.036, haze: [0.0005, 0.0016, 0.0023], sky: [0.055, 0.12, 0.16], gnd: [0.018, 0.026, 0.028] },
-  narrows: { d: 0.060, haze: [0.0002, 0.0007, 0.0011], sky: [0.022, 0.05, 0.065], gnd: [0.007, 0.012, 0.014] },
-  fall: { d: 0.034, haze: [0.0004, 0.0013, 0.0019], sky: [0.05, 0.10, 0.13], gnd: [0.018, 0.024, 0.026] },
-  station: { d: 0.034, haze: [0.0003, 0.0009, 0.0014], sky: [0.032, 0.065, 0.088], gnd: [0.012, 0.018, 0.020] },
-  stair: { d: 0.042, haze: [0.0004, 0.0009, 0.0011], sky: [0.040, 0.065, 0.080], gnd: [0.014, 0.018, 0.018] },
-  room: { d: 0.045, haze: [0.0006, 0.0007, 0.0008], sky: [0.045, 0.052, 0.058], gnd: [0.020, 0.020, 0.018] },
-  floor: { d: 0.030, haze: [0.0003, 0.0009, 0.0015], sky: [0.030, 0.065, 0.092], gnd: [0.012, 0.018, 0.022] },
+  sill: { d: 0.038, haze: [0.00015, 0.00067, 0.00113], sky: [0.021, 0.0546, 0.0798], gnd: [0.00504, 0.00924, 0.01176] },
+  garden: { d: 0.042, haze: [0.00015, 0.00069, 0.00096], sky: [0.021, 0.051, 0.066], gnd: [0.006, 0.0108, 0.012] },
+  array: { d: 0.040, haze: [0.0001, 0.00032, 0.00046], sky: [0.011, 0.024, 0.032], gnd: [0.0036, 0.0052, 0.0056] },
+  narrows: { d: 0.060, haze: [0.00006, 0.00021, 0.00033], sky: [0.0066, 0.015, 0.0195], gnd: [0.0021, 0.0036, 0.0042] },
+  fall: { d: 0.043, haze: [0.00005, 0.00017, 0.00025], sky: [0.0065, 0.013, 0.0169], gnd: [0.00234, 0.00312, 0.00338] },
+  station: { d: 0.043, haze: [0.00003, 0.00009, 0.00014], sky: [0.0032, 0.0065, 0.0088], gnd: [0.0012, 0.0018, 0.002] },
+  stair: { d: 0.046, haze: [0.00004, 0.00009, 0.00011], sky: [0.004, 0.0065, 0.008], gnd: [0.0014, 0.0018, 0.0018] },
+  room: { d: 0.045, haze: [0.0003, 0.00035, 0.0004], sky: [0.0225, 0.026, 0.029], gnd: [0.01, 0.01, 0.009] },
+  floor: { d: 0.036, haze: [0.00004, 0.00012, 0.0002], sky: [0.0039, 0.00845, 0.01196], gnd: [0.00156, 0.00234, 0.00286] },
 };
 
 /** Models every object in the world at one level of detail. */
@@ -68,7 +70,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   cockpit.position.copy(SEAT); scene.add(cockpit); const cabinLights = cockpit.userData.lights; cabinLights.forEach((l) => cockpit.remove(l));
   Object.values(beacons).forEach((b) => world.add(b));
   world.add(garden, choir, whales, rovers, stair, room, line, way);
-  { const x = 5.4, z = -381; pryce.position.set(x, Props.ground(x, z) - 0.02, z); pryce.rotation.y = 0.12; } world.add(pryce); danny.position.set(THINGS.danny[0], PLAIN_Y - 0.4, THINGS.danny[1]); danny.rotation.set(-0.1, PI, 0.09, 'YXZ'); world.add(deep, danny, life, pics, bed, bed.userData.puffs); scene.add(quiet); const Q = quiet.userData;
+  { const x = 5.4, z = -381; pryce.position.set(x, Props.ground(x, z) - 0.02, z); pryce.rotation.y = 0.12; } world.add(pryce); danny.position.set(THINGS.danny[0], PLAIN_Y - 0.4, THINGS.danny[1]); danny.rotation.set(-0.1, PI, 0.09, 'YXZ'); world.add(deep, danny, life, pics, bed, bed.userData.puffs); scene.add(quiet); const Q = quiet.userData, shoals = lanterns(), stare = starer(); world.add(shoals, stare); stare.userData.event = (what, p) => { if (what === 'gone') bed.userData.puff(p.clone().setY(p.y + 0.2), 10, 4, 0.2, 0.2); api?.onStare?.(what, p); };
   const choirAmber = choir.userData.amber.color.clone(), arms = modelArms(tex, L.arms), rig = new THREE.Group(); rig.name = 'rig'; camera.add(rig); rig.add(arms.root); rim.position.z = -0.125; rig.add(rim);
   const models = new Models(rootsOf(W0), L.mesh, (l) => rootsOf(modelWorld(tex, l.detail)), tex), hands = new Rig(arms.root, L.mesh, (l) => modelArms(tex, l.arms).root, tex);
   let extras = null, snow = makeSnow(L.snow, vu, L.box); scene.add(snow); const halos = makeHalos(vu, GLOWS); scene.add(halos);
@@ -118,7 +120,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   const reach = new THREE.Sphere(), within = (g, d) => { let c = g; while (c && !c.isMesh) c = c.children[0]; if (!c) return true; if (c.isInstancedMesh) reach.copy(c.boundingSphere); else { if (!c.geometry.boundingSphere) c.geometry.computeBoundingSphere(); reach.copy(c.geometry.boundingSphere); c.updateWorldMatrix(true, false); reach.applyMatrix4(c.matrixWorld); } return reach.center.distanceTo(camera.position) - reach.radius < d; };
   function cullProps(sub) {
     world.visible = !sub; cockpit.visible = sub; const z = camera.position.z; plover.visible = z > -45; garden.visible = z > -135 && z < -38; choir.visible = z > -205 && z < -112; whales.visible = z > -365 && z < -235; rovers.visible = z > -415 && z < -328; pryce.visible = rovers.visible; stair.visible = z > -475 && z < -362; room.visible = z < -445 && z > -530; for (const c of pics.children) c.visible = within(c, Math.min(26, L.cut)); deep.visible = danny.visible = z < -486; if (deep.visible) for (const c of deep.children) c.visible = within(c, Math.min(60, L.cut)); line.visible = z > -175; way.visible = z < -5 && z > -430; for (const c of way.children) c.visible = within(c, Math.min(50, L.cut));
-    if (L.cut < 60) for (const g of [garden, whales, stair, line]) if (g.visible) for (const c of g.children) if (c.name !== 'fish') c.visible = within(c, L.cut); for (const id in beacons) beacons[id].visible = Math.abs(P[id].at[2] - z) < 70;
+    for (const g of [garden, whales, stair, line]) if (g.visible) for (const c of g.children) if (c.name !== 'fish') c.visible = within(c, L.cut); for (const id in beacons) beacons[id].visible = Math.abs(P[id].at[2] - z) < 70;
     bed.visible = z > -475; if (bed.visible) for (const c of bed.children) c.visible = within(c, /chimneys|rocks/.test(c.name) ? Math.min(50, L.cut * 0.7) : /^(nodule|split_nodule|worm_track|holes|skin)$/.test(c.name) ? 15 : Math.min(32, L.cut * 0.5));
     if (extras?.visible) for (const c of extras.children) c.visible = c.userData.show(z) && (c.isPoints || within(c, c.userData.far));
     if (terrain) for (const c of terrain.children) if (c.name !== 'plain') { const b = c.geometry.boundingSphere; c.visible = b.center.distanceTo(camera.position) - b.radius < L.cut; } else c.visible = z < -455;
@@ -130,6 +132,9 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     for (const id in beacons) { const b = beacons[id].userData; if (beacons[id].visible) G(b.pos, b.color, b.now * 0.5, b.now * 3.4); }
     if (plover.visible) { G(tmp2.copy(plover.userData.amberPos).add(plover.position).clone(), V(1, 0.5, 0.16), 0.18 + 0.12 * Math.max(0, Math.sin(t * 1.6)), 1.2); G(plover.position.clone().add(V(0, 1.47 * HULL, -2.0 * HULL)), V(1, 0.5, 0.17), 0.05, 1.2); for (const l of plover.userData.lampPos) G(l.clone().add(plover.position), V(1, 0.86, 0.66), 0.12, 0); }
     if (Q.glow) G(Q.pos.clone().lerp(camera.position, Q.id ? 0.16 : 0), V(1, 0.72, 0.42), 0.012 * Q.glow, 1.5 * Q.glow, 50);
+    if (life.visible) for (const f of life.userData.fish) if (f.visible && (f.kind === 'jelly' || f.kind === 'dumbo')) G(f.position, BLUE, 0.007, 0.22 * (1 - garden.userData.still * (f.position.z > -127)));
+    if (shoals.visible) for (const l of shoals.userData.lights) G(l.p, BLUE, 0.022 * l.k, 0.75 * l.k);
+    if (stare.visible) G(stare.userData.head, PALE, stare.userData.glow, 0);
     if (choir.visible) choir.userData.lamps.forEach((l) => G(l, V(1, 0.5, 0.14), 0.1 * choir.userData.level, 0.7 * choir.userData.level));
     if (rovers.visible) for (const l of rovers.userData.lamps) G(l.pos, V(0.86, 0.95, 1), 0.09 * l.level, 0);
     if (pryce.visible) G(pryce.position.clone().add(V(0.22, 1.42, -0.12)), V(1, 0.5, 0.15), 0.07, 0.6);
@@ -172,7 +177,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
   const cues = {
     reset() {
       Object.assign(S, INIT); S.roverQ = []; for (const id in beacons) { const b = beacons[id].userData; b.level = b.target = 0.42; b.pulse = 0; }
-      Object.assign(garden.userData, { still: 0, target: 0, leaver: 0 }); choir.userData.level = 1; choir.userData.amber.color.copy(choirAmber); for (const l of rovers.userData.lamps) l.level = l.target = 1; room.userData.reset(); deep.userData.reset(); life.userData.reset(); bed.userData.reset(); Q.settle(); Q.reset(); arms.act = null; lastPing = null; cockpit.userData.cabin.reset();
+      Object.assign(garden.userData, { still: 0, target: 0, leaver: 0 }); choir.userData.level = 1; choir.userData.amber.color.copy(choirAmber); for (const l of rovers.userData.lamps) l.level = l.target = 1; room.userData.reset(); deep.userData.reset(); life.userData.reset(); bed.userData.reset(); shoals.userData.reset(); stare.userData.reset(); Q.settle(); Q.reset(); arms.act = null; lastPing = null; cockpit.userData.cabin.reset();
     },
     /** Set the world up as it stands when a saved game continues at checkpoint p.id. */
     restore(p) {
@@ -205,7 +210,8 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
     glimpse: { ids: Q.ids, show(id, p, k = 0) { Q.show(id, p, k, camera.position); }, hide() { Q.hide(); }, at(id) { return id === 'window' ? SEAT.clone().add(V(0.12, 0.16, -2.7)) : id === 'mast' || id === 'double' ? (Q.spot?.id === id ? Q.spot : (Q.spot = Object.assign(spotFor(id), { id }))) : null; } },
     /** Live list of animals to ask about: { kind, position, visible }. */ fish: life.userData.fish,
     /** Sea bed things to touch: { kind, name, verb, position, visible, range }. */ finds: bed.userData.finds,
-    groundAt, depthAt: (z) => depthAt(z), zoneAt: (z) => zoneAt(z).id, field,
+    /** Called with ('there' | 'gone', position) when the far figure appears and when it vanishes. */ onStare: null, starer: stare.userData,
+    groundAt, depthAt: (z, y) => depthAt(z, y), zoneAt: (z) => zoneAt(z).id, field,
     collide(p, radius = 0.45) {
       if (S.zone === 'sub') return p; const before = p.y; collideRock(p, radius);
       for (let i = 0; i < solids.length; i++) { const o = solids[i], dz = p.z - o.z; if (dz > 3 || dz < -3) continue; const dx = p.x - o.x, m = o.r + radius, q = dx * dx + dz * dz; if (q < m * m && p.y > o.y0 && p.y < o.y1 + radius) { const l = Math.sqrt(q) || 1e-3; p.x = o.x + (dx / l) * m; p.z = o.z + (dz / l) * m; } }
@@ -261,7 +267,7 @@ export function createVisuals({ renderer, scene, camera, quality = 'medium' }) {
       else if (rovers.visible) { const l = rovers.userData.lamps, sum = l.reduce((a, q) => a + q.level, 0) / 3; flood.position.copy(l[1].pos).add(tmp.set(0, 0.05, -0.12)); flood.target.position.copy(l[1].pos).add(tmp.set(0, -3.6, -9)); flood.color.setRGB(0.88, 0.96, 1); flood.intensity = 130 * sum; flood.angle = 0.82; } else flood.intensity = 0;
       // Animated objects
       if (S.roverQ.length) { for (const q of S.roverQ) { q.d -= dt; if (q.d <= 0) rovers.userData.lamps[q.i].target = 0; } S.roverQ = S.roverQ.filter((q) => q.d > 0); } for (const id in beacons) beacons[id].userData.update(dt, t);
-      cullProps(sub); if (garden.visible && !sub) garden.userData.update(dt, t); if (choir.visible) choir.userData.update(dt, t); rovers.userData.update(dt); if (room.visible) room.userData.update(dt, t); life.visible = !sub && camera.position.z > -390; if (life.visible) life.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), garden.userData.still, lv, scene.fog.density, Math.min(26, L.cut)); if (deep.visible) deep.userData.update(dt, t, camera.position); if (bed.visible && !sub) bed.userData.update(dt, t, camera.position, Math.min(26, L.cut), lamp, lv, scene.fog, H / (2 * Math.tan((camera.fov * Math.PI) / 360))); else { bed.userData.puffs.visible = false; for (const f of bed.userData.finds) f.visible = false; }
+      cullProps(sub); if (garden.visible && !sub) garden.userData.update(dt, t); if (choir.visible) choir.userData.update(dt, t); rovers.userData.update(dt); if (room.visible) room.userData.update(dt, t); life.visible = !sub && camera.position.z > -390; if (life.visible) life.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), garden.userData.still, lv, scene.fog.density, Math.min(26, L.cut)); if (!sub) { shoals.userData.update(dt, t, camera.position, garden.userData.still, lv, scene.fog.density, Math.min(30, L.cut)); stare.userData.update(dt, t, camera.position, camera.getWorldDirection(tmp3), scene.fog.density, !!Q.id || !!Q.scare || !!S.montage); } if (deep.visible) deep.userData.update(dt, t, camera.position); if (bed.visible && !sub) bed.userData.update(dt, t, camera.position, Math.min(26, L.cut), lamp, lv, scene.fog, H / (2 * Math.tan((camera.fov * Math.PI) / 360))); else { bed.userData.puffs.visible = false; for (const f of bed.userData.finds) f.visible = false; }
       // Silt that listens
       S.heave = damp(S.heave, S.heaveTo, 0.5, dt); S.voice = damp(S.voice, S.voiceTo * (s.voice ?? (0.55 + 0.45 * Math.sin(t * 3.1) * Math.sin(t * 1.3))), 3, dt); S.rip = damp(S.rip, S.ripTo, 0.4, dt); shared.uHeave.value = S.heave; rippleUniforms.uVoice.value = S.voice; rippleUniforms.uRipple.value = S.rip * 0.5; if (S.zone === 'floor') rippleUniforms.uRingB.value.set(camera.position.x, camera.position.z, 16, 1);
       { const p = s.ping; if (p) { lastPing = p; shared.uPing.value.set(p.origin.x, p.origin.y, p.origin.z, p.radius); } shared.uPingK.value = p ? p.strength ?? 1 : 0; }

@@ -98,7 +98,7 @@ export function seabed(tex, taken = []) {
   const puffs = new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: du, vertexShader: 'attribute vec2 fx; uniform float uPx, uFog, uLk; varying vec4 c; void main(){ vec4 m = viewMatrix * vec4( position, 1. ); float d = length( m.xyz ); c = vec4( vec3( .20, .19, .16 ) * ( .05 + uLk * .5 / ( 1. + d * d * .08 ) ) * exp( -vec3( 2.15, .98, .8 ) * uFog * d * 2. ), fx.x ); gl_PointSize = clamp( fx.y * uPx / max( -m.z, .1 ), 1., 180. ); gl_Position = projectionMatrix * m; }', fragmentShader: 'varying vec4 c; void main(){ float r = length( gl_PointCoord * 2. - 1. ); gl_FragColor = vec4( c.rgb, c.a * smoothstep( 1., 0., r ) ); }' })); puffs.frustumCulled = false; puffs.visible = false; puffs.renderOrder = 18;
   const puff = (p, n, o = 1, up = 0.25, s = 0.12) => { for (let i = 0; i < n; i++) { const d = dust[next = (next + 1) % NP]; d.p.copy(p).add(V((Math.random() - 0.5) * 0.12 * o, 0, (Math.random() - 0.5) * 0.12 * o)); d.v.set((Math.random() - 0.5) * 0.16 * o, up * (0.4 + Math.random()), (Math.random() - 0.5) * 0.16 * o); d.a = 0; d.l = 1.6 + Math.random() * 1.8; d.s = s * (0.6 + Math.random() * 0.8); } };
 
-  const st = { solids, finds, puffs, run: 99, ran: 0, twist: 0, flinch: 0, top: 0, topTo: 0, rolls: [], hum: true };
+  const st = { solids, finds, puffs, puff, run: 99, ran: 0, twist: 0, flinch: 0, top: 0, topTo: 0, rolls: [], hum: true };
   st.touch = (i) => {
     const f = finds[i]; if (!f) return; const p = f.position;
     if (f.kind === 'pillow') puff(p, 7, 1.2, -0.12, 0.05); else if (f.kind === 'holes') { st.run = 0; st.ran = 0; } else if (f.kind === 'chimney') puff(p, 16, 2, -0.3, 0.07);

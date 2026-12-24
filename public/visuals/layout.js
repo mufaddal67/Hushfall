@@ -40,14 +40,14 @@ const N = [
 export const ZONES = [
   { id: 'sub', depth: 0, from: 1e9, at: [0, 0, 9], ambient: 62 },
   { id: 'sill', depth: 7900, from: 60, at: [2.2, 0, -9], ambient: 58 },
-  { id: 'garden', depth: 8240, from: -56, at: [9, 0, -92], ambient: 44 },
-  { id: 'array', depth: 8700, from: -128, at: [-5, 0, -161], ambient: 27 },
-  { id: 'narrows', depth: 9100, from: -190, at: [-7.4, 0, -244], ambient: 12 },
-  { id: 'fall', depth: 9700, from: -250, at: [2, 0, -312], ambient: 4 },
-  { id: 'station', depth: 10300, from: -346, at: [2.6, 0, -380], ambient: 0 },
-  { id: 'stair', depth: 10900, from: -400, at: [1.6, 0, -453], ambient: -9 },
-  { id: 'room', depth: 11200, from: -461, at: [0, 0, -475.4], ambient: -30 },
-  { id: 'floor', depth: 11400, from: -487, at: [0, 0, -575], ambient: null },
+  { id: 'garden', depth: 7922, from: -56, at: [9, 0, -92], ambient: 44 },
+  { id: 'array', depth: 7935, from: -128, at: [-5, 0, -161], ambient: 27 },
+  { id: 'narrows', depth: 7950, from: -190, at: [-7.4, 0, -244], ambient: 12 },
+  { id: 'fall', depth: 7963, from: -250, at: [2, 0, -312], ambient: 4 },
+  { id: 'station', depth: 7972, from: -346, at: [2.6, 0, -380], ambient: 0 },
+  { id: 'stair', depth: 7952, from: -400, at: [1.6, 0, -453], ambient: -9 },
+  { id: 'room', depth: 7952, from: -461, at: [0, 0, -475.4], ambient: -30 },
+  { id: 'floor', depth: 7953, from: -487, at: [0, 0, -575], ambient: null },
 ];
 export const Z_MAX = 48, Z_MIN = -524, PLAIN_Y = -52.5;
 export const STAIR = { z0: -404, z1: -449 };
@@ -118,8 +118,6 @@ export function groundAt(x, z) {
   y = lerp(y, at('y', z), pad);
   return y - dropAt(x, z) + s * 0;
 }
-export const depthAt = (z) => {
-  for (let i = 1; i < ZONES.length - 1; i++) { const a = ZONES[i].at[2], b = ZONES[i + 1].at[2]; if (z > b) return lerp(ZONES[i].depth, ZONES[i + 1].depth, clamp((a - z) / (a - b))); }
-  return 11400;
-};
+/** One metre per metre. With `y` it is the diver's own depth, so it falls when they climb; without, the depth of the ground on the route. */
+export const depthAt = (z, y = at('y', z)) => 7900 + at('y', -9) - y;
 export const zoneAt = (z) => { let r = ZONES[1]; for (let i = 1; i < ZONES.length; i++) if (z <= ZONES[i].from) r = ZONES[i]; return r; };

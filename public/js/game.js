@@ -588,6 +588,10 @@ addEventListener('pointerdown', wake); addEventListener('keydown', wake);
     for (const l of script.checkpoints.find(c => c.id === 'end_stay')?.beats.flatMap(b => b.lines || []) || []) if (l.who === 'nell' && l.mode === 'radio') l.clips = (l.clips || [l.id]).map(x => audio.manifest[x + '__radio'] ? x + '__radio' : x);
     say('Building the trench'); await new Promise(r => setTimeout(r, 30));
     const { createVisuals } = await import('../visuals/visuals.js'); vis = await createVisuals({ renderer, scene, camera, quality });
+    vis.onStare = (what, at) => { // somebody far off, looking this way
+if (what === 'there') { G.stare = audio.play('stare_there', { pos: at?.clone?.(), wet: 1 }); if (!G.hushed) audio.level('amb', .66, 2); }
+      else { G.stare?.then(h => h?.stop(.3)); G.stare = null; audio.play('stare_gone', { pos: at?.clone?.(), wet: 1 }); if (!G.hushed) audio.level('amb', 1, 1.2); }
+    };
     vis.onProgress = p => say(`Building the trench: ${Math.round(p * 100)}%`); await vis.ready;
     dir = createDirector({ script, audio, subs, onCue: (n, p) => { if (n !== 'sub_use') cue(n, p); }, // the cabin works its own controls
       anchors: () => vis.anchors, ui }); dir.on('choice', id => ending(id));

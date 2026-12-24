@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Kit, box, cyl, sph, tor, cap, lathe, tube, displace, V, glow, seg, atLeast } from './kit.js';
 import { surf, shared } from './surface.js';
 import { rng, noise3, clamp, lerp, smooth } from './noise.js';
+import { field } from './terrain.js';
 import { at, groundAt, STAIR, ZONES } from './layout.js';
 import { suitMats } from './suit.js';
 import { Hand, theThing } from './drawings.js';
@@ -40,12 +41,13 @@ export function beacons(tex) {
 }
 // ---- The honest guide line: rope bolted to rock, Sill to Choir only --------
 export function guideLine(tex) {
-  const g = new THREE.Group(); g.name = 'guide_line'; const rope = surf(tex.weave, { color: 0x9a9280, rough: 0.95, scale: 8, bump: 1, grime: 0.7 }), steel = surf(tex.metal, { color: 0x7d7f80, rough: 0.4, metal: 0.9, scale: 4, grime: 0.6 });
+  const g = new THREE.Group(); g.name = 'guide_line'; const rope = surf(tex.weave, { color: 0xf2ecd6, rough: 0.8, scale: 8, bump: 0.7, grime: 0.15, vertex: 'transformed += normal * clamp( distance( position, cameraPosition ) * .0017 - .006, 0., .04 );', emit: 'totalEmissiveRadiance += vec3( .010, .012, .011 );' }), steel = surf(tex.metal, { color: 0x7d7f80, rough: 0.4, metal: 0.9, scale: 4, grime: 0.6 });
   const tag = new THREE.MeshStandardMaterial({ color: 0xd8dde0, roughness: 0.25, metalness: 0.1 }); const pins = []; const r = rng(12);
-  for (let z = 5; z > -147; z -= 5.2 + r()) { const x = at('x', z) - lerp(1.7, 2.4, r()), h = 0.52 + r() * 0.15; pins.push(V(x, ground(x, z) + h, z)); }
+  for (let z = 5; z > -147; z -= 5.2 + r()) { let x = at('x', z) - lerp(1.1, 1.6, r()); const h = 0.52 + r() * 0.15; while (x < at('x', z) - 0.3 && field(x, ground(x, z) + h, z) < 0.35) x += 0.1; pins.push(V(x, ground(x, z) + h, z)); }
+  /** Up out of any rock it would run through. */ const clear = (w) => { for (let i = 0; i < 40 && field(w.x, w.y, w.z) < 0.06; i++) w.y += 0.04; return w; };
   for (let c = 0; c < pins.length - 1; c += 5) {
-    const seg = pins.slice(c, c + 6), k = new Kit(), pts = []; seg.forEach((p, i) => { pts.push(p); if (i < seg.length - 1) { const q = seg[i + 1]; for (const u of [0.25, 0.5, 0.75]) { const w = p.clone().lerp(q, u); w.y = Math.max(w.y - Math.sin(u * PI) * 0.26, ground(w.x, w.z) + 0.02); pts.push(w); } } });
-    k.add(rope, tube(pts, 0.011, pts.length * 5, 6));
+    const seg = pins.slice(c, c + 6), k = new Kit(), pts = []; seg.forEach((p, i) => { pts.push(p); if (i < seg.length - 1) { const q = seg[i + 1]; for (const u of [0.17, 0.33, 0.5, 0.67, 0.83]) { const w = p.clone().lerp(q, u); w.y = Math.max(w.y - Math.sin(u * PI) * 0.2, ground(w.x, w.z) + 0.06); pts.push(clear(w)); } } });
+    k.add(rope, tube(pts, 0.014, pts.length * 4, 6));
     seg.slice(0, 5).forEach((p, i) => { k.add(steel, cyl(0.012, 0.016, 0.95, 8), [p.x, p.y - 0.42, p.z], [0.05, 0, 0.04]); k.add(steel, tor(0.024, 0.006, 18, 6), [p.x, p.y, p.z]); if ((c + i) % 2 === 0) k.add(tag, box(0.045, 0.028, 0.003, 0.001), [p.x, p.y - 0.045, p.z + 0.014], [0, 0.3, 0]); });
     g.add(k.build());
   }

@@ -18,4 +18,4 @@ WASD to swim, mouse to look, Space and C to rise and sink, F for the lamp, Q for
 
 ## Credits
 
-Some sounds from earshot by Leon Lin (MIT). The full list is in `public/audio/CREDITS-SOUNDS.txt`. three.js is under the MIT licence in `public/lib/LICENSE.txt`. Fonts are B612 and B612 Mono from Google Fonts.
+Some sounds from earshot by Leon Lin (MIT). Voices: Built with Fish Audio. The full list is in `public/audio/CREDITS-SOUNDS.txt`. three.js is under the MIT licence in `public/lib/LICENSE.txt`. Fonts are B612 and B612 Mono from Google Fonts.

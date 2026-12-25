@@ -6,7 +6,7 @@ import { rng, noise3, clamp, lerp, smooth } from './noise.js';
 import { field } from './terrain.js';
 import { at, groundAt, STAIR, ZONES } from './layout.js';
 import { suitMats } from './suit.js';
-import { Hand, theThing } from './drawings.js';
+import { armSkin } from './floor.js';
 
 const PI = Math.PI, UP = V(0, 1, 0);
 const zone = (id) => ZONES.find((z) => z.id === id);
@@ -30,7 +30,7 @@ export function beacons(tex) {
     k.add(steel, lathe([[0.0, -0.35], [0.018, -0.1], [0.022, 0.6], [0.05, 0.7], [0.062, 0.74], [0.062, 0.77], [0, 0.77]], 20)); k.add(steel, cyl(0.075, 0.09, 0.02, 24), [0, 0.03, 0]);
     k.add(cage, lathe([[0.07, 0.95], [0.074, 0.965], [0.05, 0.995], [0.015, 1.01], [0, 1.012]], 28)); for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2; k.add(cage, tube([[Math.cos(a) * 0.055, 0.765, Math.sin(a) * 0.055], [Math.cos(a) * 0.079, 0.86, Math.sin(a) * 0.079], [Math.cos(a) * 0.068, 0.96, Math.sin(a) * 0.068]], 0.0035, 10, 6)); }
     k.add(cage, tor(0.078, 0.003, 36, 6), [0, 0.86, 0], [PI / 2, 0, 0]);
-    if (id === 'narrows' || id === 'fall' || id === 'stair') { k.add(paper, box(0.085, 0.13, 0.034, 0.008, 3), [0.045, 0.52, 0.03], [0, 0.35, 0.07]); k.add(cage, tor(0.028, 0.0035, 22, 6), [0.0, 0.56, 0], [PI / 2, 0, 0]); k.add(cage, tor(0.028, 0.0035, 22, 6), [0.0, 0.48, 0], [PI / 2, 0, 0]); for (let i = 0; i < 3; i++) k.add(steel, box(0.05, 0.004, 0.003, 0.001), [0.05, 0.5 + i * 0.012, 0.05], [0, 0.35, 0.07]); }
+    if (id === 'stair') { k.add(paper, box(0.085, 0.13, 0.034, 0.008, 3), [0.045, 0.52, 0.03], [0, 0.35, 0.07]); k.add(cage, tor(0.028, 0.0035, 22, 6), [0.0, 0.56, 0], [PI / 2, 0, 0]); k.add(cage, tor(0.028, 0.0035, 22, 6), [0.0, 0.48, 0], [PI / 2, 0, 0]); for (let i = 0; i < 3; i++) k.add(steel, box(0.05, 0.004, 0.003, 0.001), [0.05, 0.5 + i * 0.012, 0.05], [0, 0.35, 0.07]); }
     g.add(k.build());
     const mat = new THREE.MeshBasicMaterial({ toneMapped: false }); const bulb = new THREE.Mesh(sph(0.046, 24, 18), mat); bulb.scale.y = 1.55; bulb.position.y = 0.86; g.add(bulb);
     const st = { level: 0.42, target: 0.42, pulse: 0, mat, pos: V(x, g.position.y + 0.86, zz), color: V(1, 0.47, 0.12), seed: x * 3.1 };
@@ -146,7 +146,7 @@ export function whaleFall(tex) {
 // ---- The Parking Lot -------------------------------------------------------
 export function rovers(tex) {
   const g = new THREE.Group(); g.name = 'rovers'; const [cx, , cz] = [-4.4, 0, -386]; const steel = surf(tex.metal, { color: 0x4a4f53, rough: 0.42, metal: 0.8, scale: 2, wear: 0.5, grime: 0.35 }), dark = surf(tex.rubber, { color: 0x17191b, rough: 0.6, scale: 4, grime: 0.35 });
-  const lamps = [], cols = [0xc8871c, 0xb9bcb8, 0x9c3b22];
+  const grown = armSkin(tex); const lamps = [], cols = [0xc8871c, 0xb9bcb8, 0x9c3b22];
   cols.forEach((col, i) => {
     const foam = surf(tex.metal, { color: col, rough: 0.45, scale: 1.2, bump: 0.25, wear: 0.55, grime: 0.55 }), k = new Kit(), lm = glow(0xf0f6ff, 11), x = cx + (i - 1) * 3.1 - 0.4, z = cz;
     k.add(foam, box(1.42, 0.5, 1.9, 0.12, 5), [0, 1.33, 0]); k.add(foam, box(1.0, 0.1, 1.2, 0.04, 3), [0, 1.6, 0.15]); k.add(steel, tor(0.12, 0.022, 22, 8), [0, 1.72, 0.1]);
@@ -154,6 +154,8 @@ export function rovers(tex) {
     k.add(steel, cyl(0.17, 0.17, 1.1, 24), [0.18, 0.5, 0.05], [PI / 2, 0, 0]); k.add(dark, cyl(0.13, 0.13, 0.9, 24), [-0.24, 0.42, 0], [PI / 2, 0, 0]); k.add(steel, lathe([[0, 0.09], [0.08, 0.085], [0.1, 0.02], [0.1, -0.08]], 24), [0, 0.8, -0.95], [-PI / 2 - 0.45, 0, 0]); k.add(dark, sph(0.07, 20, 14), [0, 0.775, -1.03]);
     for (const s of [-1, 1]) { k.add(steel, cyl(0.06, 0.06, 0.08, 18), [s * 0.5, 1.02, 0.97], [PI / 2, 0, 0]); k.add(lm, new THREE.CircleGeometry(0.045, 18), [s * 0.5, 1.02, 1.012]); }
     k.add(dark, tube([[0, 1.7, 0.1], [0.1, 1.95, 0.5], [0.45, 1.3, 1.3], [0.9, 0.1, 1.9], [0.5, 0.05, 2.7]], 0.017, 40, 6)); for (let q = 0; q < 6; q++) k.add(dark, tube([[-0.5 + q * 0.2, 1.08, -0.6 + q * 0.1], [-0.4 + q * 0.16, 0.85, -0.2], [-0.2 + q * 0.1, 0.6, 0.2]], 0.012, 12, 5));
+    // Eleven days here, and already it has hold of them.
+    for (let q = 0; q < 5; q++) { const s = q % 2 ? 1 : -1, zz = -0.8 + q * 0.42, w = 0.12 * Math.sin(q * 2.3 + i); k.add(grown, tube([[s * (1.7 + 0.3 * Math.sin(q + i)), -0.3, zz + 0.4], [s * 1.05, 0.12, zz + 0.2], [s * 0.86, 0.9, zz + w], [s * 0.74, 1.62, zz], [s * 0.1, 1.72, zz - w], [-s * 0.6, 1.63, zz + w], [-s * 0.84, 1.2, zz + 0.1]], (t) => 0.062 * (1 - 0.8 * t) + 0.012 * Math.exp(-((t - 0.5) ** 2) * 200), 20, 6)); }
     const o = k.build('rover_' + (i + 1)); o.position.set(x, ground(x, z), z); g.add(o); lamps.push({ mat: lm, base: lm.color.clone(), level: 1, target: 1, pos: V(x, o.position.y + 0.95, z - 1.1), dir: V(0, -0.42, -1).normalize() });
   });
   g.userData = { lamps, update(dt) { for (const l of lamps) { l.level += (l.target - l.level) * (1 - Math.exp(-dt * 16)); l.mat.color.copy(l.base).multiplyScalar(Math.max(0.002, l.level)); } } }; return g;
@@ -164,39 +166,6 @@ export function stair(tex) {
   for (let row = 0; row < 52; row++) for (let c = -11; c <= 11; c++) { const x = (c + (row % 2) * 0.5) * w, z = STAIR.z0 + 1 - row * R * 1.5; if (z < STAIR.z1 - 8 && Math.abs(x) < 2.4) continue; const X = Math.abs(x), j = noise3(x * 1.7, 0, z * 1.7), side = Math.max(0, X - 2.5), treadZ = Math.round((z - STAIR.z0) / (R * 3)) * R * 3 + STAIR.z0; const y = at('y', X < 2.6 ? treadZ : z) + Math.pow(side, 1.35) * 0.8 * (0.75 + 0.8 * noise3(x * 0.4, 3, z * 0.18)) + j * (0.17 + Math.min(1.1, side * 0.4)); m.push(place(x, y, z, (j * 0.06), 1, j * 0.012, noise3(x, 8, z) * 0.02)); }
   const prism = lathe([[R * 0.985, -13], [R * 0.985, -0.045], [R * 0.93, 0], [0, 0.012]], 6), k = new Kit(); const gg = prism.toNonIndexed(); gg.computeVertexNormals(); k.add(basalt, gg, null, [0, PI / 6, 0]); for (const q of byZ(m, 12)) g.add(instance(k, q, 'columns')); return g;
 }
-// ---- The Room --------------------------------------------------------------
-export function room(tex) {
-  const g = new THREE.Group(); g.name = 'room'; const cx = 0, cz = -475.4, y0 = ground(cx, cz) - 0.03; g.position.set(cx, y0, cz); const uF = { uFall: { value: 0 } };
-  // Slump: everything made of silt pours down and spreads out.
-  const vp = 'uniform float uFall;', vx = 'float hf = max( transformed.y, 0. ); float ff = smoothstep( hf * .28, hf * .28 + .62, uFall * 1.25 ); float nn = sin( transformed.x * 23. + transformed.z * 17. ) * .5 + .5; transformed.y = mix( transformed.y, .03 + .07 * nn * exp( -dot( transformed.xz, transformed.xz ) * .5 ), ff ); transformed.xz *= 1. + ff * ( .25 + .4 * nn ) * hf;';
-  const shell = 'float sh = smoothstep( .74, .80, texture2D( uGrime, vTriP.xz * 1.7 + vTriP.y ).b ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .62, .58, .52 ), sh * .7 );';
-  const silt = surf(tex.silt, { color: 0x7d7463, rough: 0.93, scale: 1.3, bump: 1.0, grime: 0.25, tint: 0xd9d2c4, uniforms: uF, vertPars: vp, vertex: vx, albedo: shell }), pale = surf(tex.silt, { color: 0x91887a, rough: 0.8, scale: 3.5, bump: 0.6, grime: 0.1, uniforms: uF, vertPars: vp, vertex: vx, albedo: shell }), k = new Kit(); const B = (m, x, y, z, w, h, d, r = 0.02, rot) => k.add(m, box(w, h, d, r, 2), [x, y, z], rot);
-  // Operator's desk facing -Z, screens at the back. Proportions drift: too many drawers, legs of different lengths.
-  B(silt, 0, 0.74, -0.55, 2.1, 0.07, 0.82, 0.028); for (const s of [-1, 1]) { B(silt, s * 0.82, 0.37, -0.55, 0.42, 0.72, 0.74, 0.02); for (let i = 0; i < (s > 0 ? 6 : 4); i++) { const n = s > 0 ? 6 : 4, h = 0.64 / n; B(pale, s * 0.82, 0.06 + h * (i + 0.5), -0.172, 0.36, h * 0.8, 0.025, 0.008); k.add(silt, tube([[s * 0.82 - 0.05, 0.06 + h * (i + 0.55), -0.155], [s * 0.82, 0.055 + h * (i + 0.5), -0.13], [s * 0.82 + 0.05, 0.06 + h * (i + 0.55), -0.155]], 0.007, 8, 6)); } }
-  const scr = [[-0.62, 1.09, -0.74, 0.42, 0.33], [0, 1.13, -0.8, 0.0, 0.4], [0.62, 1.07, -0.72, -0.42, 0.31]]; scr.forEach(([x, y, z, ry, h]) => { k.at([x, y, z], [0.0, ry, 0], () => { k.add(silt, box(h * 1.42, h * 1.16, 0.3, 0.04, 3), [0, 0, -0.1]); k.add(pale, box(h * 1.3, h * 1.02, 0.03, 0.03, 3), [0, 0.01, 0.055]); k.add(silt, box(0.2, 0.14, 0.16, 0.03), [0, -h * 0.65, -0.06]); k.add(silt, box(0.34, 0.03, 0.26, 0.012), [0, -h * 0.65 - 0.075, -0.05]); }); });
-  k.at([0, 0.79, -0.36], [0.06, 0, 0], () => { B(silt, 0, 0, 0, 0.56, 0.028, 0.2, 0.01); for (let r = 0; r < 4; r++) for (let c = 0; c < 13; c++) B(pale, -0.246 + c * 0.041, 0.021, -0.066 + r * 0.044, 0.033, 0.016, 0.033, 0.005); }); // keyboard
-  // Desk lamp, phone, folders, chair, wall clock with no hands, a window that looks into rock.
-  k.add(silt, cyl(0.09, 0.1, 0.03, 26), [-0.88, 0.79, -0.42]); k.add(silt, tube([[-0.88, 0.8, -0.42], [-0.96, 1.02, -0.5], [-0.8, 1.24, -0.46], [-0.7, 1.21, -0.42]], 0.012, 24, 8)); k.add(silt, lathe([[0.022, 0.09], [0.05, 0.06], [0.092, -0.03], [0.086, -0.03], [0.045, 0.045]], 28), [-0.68, 1.19, -0.41], [0.1, 0, 0.35]);
-  k.add(silt, box(0.2, 0.05, 0.17, 0.02, 3), [0.88, 0.8, -0.42], [0.12, -0.3, 0]); k.add(silt, tube([[0.79, 0.85, -0.4], [0.8, 0.88, -0.41], [0.96, 0.88, -0.46], [0.97, 0.85, -0.46]], 0.019, 16, 8)); for (let i = 0; i < 5; i++) B(i % 2 ? pale : silt, 0.4 + (i % 3) * 0.008, 0.785 + i * 0.012, -0.3, 0.21, 0.01, 0.28, 0.002, [0, 0.1 * (i - 2), 0]);
-  k.at([-0.28, 0, 0.62], [0, 2.75, 0], () => { B(silt, 0, 0.47, 0, 0.46, 0.08, 0.44, 0.035); B(silt, 0, 0.85, 0.22, 0.42, 0.5, 0.06, 0.03, [0.13, 0, 0]); k.add(silt, cyl(0.03, 0.03, 0.4, 14), [0, 0.25, 0]); for (let i = 0; i < 5; i++) { const a = i * 1.2566; k.add(silt, tube([[0, 0.09, 0], [Math.cos(a) * 0.28, 0.03, Math.sin(a) * 0.28]], 0.02, 5, 6)); } });
-  k.add(silt, tor(0.17, 0.018, 36, 8), [1.42, 1.95, -1.1]); k.add(pale, cyl(0.16, 0.16, 0.02, 36), [1.42, 1.95, -1.12], [PI / 2, 0, 0]); for (let i = 0; i < 13; i++) { const a = (i / 13) * PI * 2; k.add(silt, box(0.012, 0.03, 0.01, 0.003), [1.42 + Math.sin(a) * 0.13, 1.95 + Math.cos(a) * 0.13, -1.105], [0, 0, -a]); }
-  k.at([-1.55, 1.65, -1.05], [0, 0.35, 0], () => { for (const s of [-1, 0, 1]) { B(silt, s * 0.4, 0, 0, 0.05, 1.1, 0.07); if (s) B(silt, 0, s * 0.53, 0, 0.88, 0.06, 0.08); } B(silt, 0, 0.02, 0, 0.8, 0.035, 0.05); B(silt, 0, -0.58, 0.05, 0.98, 0.045, 0.2); });
-  B(silt, 1.55, 0.95, -0.2, 0.34, 1.9, 1.1, 0.03); for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) if ((i * 7 + j * 5) % 6) B((i + j) % 3 ? silt : pale, 1.37, 0.3 + j * 0.44, -0.64 + i * 0.105, 0.06, 0.3 + ((i * 3) % 4) * 0.015, 0.075, 0.008, [((i % 4) - 1.5) * 0.02, 0, 0]);
-  // Mug with two handles; a child's drawing pressed into a sheet of shell.
-  k.add(pale, lathe([[0, 0.004], [0.038, 0.004], [0.042, 0.02], [0.042, 0.098], [0.0375, 0.098], [0.036, 0.02], [0, 0.016]], 32), [-0.42, 0.777, -0.27]); for (const s of [-1, 1]) k.add(pale, tor(0.026, 0.0065, 20, 8, PI), [-0.42 + s * 0.041, 0.828, -0.27], [0, 0, -s * PI / 2]);
-  k.traverse; const main = k.build('room_silt'); main.traverse((o) => { o.frustumCulled = false; }); g.add(main);
-  // Nell's own doodle: the same spiral with the same long lines.
-  const dh = new Hand(512, 640, 77, { col: '#3d352a', w: 3.4, passes: 2, wob: 1.6 }); dh.x.fillStyle = '#b8ad97'; dh.x.fillRect(0, 0, 512, 640); theThing(dh, 0.4, 0.5, 0.17, 1, 34, 0.24, 4); const dt_ = dh.texture();
-  const draw = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.262, 8, 8), new THREE.MeshStandardMaterial({ map: dt_, roughness: 0.95 })); const pp = draw.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.pow(Math.max(0, pp.getY(i) - 0.05) * 7, 2) * 0.02); draw.geometry.computeVertexNormals(); draw.position.set(-0.3, 1.16, -0.605); draw.position.set(0.29, 1.4, -0.72); draw.rotation.set(-0.08, -0.12, 0.05); g.add(draw);
-  // Screens glow faintly, text mirrored.
-  const sc = new OffscreenCanvas(256, 192), s = sc.getContext('2d'); s.fillStyle = '#0a0705'; s.fillRect(0, 0, 256, 192); s.save(); s.translate(256, 0); s.scale(-1, 1); s.fillStyle = '#caa06a'; s.font = '15px monospace'; ['LINE 4   D. SORLEY', 'STATUS   OPEN', '', 'ELAPSED  00:41:00', '', 'OPERATOR', '> N. SORLEY', '> _'].forEach((q, i) => s.fillText(q, 14, 28 + i * 20)); s.restore(); const st_ = new THREE.CanvasTexture(sc); st_.colorSpace = THREE.SRGBColorSpace; const scrM = new THREE.MeshBasicMaterial({ map: st_, color: new THREE.Color(0.5, 0.5, 0.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); const screens = scr.map(([x, y, z, ry, h]) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(h * 1.15, h * 0.88), scrM); p.position.set(x + Math.sin(ry) * 0.073, y + 0.01, z + Math.cos(ry) * 0.073); p.rotation.y = ry; g.add(p); return p; });
-  // The one real thing.
-  const sm = suitMats(tex), hk = new Kit(), pl = surf(tex.rubber, { color: 0x121314, rough: 0.35, scale: 10, bump: 0.3, grime: 0 }), foam = surf(tex.rubber, { color: 0x2b2624, rough: 0.95, scale: 14, bump: 1, grime: 0 }); hk.add(pl, tor(0.088, 0.0075, 40, 10, PI), [0, 0.085, 0], null, [1, 1.05, 2.2]); hk.add(foam, tor(0.084, 0.007, 30, 8, PI * 0.5), [0, 0.085, 0], [0, 0, PI * 0.25], [1, 1.05, 2.6]); for (const q of [-1, 1]) { hk.add(sm.steel, box(0.006, 0.05, 0.012, 0.002), [q * 0.088, 0.07, 0]); hk.add(pl, cyl(0.036, 0.04, 0.022, 32), [q * 0.09, 0.042, 0], [0, 0, PI / 2]); hk.add(foam, tor(0.027, 0.0115, 30, 10), [q * 0.074, 0.042, 0], [0, PI / 2, 0]); } hk.add(pl, tube([[-0.1, 0.03, 0], [-0.11, 0.0, -0.05], [-0.075, -0.012, -0.1], [-0.03, -0.01, -0.118]], 0.0035, 20, 6)); hk.add(foam, sph(0.011, 14, 10), [-0.026, -0.01, -0.119]); hk.add(pl, tube([[0.1, 0.02, 0], [0.13, -0.02, 0.03], [0.17, -0.012, 0.12], [0.08, -0.016, 0.2], [0.2, -0.014, 0.24], [0.3, -0.018, 0.1]], 0.0035, 50, 6));
-  const headset = hk.build('headset'); headset.position.set(0.05, 0.818, -0.2); headset.rotation.set(-0.22, -0.5, 0.0); const led = glow(0xff8a24, 5); const ln = new THREE.Mesh(sph(0.0035, 10, 8), led); ln.position.set(0.103, 0.045, 0.012); headset.add(ln); g.add(headset);
-  let fall = 0, going = 0; const W = (x, y, z) => V(cx + x, y0 + y, cz + z);
-  g.userData = { headset, screens, mug: W(-0.42, 0.83, -0.27), drawing: W(0.29, 1.4, -0.72), headsetPos: W(0.05, 0.86, -0.2), lampPos: W(-0.67, 1.13, -0.4), get power() { return 1 - fall; }, collapse(now) { going = 1; if (now) fall = 0.999; }, reset() { main.children.forEach((c) => { c.castShadow = true; }); draw.position.y = 1.4; draw.rotation.x = -0.08; headset.visible = true; going = fall = 0; uF.uFall.value = 0; draw.visible = true; }, update(dt, t) { if (going) { fall = Math.min(1, fall + dt / 5.5); uF.uFall.value = fall; if (fall > 0.12) main.children.forEach((c) => { c.castShadow = false; }); draw.position.y = 1.4 - smooth(0.2, 0.6, fall) * 1.36; draw.rotation.x = -0.08 - smooth(0.2, 0.6, fall) * 1.45; } scrM.color.setScalar((0.24 + 0.06 * Math.sin(t * 9) * Math.sin(t * 1.7)) * Math.max(0, 1 - fall * 4)); } }; return g;
-}
-
 // ---- Along the way ---------------------------------------------------------
 /** Leaning spires, fallen bone and lone sponges, so the lamp always has something to find. */
 export function wayside(tex) {

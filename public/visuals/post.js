@@ -107,9 +107,9 @@ export class Post {
       s += texture2D( t, vUv + px * vec2(-2,0) ).rgb + texture2D( t, vUv + px * vec2(2,0) ).rgb + texture2D( t, vUv + px * vec2(0,-2) ).rgb + texture2D( t, vUv + px * vec2(0,2) ).rgb;
       s += 2. * ( texture2D( t, vUv + px * vec2(-1,1) ).rgb + texture2D( t, vUv + px * vec2(1,1) ).rgb + texture2D( t, vUv + px * vec2(1,-1) ).rgb + texture2D( t, vUv + px * vec2(-1,-1) ).rgb );
       gl_FragColor = vec4( texture2D( tB, vUv ).rgb + s / 12. * k, 1. ); }`, { t: { value: null }, tB: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 0.9 } });
-    this.fu = { t: { value: null }, tB: { value: null }, uTime: { value: 0 }, uStress: { value: 0 }, uAspect: { value: 1 }, uExposure: { value: 1 }, uFade: { value: 1 }, uFluid: { value: 0 }, uGrain: { value: 1 }, uVisor: { value: 1 }, uFlash: { value: 0 }, uSat: { value: 1 }, uPulse: { value: 0 }, uBeamA: { value: new THREE.Vector2() }, uBeamB: { value: new THREE.Vector2() }, uBeamC: { value: new THREE.Vector3() }, uBright: { value: 1 }, uBreath: { value: 0 } };
+    this.fu = { t: { value: null }, tB: { value: null }, uTime: { value: 0 }, uStress: { value: 0 }, uAspect: { value: 1 }, uExposure: { value: 1 }, uFade: { value: 1 }, uFluid: { value: 0 }, uGrain: { value: 1 }, uVisor: { value: 1 }, uFlash: { value: 0 }, uTwo: { value: 0 }, uSat: { value: 1 }, uPulse: { value: 0 }, uBeamA: { value: new THREE.Vector2() }, uBeamB: { value: new THREE.Vector2() }, uBeamC: { value: new THREE.Vector3() }, uBright: { value: 1 }, uBreath: { value: 0 } };
     const finalSrc = `
-      uniform sampler2D t, tB; uniform float uTime, uStress, uAspect, uExposure, uFade, uFluid, uGrain, uVisor, uFlash, uSat, uPulse, uBright, uBreath; uniform vec2 uBeamA, uBeamB; uniform vec3 uBeamC;
+      uniform sampler2D t, tB; uniform float uTime, uStress, uAspect, uExposure, uFade, uFluid, uGrain, uVisor, uFlash, uTwo, uSat, uPulse, uBright, uBreath; uniform vec2 uBeamA, uBeamB; uniform vec3 uBeamC;
       float h( vec2 p ){ vec3 q = fract( vec3( p.xyx ) * .1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
       float vn( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f*f*(3.-2.*f); return mix( mix( h(i), h(i+vec2(1,0)), f.x ), mix( h(i+vec2(0,1)), h(i+vec2(1,1)), f.x ), f.y ); }
       vec3 aces( vec3 x ){ return clamp( ( x * ( 2.51 * x + .03 ) ) / ( x * ( 2.43 * x + .59 ) + .14 ), 0., 1. ); }
@@ -150,7 +150,12 @@ export class Post {
         float L = dot( col, vec3( .333 ) ); col += vec3( .000, .0035, .0085 ) * ( 1. - L );
         float g = h( gl_FragCoord.xy + fract( uTime * 7.13 ) * 311. ) + h( gl_FragCoord.yx * 1.13 + fract( uTime * 3.7 ) * 173. ) - 1.;
         col += g * uGrain * mix( .020, .034, uStress ) * ( .35 + .65 * smoothstep( 0., .3, L ) );
-        col += uFlash; gl_FragColor = vec4( col * uFade, 1. );
+        col += uFlash; col *= uFade;
+        if ( uTwo > 0. ) { // Two small lights and nothing else. Lamps, or eyes: the same spacing and slight tilt as both.
+          vec2 p = ( vUv - .5 ) * vec2( uAspect, 1. ); float px = fwidth( p.y ), a = length( p - vec2( -.0125, .0010 ) ), b = length( p - vec2( .0125, -.0008 ) ), r = max( .0025, px * 1.1 );
+          float k = 1. - smoothstep( r - px, r + px, a ) + .92 * ( 1. - smoothstep( r - px, r + px, b ) ); float halo = exp( -a * a * 26000. ) + .92 * exp( -b * b * 26000. );
+          col += uTwo * ( vec3( 1., .62, .24 ) * k + vec3( .30, .13, .03 ) * halo ); }
+        gl_FragColor = vec4( col, 1. );
       }`; this.finalMat = mk(finalSrc, this.fu); this.liteMat = mk(finalSrc, this.fu, { LITE: 1 });
     this.setQuality(q);
   }

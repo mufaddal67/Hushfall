@@ -59,7 +59,7 @@ export function buildFlashlight(m) {
   const g = k.build('flashlight'), l = new THREE.Mesh(new THREE.CircleGeometry(0.0285, 28), lens); l.rotation.y = PI; l.position.z = -0.1335; l.userData.keep = true; g.add(l); g.userData.lens = lens; return g;
 }
 
-/** A diver, facing -Z. Seated: one hand to the helmet as if holding a phone, seat height 0.45 m. `stand`: upright, arms hanging, boots at y = 0. `clean`: Nell's suit, empty dark visor. */
+/** A diver, facing -Z. Seated: one hand to the helmet as if holding a phone, seat height 0.45 m. `stand`: upright, arms hanging, boots at y = 0. `clean`: Nell's suit. Every visor is solid and dark, so nobody can tell whether a suit is empty. */
 export function buildDiver(tex, { stand = false, clean = false } = {}) {
   const m = suitMats(tex, !clean), g = new THREE.Group(); g.name = 'pryce'; const k = new Kit();
   const siltM = surf(tex.silt, { color: 0x5e574a, rough: 0.95, scale: 1.6, bump: 0.8, grime: 0 });
@@ -68,7 +68,7 @@ export function buildDiver(tex, { stand = false, clean = false } = {}) {
   k.add(m.plate, box(0.34, 0.5, 0.18, 0.07, 5), [0, 0.86, 0.24], [0.1, 0, 0]); for (const s of [-1, 1]) k.add(m.steel, cap(0.06, 0.36, 16), [s * 0.09, 0.86, 0.36], [0.1, 0, 0]);
   k.at([0, 1.23, 0.035], [0.2, 0.05, 0.09], () => { // Helmet, bowed slightly
     k.add(m.steel, tor(0.165, 0.026, 40, 12), [0, -0.08, 0], [PI / 2, 0, 0]); k.add(m.plate, sph(0.2, 40, 28, 0, PI * 2, 0, PI * 0.78), [0, 0.09, 0], [0.55, 0, 0]);
-    k.add(m.steel, tor(0.142, 0.017, 40, 10), [0, 0.085, -0.142], [-0.1, 0, 0]); k.add(clean ? surf(tex.rubber, { color: 0x06080a, rough: 0.07, bump: 0, grime: 0.12 }) : siltM, sph(0.145, 32, 20), [0, 0.085, -0.075], null, [1, 1, 0.74]);
+    k.add(m.steel, tor(0.142, 0.017, 40, 10), [0, 0.085, -0.142], [-0.1, 0, 0]); k.add(clean ? surf(tex.rubber, { color: 0x06080a, rough: 0.07, bump: 0, grime: 0.12 }) : surf(tex.rubber, { color: 0x050607, rough: 0.2, bump: 0.05, grime: 0.12 }), sph(0.141, 32, 20), [0, 0.085, -0.112], null, [1, 1, 0.74]);
     k.add(m.dark, box(0.05, 0.05, 0.09, 0.012, 3), [0.19, 0.16, -0.06]); k.add(m.amber, cyl(0.019, 0.019, 0.012, 16), [0.19, 0.16, -0.108], [PI / 2, 0, 0]);
   });
   const limb = (a, b, r0, r1, mt, folds = 7) => { const d = V(...b).sub(V(...a)), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()); k.add(mt, sleeve(r0, r1, L, folds, 0.009), a, q); };
@@ -108,6 +108,7 @@ export class Arms {
     this.root.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
   }
   play(name, dur = 2.2) { this.act = { name, t: 0, dur }; }
+  /** Hit the dying lamp with the flat of the left hand, landing at exactly these times (seconds from now). */ knock(hits) { this.play('knock', hits.at(-1) + 0.85); this.act.hits = hits.map((t, i) => [t, hits.length > 2 && i === hits.length - 1 ? 1.25 : 0.85]); }
   screen(s) {
     const x = this.cx, w = 256, h = 176; x.fillStyle = '#080502'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffb35c'; x.font = '600 20px sans-serif'; x.globalAlpha = 0.65; x.fillText('DEPTH', 16, 30); x.fillText('AMBIENT', 16, 108); x.globalAlpha = 1;
     x.font = '600 50px sans-serif'; x.fillText(Math.round(s.depth || 0).toLocaleString('en-US'), 14, 76); x.font = '600 30px sans-serif'; const a = s.ambient; x.fillText(a == null ? '- -' : `${Math.round(a)} dB`, 120, 109);
@@ -121,7 +122,7 @@ export class Arms {
     this.root.rotation.set(-this.sway.y * 0.9, -this.sway.x * 0.9, this.sway.x * 0.35); const br = (s.breath ?? 0.5) - 0.5; this.root.position.set(this.sway.x * 0.05, br * 0.012 + Math.sin(t * 0.7) * 0.003, 0);
     const q = (this.stroke % 1), pull = smooth(0.1, 0.52, q) * (1 - smooth(0.62, 1, q)), reach = Math.sin(clamp(q / 0.22) * PI) * 0.5 + smooth(0.75, 1, q) * 0.5, tremble = (s.stress || 0) * 0.0028;
     const tr = (n) => tremble * (Math.sin(t * 23 + n * 7) + Math.sin(t * 31.7 + n * 3)); let act = 0, name = '';
-    if (this.act) { this.act.t += dt; const a = this.act.t / this.act.dur; act = this.act.dur > 90 ? smooth(0, 1.4, this.act.t) : smooth(0, 0.28, a) * (1 - smooth(0.72, 1, a)); name = this.act.name; if (a >= 1) this.act = null; }
+    if (this.act) { this.act.t += dt; const a = this.act.t / this.act.dur; act = this.act.name === 'knock' ? smooth(0, 0.26, this.act.t) * (1 - smooth(this.act.dur - 0.5, this.act.dur, this.act.t)) : this.act.dur > 90 ? smooth(0, 1.4, this.act.t) : smooth(0, 0.28, a) * (1 - smooth(0.72, 1, a)); name = this.act.name; if (a >= 1) this.act = null; }
     for (const a of this.arms) {
       const L = a.side < 0, w = this.swim * (L ? 1 : 0.34), P = A, idle = Math.sin(t * 0.55 + a.side) * 0.007;
       if (L) { P.set(-0.215, -0.265 + idle, -0.4); a.tr = [0.32, -0.3, 0.32]; a.tc = 0.42; a.ts = 0.35; } else { P.set(0.19, -0.215 + idle * 0.6, -0.385); a.tr = [0.04, 0.05, -0.12]; a.tc = 0.86; a.ts = 0; }
@@ -133,15 +134,18 @@ export class Arms {
         if (name === 'gauge' && L) { P.lerp(B.set(-0.02, -0.13, -0.33), act); a.tr = [lerp(a.tr[0], 0.55, act), lerp(a.tr[1], -1.05, act), lerp(a.tr[2], 0.45, act)]; a.tc = lerp(a.tc, 0.6, act); }
         if (name === 'ear' && L) { P.lerp(B.set(-0.2, -0.05, -0.2), act); a.tr = [lerp(a.tr[0], 1.15, act), lerp(a.tr[1], -0.3, act), lerp(a.tr[2], -0.5, act)]; a.tc = lerp(a.tc, 0.35, act); }
         if (name === 'seal') { P.lerp(B.set(a.side * 0.13, -0.1, -0.24), act); a.tr = [lerp(a.tr[0], 0.9, act), lerp(a.tr[1], a.side * 0.3, act), lerp(a.tr[2], a.side * -0.4, act)]; a.tc = lerp(a.tc, 0.4, act); }
+        if (name === 'knock') { // the lamp held across her, the flat of the other hand on its barrel
+          if (L) { P.lerp(B.set(-0.15, -0.07, -0.36), act); a.tr = [lerp(a.tr[0], 0.5, act), lerp(a.tr[1], -0.55, act), lerp(a.tr[2], -0.75, act)]; a.tc = lerp(a.tc, 0.1, act); a.ts = 0.25; } else { P.lerp(B.set(0.085, -0.165, -0.34), act); a.tr = [lerp(a.tr[0], 0.22, act), lerp(a.tr[1], 0.75, act), lerp(a.tr[2], -0.1, act)]; } }
         if (name === 'wall' && L) { P.lerp(B.set(-0.33, -0.05, -0.42), act); a.tr = [lerp(a.tr[0], 1.1, act), lerp(a.tr[1], 0.4, act), lerp(a.tr[2], 0.6, act)]; a.tc = lerp(a.tc, 0.08, act); a.ts = 0.9; }
       }
       P.x += tr(a.side); P.y += tr(a.side + 2);
-      a.p.x = damp(a.p.x, P.x, 9, dt); a.p.y = damp(a.p.y, P.y, 9, dt); a.p.z = damp(a.p.z, P.z, 9, dt); a.r.x = damp(a.r.x, a.tr[0], 8, dt); a.r.y = damp(a.r.y, a.tr[1], 8, dt); a.r.z = damp(a.r.z, a.tr[2], 8, dt); a.curl = damp(a.curl, a.tc, 7, dt); a.spread = damp(a.spread, a.ts, 6, dt);
+      const hr = name === 'knock' ? 20 : 9; a.p.x = damp(a.p.x, P.x, hr, dt); a.p.y = damp(a.p.y, P.y, hr, dt); a.p.z = damp(a.p.z, P.z, hr, dt); a.r.x = damp(a.r.x, a.tr[0], hr - 1, dt); a.r.y = damp(a.r.y, a.tr[1], hr - 1, dt); a.r.z = damp(a.r.z, a.tr[2], hr - 1, dt); a.curl = damp(a.curl, a.tc, 7, dt); a.spread = damp(a.spread, a.ts, 6, dt);
       a.ha.position.copy(a.p); a.ha.quaternion.setFromEuler(a.r);
+      if (name === 'knock' && this.act) { let hit = 0, jolt = 0; for (const [at, f] of this.act.hits) { const u = this.act.t - at; if (u > -0.3 && u < 0.32) hit += u < 0 ? (u < -0.1 ? -0.3 * f * smooth(-0.3, -0.1, u) : lerp(-0.3 * f, 1, (u + 0.1) / 0.1)) : 1 - smooth(0.03, 0.32, u); if (u >= 0 && u < 0.4) jolt += f * Math.exp(-u * 13) * Math.cos(u * 42); } if (L) { a.ha.position.add(B.set(0.125, -0.085, -0.04).multiplyScalar(hit)); a.ha.rotateX(-0.25 * hit); } else { a.ha.position.add(B.set(0.016, -0.02, 0).multiplyScalar(jolt)); a.ha.rotateZ(-0.12 * jolt); a.ha.rotateX(-0.08 * jolt); } }
       // Two-bone reach from a shoulder just out of view.
-      const sh = B.set(a.side * 0.24, -0.27, 0.1), d = C.copy(a.p).sub(sh); let l = d.length(); const ml = (UA + FA) * 0.995; if (l > ml) { sh.addScaledVector(d.normalize(), l - ml); l = ml; d.multiplyScalar(ml); }
+      const hp = a.ha.position, sh = B.set(a.side * 0.24, -0.27, 0.1), d = C.copy(hp).sub(sh); let l = d.length(); const ml = (UA + FA) * 0.995; if (l > ml) { sh.addScaledVector(d.normalize(), l - ml); l = ml; d.multiplyScalar(ml); }
       const x = (UA * UA - FA * FA + l * l) / (2 * l), h = Math.sqrt(Math.max(0, UA * UA - x * x)); d.normalize(); D.set(a.side * 0.75, -1, 0.1); D.addScaledVector(d, -D.dot(d)).normalize();
-      const el = sh.clone().addScaledVector(d, x).addScaledVector(D, h); const hu = V(0, 1, 0).applyQuaternion(a.ha.quaternion); aim(a.up, sh, el, UP); aim(a.fo, el, a.p, hu);
+      const el = sh.clone().addScaledVector(d, x).addScaledVector(D, h); const hu = V(0, 1, 0).applyQuaternion(a.ha.quaternion); aim(a.up, sh, el, UP); aim(a.fo, el, hp, hu);
       a.ha.userData.pose(L ? a.curl : [0.92, 0.96, 1, 1].map((q2) => q2 * a.curl / 0.86 * 0.8), a.spread, L ? a.curl * 0.8 : 0.75);
     }
     this.scrT += dt; if (this.scrT > 0.12) { this.scrT = 0; this.screen(s); }

@@ -6,6 +6,18 @@ The game should show or ship this line: "Some sounds from earshot by Leon Lin (M
 
 ## Public-domain recordings behind them (CC0 or dedicated, no credit required)
 
+- "Medium chain #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/medium-chain-2-s0361.html>: chain/rattle
+- "Medium Chain #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/medium-chain-1-s0360.html>: chain/rattle
+- "Small chain #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/small-chain-3-s0357.html>: chain/rattle
+- "Broken glass" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/broken-glass-s0771.html>: glass/break
+- "Glass breaking_northern87" by northern87 (CC0 1.0), <https://freesound.org/people/northern87/sounds/369987/>: glass/break
+- "Falling sheet steel bar #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/falling-sheet-steel-bar-1-s1771.html>: metal/drop
+- "Steps in the Mud" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/steps-in-the-mud-s0495.html>: step/mud
+- "Sound of a Duck" by florianreichelt (CC0 1.0), <https://freesound.org/people/florianreichelt/sounds/448208/>: duck/quack
+- "One frog" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/one-frog-s0819.html>: frog/croak
+- "bdrum_f_1.wav" by vsco (CC0 1.0), <https://github.com/sgossner/VSCO-2-CE>: note/felt_piano
+- "mechanical key medium.wav" by bigmonmulgrew (CC0 1.0), <https://freesound.org/people/bigmonmulgrew/sounds/378084>: type/light
+- "Computer Keyboard - single key - type 1.wav" by yottasounds (CC0 1.0), <https://freesound.org/people/yottasounds/sounds/380142>: type/light
 - "Apartment door, closing #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/apartment-door-closing-3-s2423.html>: impact/car, impact/slam
 - "Apartment door, closing #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/apartment-door-closing-4-s2424.html>: impact/car, impact/slam
 - "Car door #1" by Joseph Sardin (CC0 1.0), <https://bigsoundbank.com/car-door-1-s0971.html>: impact/car
@@ -104,6 +116,16 @@ For the later scares, the torch and the recorder:
 - "Horse Neighing #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/horse-neighing-3-s0863.html>: horse/neigh
 - "Fly and Glass" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/fly-and-glass-s0759.html>: fly/buzz
 - "Fridge" by Joseph Sardin (BigSoundBank.com) (CC0 1.0), <https://bigsoundbank.com/fridge-s1157.html>: fridge/hum
+- "Fast whoosh, bamboo swoosh through air, version 2" by zapsplat.com (CC0 1.0), <https://freesound.org/people/zapsplat.com/sounds/719637>: swish/fast
+- "swosh-08.flac - 'stick cutting air'" by qubodup (CC0 1.0), <https://freesound.org/people/qubodup/sounds/59995>: swish/fast
+- "Car trunk #1" by Joseph Sardin (CC0 1.0), <https://bigsoundbank.com/car-trunk-1-s1512.html>: car_trunk/slam
+- "Car trunk #2" by Joseph Sardin (CC0 1.0), <https://bigsoundbank.com/car-trunk-2-s1525.html>: car_trunk/slam
+- "Swipe Whoosh" by qubodup (CC0 1.0), <https://freesound.org/people/qubodup/sounds/60007>: swish/fast
+- "Fast Swoosh.wav" by swidmark (CC0 1.0), <https://freesound.org/people/swidmark/sounds/171321>: swish/fast
+- "Torn paper #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/torn-paper-2-s3239.html>: paper/rip
+- "Torn paper #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/torn-paper-4-s3241.html>: paper/rip
+- "Torn paper #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/torn-paper-3-s3240.html>: paper/rip
+- "Saw Wood" by BigSoundBank (bigsoundbank.com) (CC0 1.0), <https://bigsoundbank.com/saw-wood-s0559.html>: saw/wood
 
 ## earshot licence
 

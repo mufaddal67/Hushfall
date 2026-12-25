@@ -138,7 +138,8 @@ body.paused :is(#keys,#subs,#hint,#prompt,#compass,#quest,#hud,#note2,#held){vis
 
 #plate{position:fixed;inset:0;display:grid;place-items:center;background:#000a;opacity:0;transition:opacity .5s;pointer-events:none}
 #plate.on{opacity:1}
-#plate>*{max-width:min(78vw,900px);max-height:62vh;transform:translateY(-6vh) rotate(-1.2deg);box-shadow:0 0 90px #000,0 0 0 1px #0008;filter:brightness(.82) contrast(1.05)}
+#plate>*{max-width:min(78vw,900px);max-height:62vh;transform:translateY(-6vh) rotate(-1.2deg);box-shadow:0 0 90px #000,0 0 0 1px #0008;filter:brightness(1.35) contrast(1.08)}
 body.paused #plate{visibility:hidden}
 body.reading :is(#compass,#keys,#prompt,#dot,#hint){visibility:hidden}
 #plate.screen>*{transform:translateY(-6vh);box-shadow:0 0 120px #1d6b5240,0 0 0 10px #0b1413,0 0 0 12px #26383480;border-radius:6px;filter:none}
+

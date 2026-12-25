@@ -111,6 +111,8 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   function say(lines, id = 'aside', { before = 0, after = 0 } = {}) { const a = { i: before ? -1 : 1e3, state: 'queued', after, b: { id, lines, cues: [], optional: true } }; if (before) { quiet = before; queue.unshift(a); } else queue.push(a); }
   /** Hold back whatever comes next, without cutting anybody off. */
   function wait(on) { held = on; }
+  /** A line whose moment has gone is never said. */
+  function skip(id) { const a = active.find(x => x.b.id === id); if (a && a !== cur?.a && a.state !== 'done') { queue = queue.filter(x => x !== a); a.state = 'done'; } }
   function hush(secs) { quiet = Math.max(quiet, secs); }
   /** The player worked something: its beat plays once, if the script gave it one. */
   function touch(target) { const a = active.find(x => x.b.trigger.type === 'interact' && x.b.trigger.target === target && x.state === 'wait'); if (a) fire(a); }
@@ -124,7 +126,7 @@ export function createDirector({ script, audio, subs, onCue, anchors, ui }) {
   function leave(light) { for (const x of active) { if (x.b.optional || x.state !== 'wait') continue; const t = x.b.trigger; if (t.type === 'interact' && t.target !== light) { if (/^recorder_|^console$/.test(t.target)) break; continue; } if (!['answer', 'choice'].includes(t.type)) fire(x); } }
   function stop() { cur?.hs?.forEach(h => h.stop()); cur = null; queue = []; quiet = 0; held = false; subs.hide(); }
   return {
-    section, update, stop, wait, nudge, take, leave, get strict() { return strict; }, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get telling() { return !!cur && !cur.a.b.optional || queue.some(a => !a.b.optional); }, get behind() { return active.some(a => a.late && a.state !== 'done'); }, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
+    section, update, stop, wait, nudge, take, leave, skip, get strict() { return strict; }, call, say, touch, goal, done, reqLeft, on(n, f) { const g = listen[n]; listen[n] = g ? (...a) => { g(...a); f(...a); } : f; }, hush, get telling() { return !!cur && !cur.a.b.optional || queue.some(a => !a.b.optional); }, get behind() { return active.some(a => a.late && a.state !== 'done'); }, get talking() { return !!cur; }, get left() { return cur?.left ?? 0; }, get speaker() { return cur?.spoken && cur.line && !cur.line.copy ? cur.line.who : null; }, get busy() { return blocked() || quiet > 0; }, get active() { return active; },
     get section_() { return sec; }, skipLine() { if (cur?.spoken) { cur.hs?.forEach(h => h.stop()); cur.hs = []; cur.left = 0; } else if (cur) cur.wait = 0; }, answered
   };
 }
